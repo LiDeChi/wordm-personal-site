@@ -105,6 +105,50 @@ begin
 end;
 $$;
 
+create or replace function public.wordm_unlock_plan_tier(p_user_id uuid)
+returns integer
+language plpgsql
+stable
+security definer
+set search_path = public
+as $$
+declare
+  v_plan text := '';
+  v_plan_id text := '';
+  v_expires_at timestamptz := null;
+begin
+  if p_user_id is null then
+    return 0;
+  end if;
+
+  begin
+    execute '
+      select lower(coalesce(plan, '''')), lower(coalesce(plan_id, '''')), expires_at
+      from public.entitlements
+      where user_id = $1
+      limit 1
+    '
+      into v_plan, v_plan_id, v_expires_at
+      using p_user_id;
+  exception
+    when undefined_table then
+      return 0;
+  end;
+
+  if v_plan = 'lifetime' or v_plan_id = 'lifetime' then
+    return 2;
+  end if;
+
+  if v_plan = 'subscription' or v_plan_id in ('basic', 'pro', 'subscription') then
+    if v_expires_at is null or v_expires_at > now() then
+      return 1;
+    end if;
+  end if;
+
+  return 0;
+end;
+$$;
+
 create or replace function public.wordm_get_unlock_state()
 returns jsonb
 language plpgsql
@@ -179,6 +223,7 @@ declare
   v_free_used integer;
   v_exists boolean;
   v_account_created_at timestamptz;
+  v_plan_tier integer;
 begin
   if v_uid is null then
     raise exception 'UNAUTHENTICATED';
@@ -216,15 +261,30 @@ begin
     into v_exists;
 
     if not v_exists then
+      v_plan_tier := public.wordm_unlock_plan_tier(v_uid);
+      if v_plan_tier < 1 then
+        raise exception 'PAYMENT_REQUIRED';
+      end if;
+
       insert into public.project_unlock_grants (user_id, kind, project_slug, granted_at)
       values (v_uid, 'single', v_project_slug, v_now);
     end if;
 
   elsif v_kind = 'all_current' then
+    v_plan_tier := public.wordm_unlock_plan_tier(v_uid);
+    if v_plan_tier < 1 then
+      raise exception 'PAYMENT_REQUIRED';
+    end if;
+
     insert into public.project_unlock_grants (user_id, kind, catalog_slugs, granted_at)
     values (v_uid, 'all_current', v_catalog_slugs, v_now);
 
   elsif v_kind = 'all_current_plus_year' then
+    v_plan_tier := public.wordm_unlock_plan_tier(v_uid);
+    if v_plan_tier < 2 then
+      raise exception 'LIFETIME_REQUIRED';
+    end if;
+
     insert into public.project_unlock_grants (user_id, kind, catalog_slugs, granted_at, new_unlock_until)
     values (v_uid, 'all_current_plus_year', v_catalog_slugs, v_now, v_now + interval '1 year');
 
@@ -278,4 +338,5 @@ end;
 $$;
 
 grant execute on function public.wordm_get_unlock_state() to authenticated;
+grant execute on function public.wordm_unlock_plan_tier(uuid) to authenticated;
 grant execute on function public.wordm_apply_unlock_grant(text, text, text[]) to authenticated;
