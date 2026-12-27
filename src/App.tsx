@@ -1300,6 +1300,10 @@ function App() {
       next.searchParams.delete("article");
     }
 
+    if (rootView !== "home") {
+      next.searchParams.delete("box");
+    }
+
     if (unlockTargetSlug && rootView !== "login") {
       next.searchParams.set("unlock", unlockTargetSlug);
     } else {

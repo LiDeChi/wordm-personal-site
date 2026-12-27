@@ -6,11 +6,12 @@ import {
   type BlogContentBlock,
 } from "../data/blogArticles";
 import { PERSONAL_PROJECTS, type FountField } from "../data/fountFields";
+import { isMemoryBoxId, type MemoryBoxId } from "../data/memoryBoxes";
 import type { Lang } from "../i18n/lang";
 import { withSiteParams } from "../lib/lang-url";
 import { CONTACT_EMAIL, SHELL_COPY, siteTabHref } from "../lib/site-shell";
-import { FatherLanding } from "./FatherLanding";
 import { MathText } from "./MathText";
+import { MemoryField } from "./MemoryField";
 import { FountMusicPlayer } from "./FountMusicPlayer";
 import { SocialLinks } from "./SocialLinks";
 import { ThemeModeIcon } from "./ThemeModeIcon";
@@ -53,6 +54,26 @@ function writeProjectCard(key: string | null) {
   if (key) next.searchParams.set("card", key);
   else next.searchParams.delete("card");
   if (next.href !== window.location.href) window.history.replaceState(window.history.state, "", next);
+}
+
+function readRequestedBoxId(): MemoryBoxId | null {
+  if (window.location.pathname.startsWith("/projects") || window.location.pathname.startsWith("/blog")) {
+    return null;
+  }
+  const params = new URLSearchParams(window.location.search);
+  const view = params.get("view");
+  if (view === "login" || view === "about") return null;
+  const raw = params.get("box");
+  return isMemoryBoxId(raw) ? raw : null;
+}
+
+function writeBoxParam(boxId: MemoryBoxId | null, mode: "push" | "replace" = "push") {
+  const next = new URL(window.location.href);
+  if (boxId) next.searchParams.set("box", boxId);
+  else next.searchParams.delete("box");
+  if (next.href === window.location.href) return;
+  if (mode === "push") window.history.pushState(window.history.state, "", next);
+  else window.history.replaceState(window.history.state, "", next);
 }
 
 function entryTitle(entry: DeskEntry, lang: Lang) {
@@ -194,6 +215,7 @@ export function FatherSpread({
     ? new URLSearchParams(window.location.search).get("article")
     : null);
   const [requestedProjectKey] = useState(() => surface === "projects" ? requestedProject()?.key ?? null : null);
+  const [activeBoxId, setActiveBoxId] = useState<MemoryBoxId | null>(() => surface === "home" ? readRequestedBoxId() : null);
   const [previousSurface, setPreviousSurface] = useState(surface);
   const [positions, setPositions] = useState(() => ({
     projects: requestedProjectKey ? PROJECT_ENTRIES.findIndex((entry) => entry.key === requestedProjectKey) : INITIAL_PROJECT,
@@ -246,6 +268,7 @@ export function FatherSpread({
   if (surface !== previousSurface) {
     setPreviousSurface(surface);
     setPreviewKey(null);
+    if (surface !== "home") setActiveBoxId(null);
     const nextFocus = surface === "home" ? null : pendingFocus ?? (surface === "projects" ? requestedProject()?.key ?? null : null);
     setFocusedKey(nextFocus);
     if (surface === "projects" && nextFocus) {
@@ -254,6 +277,19 @@ export function FatherSpread({
     }
     setPendingFocus(null);
   }
+
+  useEffect(() => {
+    const onPopState = () => {
+      setActiveBoxId(readRequestedBoxId());
+    };
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, []);
+
+  const selectBox = useCallback((boxId: MemoryBoxId | null) => {
+    setActiveBoxId(boxId);
+    if (surface === "home") writeBoxParam(boxId, "push");
+  }, [surface]);
 
   useEffect(() => () => window.clearTimeout(noteTimer.current), []);
 
@@ -385,9 +421,11 @@ export function FatherSpread({
       pointerRef.current = null;
       setPreviewKey(null);
       setFocusedKey(null);
+      setActiveBoxId(null);
       onSurfaceChange(next);
       // The destination has been pushed; retain the previous entry's deep link.
       writeProjectCard(null);
+      if (next !== "home") writeBoxParam(null, "replace");
     });
   }
 
@@ -457,7 +495,14 @@ export function FatherSpread({
         </header>
 
         {surface === "home" ? (
-          <FatherLanding lang={lang} articles={articles} onOpen={openSurface} onOpenArticle={openArticle} onOpenProject={openProject} />
+          <MemoryField
+            lang={lang}
+            activeBoxId={activeBoxId}
+            onSelectBox={selectBox}
+            onOpenSurface={openSurface}
+            onOpenProject={openProject}
+            onOpenArticle={openArticle}
+          />
         ) : (
           <>
             <nav className="father-navigation" aria-label={lang === "zh" ? "卡片导航" : "Card navigation"}>
