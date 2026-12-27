@@ -187,8 +187,8 @@ export const scenes: Record<string, Scene[]> = {
       source: "frome-2026-07-18-09-40",
       heading: ["我想点一下，就追回最初那句话", "One click back to the first sentence"],
       body: [
-        "在《数字世界》里，我让每个决定记下它接的是哪一条。点开《窃符》里导演的第 32 条，画面沿 cause 往回找，把无关的线压淡。导演为什么把这一拍拉长？先看导师分给它的篇幅，再看我选了什么。线连起来，只能证明程序记下了来由。还得试着改一次。",
-        "In Digital World each decision records its parent. Open director entry 32 and the view follows cause backward, fading the other paths. Why give this beat more room? Check the mentor’s allocation and my input. A recorded link is a claim about a cause. Now I need to change something.",
+        "在《数字世界》里，我让每个决定记下它接的是哪一条。点开《窃符》里导演的第 32 条，画面沿 cause 往回找，把无关的线压淡。这段戏为什么先让我看，不让我动？我原来选的是“雕琢好的一段”。导师给了预算，导演把这个要求解释成了“观看”。线连起来，只能证明程序记下了来由。还得试着改一次。",
+        "In Digital World each decision records its parent. Open director entry 32 and the view follows cause backward, fading the other paths. Why can I only watch? I asked for a polished sequence. The mentor gave it a budget. The director translated “polished” into “watch”. A recorded link is a claim about a cause. Now I need to change something.",
       ],
     },
     {

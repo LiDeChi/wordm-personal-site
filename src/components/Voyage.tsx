@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Citation, Conversation, Door, Gallery, Screen } from "./VoyageEvidence";
+import { Echo, WhoAsked } from "./VoyageProof";
 import { scenes, type Scene } from "../data/voyageScenes";
 import { chapters } from "../data/voyage";
 import type { Lang } from "../i18n/lang";
@@ -216,7 +217,11 @@ function Preference({ zh }: { zh: boolean }) {
 }
 
 const sceneId = (id: string, index: number) => (index ? id + "-" + (index + 1) : id);
-const stops = [...chapters.flatMap((c) => scenes[c.id].map((_, i) => sceneId(c.id, i))), "horizon"];
+const stops = [
+  "echo",
+  ...chapters.flatMap((c) => scenes[c.id].map((_, i) => sceneId(c.id, i))),
+  "horizon",
+];
 const labels = ["OpenClaw", "RLM", "RingBook", "竹子 · wode", "生生", "Becoming", "Freestyle"];
 const views: Record<string, string[][]> = {
   wake: [
@@ -270,9 +275,17 @@ const narrow = [
   [22, 63],
 ];
 
+function engraving(i: number) {
+  return {
+    backgroundImage: `url(/voyage/plates-${i < 4 ? 1 : 2}.webp)`,
+    backgroundPosition: `${(i % 2) * 100}% ${Math.floor((i % 4) / 2) * 100}%`,
+  };
+}
+
 function Chart({ l }: { l: number }) {
+  const [port, setPort] = useState(0);
   return (
-    <nav className="v-route" aria-label={l ? "Chapters" : "章节"}>
+    <nav className="v-route" onMouseLeave={() => setPort(0)} aria-label={l ? "Chapters" : "章节"}>
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
         <path d="M0 31 Q4 40 8 38 C14 36 16 26 22 26 S30 42 36 42 S44 30 50 30 S58 39 64 39 S72 24 78 24 S86 36 92 36 Q96 36 100 25" />
         <path d="M0 10 Q6 17 13 16 C24 15 27 11 38 11 S51 18 62 18 S76 12 87 12 C103 12 103 63 77 61 S64 56 50 56 S34 63 22 63 Q9 63 0 56" />
@@ -281,6 +294,8 @@ function Chart({ l }: { l: number }) {
         <a
           key={c.id}
           href={"#" + c.id}
+          onMouseEnter={() => setPort(i)}
+          onFocus={() => setPort(i)}
           style={
             {
               "--x": route[i][0] + "%",
@@ -290,13 +305,13 @@ function Chart({ l }: { l: number }) {
             } as React.CSSProperties
           }
         >
-          {i === 0 && (
+          {i === port && (
             <svg viewBox="0 0 48 48" className="v-boat" aria-hidden="true">
               <path d="M23 1v36H4Q16 24 23 1M26 8l16 28H26" fill="#fff3cc" />
               <path d="M25 1l16 3-16 3M1 38h46l-9 7H10Z" fill="#ef541a" />
             </svg>
           )}
-          <i />
+          <i style={engraving(i)} />
           <b>{c.name[l]}</b>
           <span>{c.date[l]}</span>
           <em>{l && i === 3 ? "Zhuzi · wode" : l && i === 4 ? "Shengsheng" : labels[i]}</em>
@@ -312,10 +327,12 @@ export function Voyage({ lang, onLangChange, theme, onThemeToggle }: Props) {
   const [selected, setSelected] = useState<Scene | null>(null);
   const [playing, setPlaying] = useState(false);
   const [at, setAt] = useState(-1);
+  const [compact, setCompact] = useState(() => window.innerWidth <= 900 || window.innerHeight < 630);
   const [away, setAway] = useState(false);
 
   useEffect(() => {
     function update() {
+      setCompact(window.innerWidth <= 900 || window.innerHeight < 630);
       setAway(window.scrollY > window.innerHeight * 0.55);
       setAt(
         stops.filter(
@@ -382,6 +399,7 @@ export function Voyage({ lang, onLangChange, theme, onThemeToggle }: Props) {
     return () => window.clearInterval(timer);
   }, [playing, at]);
 
+  const activeId = stops[at]?.split("-")[0];
   return (
     <main className="voyage" lang={lang}>
       <link
@@ -396,6 +414,12 @@ export function Voyage({ lang, onLangChange, theme, onThemeToggle }: Props) {
         />
         <nav className="v-nav">
           <a href="#sea" className="v-brand">
+            <svg viewBox="0 0 40 38" aria-hidden="true">
+              <circle cx="28" cy="10" r="6" fill="#ffdb75" />
+              <path d="M16 1v22H2Q12 15 16 1m3 6v16h13Z" fill="currentColor" />
+              <path d="M2 25h34l-7 5H9Z" fill="#ef541a" />
+              <path d="M1 34q4 3 9 0t9 0t9 0t9 0" stroke="currentColor" strokeWidth="2" fill="none" />
+            </svg>
             wordm.us
           </a>
           <a
@@ -462,6 +486,20 @@ export function Voyage({ lang, onLangChange, theme, onThemeToggle }: Props) {
             ↑ {zh ? "航线" : "Map"}
           </a>
         )}
+        {away && (
+          <nav className="v-chapter-map" aria-label={zh ? "跳读" : "Jump to chapter"}>
+            {chapters.map((c, i) => (
+              <a
+                key={c.id}
+                href={"#" + c.id}
+                onClick={() => setPlaying(false)}
+                aria-current={activeId === c.id ? "step" : undefined}
+              >
+                <em>0{i + 1}</em> {c.name[l]}
+              </a>
+            ))}
+          </nav>
+        )}
         <button
           className="v-play"
           onClick={() => {
@@ -494,7 +532,7 @@ export function Voyage({ lang, onLangChange, theme, onThemeToggle }: Props) {
               <path d="m4 16 5-5 4 4 3-3 5 5" />
               <circle cx="16" cy="9" r="1" />
             </svg>
-            {zh ? "看界面" : "Screens"}
+            {zh ? "项目实景" : "Screens"}
           </button>
         )}
         {away && at >= 0 && at < stops.length - 1 && (
@@ -511,100 +549,114 @@ export function Voyage({ lang, onLangChange, theme, onThemeToggle }: Props) {
         <Gallery scene={selected} lang={lang} onClose={() => setSelected(null)} onSelect={setSelected} />
       )}
       <div onClick={() => setPlaying(false)}>
-        {chapters.map((c, i) => (
-          <section key={c.id} className="v-chapter" aria-label={c.title[l]}>
-            {scenes[c.id].map((scene, j) => {
-              const id = sceneId(c.id, j);
-              const last = j === scenes[c.id].length - 1;
-              return (
-                <article key={id} id={id} tabIndex={-1} className="v-spread">
-                  <div className="v-art">
-                    <div className="v-running">
-                      <div>
-                        <small>
-                          0{i + 1} {c.name[l]} ／ {c.date[l]}
-                        </small>
-                        <h2>{c.title[l]}</h2>
-                      </div>
-                      <div
-                        className="v-engraving"
-                        aria-hidden="true"
-                        style={{
-                          backgroundImage: `url(/voyage/plates-${i < 4 ? 1 : 2}.webp)`,
-                          backgroundPosition: `${(i % 2) * 100}% ${Math.floor((i % 4) / 2) * 100}%`,
-                        }}
-                      />
-                    </div>
-                    <Screen scene={scene} lang={lang} onSelect={setSelected} />
-                    <nav className="v-strips" aria-label={zh ? "本章界面" : "Chapter views"}>
-                      <strong>{scene.project}</strong>
-                      {scenes[c.id].map((_, k) => (
-                        <a
-                          key={k}
-                          href={"#" + sceneId(c.id, k)}
-                          aria-current={k === j ? "step" : undefined}
-                        >
-                          <span>0{k + 1}</span> {views[c.id][k][l]}
-                        </a>
-                      ))}
-                    </nav>
+        <Echo zh={zh} />
+        {chapters.map((c, i) => {
+          const steps = scenes[c.id];
+          const current = steps.findIndex((_, k) => sceneId(c.id, k) === stops[at]);
+          const frame = current >= 0 ? current : at > stops.indexOf(c.id) ? steps.length - 1 : 0;
+          const showArt = (k: number) => (
+            <div className="v-art" data-frame={sceneId(c.id, k)}>
+              {(!compact || k === 0) && (
+                <div className="v-running">
+                  <div className="v-engraving" aria-hidden="true" style={engraving(i)} />
+                  <div>
+                    <small>
+                      0{i + 1} {c.name[l]} ／ {c.date[l]}
+                    </small>
+                    <h2>{c.title[l]}</h2>
                   </div>
-                  <div className="v-copy">
-                    <Citation scene={scene} lang={lang} />
-                    <h3>{scene.heading[l]}</h3>
-                    <p>{scene.body[l]}</p>
-                    {scene.test === "drawer" && <Drawer zh={zh} />}
-                    {scene.test === "preference" && <Preference zh={zh} />}
-                    {scene.test === "sound" && <Door zh={zh} />}
-                    {scene.source === 20 && <Conversation zh={zh} />}
-                    {c.id === "choice" && j > 0 && (
-                      <a
-                        className="v-proof"
-                        href="https://github.com/LiDeChi/wode/blob/2f9f77a179bef3aed70535a40edede5ce624a501/docs/stage1-acceptance.md"
-                        target="_blank"
-                        rel="noreferrer"
-                      >
-                        {zh ? "核对《数字世界》逐步验收" : "Check the acceptance walk-through"} ↗
-                      </a>
-                    )}
-                    {last && (
-                      <>
-                        <details>
-                          <summary>
-                            {zh ? "再往下查" : "Further notes"} · {c.projects}
-                          </summary>
-                          <p>{c.note[l]}</p>
-                        </details>
-                        <div className="v-links">
-                          <a href={`/blog?lang=${lang}&article=${c.article}`}>
-                            {zh ? "延伸阅读" : "Related essay"} ↗
+                </div>
+              )}
+              <nav className="v-strips" aria-label={zh ? "本章界面" : "Chapter views"}>
+                <strong>{steps[k].project}</strong>
+                {steps.map((_, j) => (
+                  <a key={j} href={"#" + sceneId(c.id, j)} aria-current={j === k ? "step" : undefined}>
+                    {views[c.id][j][l]}
+                  </a>
+                ))}
+              </nav>
+              <Screen key={k} scene={steps[k]} lang={lang} onSelect={setSelected} />
+            </div>
+          );
+          return (
+            <section key={c.id} className="v-chapter" aria-label={c.title[l]}>
+              {!compact && showArt(frame)}
+              <div className="v-pages">
+                {steps.map((scene, j) => {
+                  const id = sceneId(c.id, j);
+                  const last = j === steps.length - 1;
+                  const explanation = (
+                    <>
+                      <h3>{scene.heading[l]}</h3>
+                      <p>{scene.body[l]}</p>
+                    </>
+                  );
+                  return (
+                    <article key={id} id={id} tabIndex={-1} className="v-spread">
+                      {compact && showArt(j)}
+                      <div className="v-copy">
+                        <Citation scene={scene} lang={lang} />
+                        {scene.source === 20 && !playing ? (
+                          <WhoAsked zh={zh}>{explanation}</WhoAsked>
+                        ) : (
+                          explanation
+                        )}
+                        {scene.test === "drawer" && <Drawer zh={zh} />}
+                        {scene.test === "preference" && <Preference zh={zh} />}
+                        {scene.test === "sound" && <Door zh={zh} />}
+                        {scene.source === 20 && <Conversation zh={zh} />}
+                        {c.id === "choice" && j > 0 && (
+                          <a
+                            className="v-proof"
+                            href="https://github.com/LiDeChi/wode/blob/2f9f77a179bef3aed70535a40edede5ce624a501/docs/stage1-acceptance.md"
+                            target="_blank"
+                            rel="noreferrer"
+                          >
+                            {zh ? "核对《数字世界》逐步验收" : "Check the acceptance walk-through"} ↗
                           </a>
-                          {c.works.map((key) => (
-                            <a
-                              key={key}
-                              href={key === "zhuzi" ? "/zhuzi/" : `/projects?lang=${lang}&card=${key}`}
-                            >
-                              {works[key][l] ?? works[key][0]} ↗
-                            </a>
-                          ))}
-                        </div>
-                      </>
-                    )}
-                    <a
-                      className="v-next"
-                      href={"#" + (last ? (chapters[i + 1]?.id ?? "horizon") : sceneId(c.id, j + 1))}
-                    >
-                      ↓{" "}
-                      {last
-                        ? (chapters[i + 1]?.name[l] ?? (zh ? "尾声" : "Epilogue"))
-                        : scenes[c.id][j + 1].heading[l]}
-                    </a>
-                  </div>
-                </article>
-              );
-            })}
-          </section>
-        ))}
+                        )}
+                        {last && (
+                          <>
+                            <details>
+                              <summary>
+                                {zh ? "再往下查" : "Further notes"} · {c.projects}
+                              </summary>
+                              <p>{c.note[l]}</p>
+                            </details>
+                            <div className="v-links">
+                              <a href={`/blog?lang=${lang}&article=${c.article}`}>
+                                {zh ? "延伸阅读" : "Related essay"} ↗
+                              </a>
+                              {c.works.map((key) => (
+                                <a
+                                  key={key}
+                                  href={
+                                    key === "zhuzi" ? "/zhuzi/" : `/projects?lang=${lang}&card=${key}`
+                                  }
+                                >
+                                  {works[key][l] ?? works[key][0]} ↗
+                                </a>
+                              ))}
+                            </div>
+                          </>
+                        )}
+                        <a
+                          className="v-next"
+                          href={"#" + (last ? (chapters[i + 1]?.id ?? "horizon") : sceneId(c.id, j + 1))}
+                        >
+                          ↓{" "}
+                          {last
+                            ? (chapters[i + 1]?.name[l] ?? (zh ? "尾声" : "Epilogue"))
+                            : scenes[c.id][j + 1].heading[l]}
+                        </a>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            </section>
+          );
+        })}
         <section id="horizon">
           <div className="v-plate" />
           <div className="v-copy">

@@ -286,11 +286,40 @@ export function Gallery({ scene, lang, onSelect, onClose }: GalleryProps & { onC
   );
 }
 
+// These coordinates refer to the three visible entries in the 1280 × 633 acceptance capture.
+const trail = [
+  {
+    origin: "30% 60%",
+    label: ["32 导演", "32 Director"],
+    note: [
+      "导演写下“观看”。这一拍里，玩家还不能动。",
+      "The director chose to let the player watch, with no action yet.",
+    ],
+  },
+  {
+    origin: "4% 35%",
+    label: ["31 导师", "31 Mentor"],
+    note: [
+      "沿着红线往回看，导师把“悲悯”交给了 lu，给的预算是 10。",
+      "Follow the red line back. The mentor assigned compassion to lu with a budget of 10.",
+    ],
+  },
+  {
+    origin: "96% 5%",
+    label: ["22 我", "22 Me"],
+    note: [
+      "右上角把这三条接了起来。我说想看雕琢好的一段，没说非得让我站着不动。",
+      "The trail links all three. I wanted a polished sequence. I never asked to be kept still.",
+    ],
+  },
+];
+
 export function Screen({ scene, lang, onSelect }: GalleryProps) {
   const zh = lang === "zh";
+  const [detail, setDetail] = useState(-1);
   const [connected, setConnected] = useState(false);
   const shown = connected ? scenes.desk[2] : scene;
-  const caption = shown.caption[zh ? 0 : 1];
+  const caption = (trail[detail]?.note ?? shown.caption)[zh ? 0 : 1];
   return (
     <figure className="v-shot">
       {scene.image ? (
@@ -301,7 +330,11 @@ export function Screen({ scene, lang, onSelect }: GalleryProps) {
         >
           <img
             src={shown.image}
-            style={{ aspectRatio: shown.aspect ?? "16 / 10" }}
+            style={{
+              aspectRatio: shown.aspect ?? "16 / 10",
+              transformOrigin: trail[detail]?.origin,
+              transform: detail === -1 ? undefined : "scale(3)",
+            }}
             alt={caption}
             loading="lazy"
           />
@@ -310,7 +343,19 @@ export function Screen({ scene, lang, onSelect }: GalleryProps) {
       ) : (
         <Memory zh={zh} />
       )}
-      <figcaption>{caption}</figcaption>
+      {scene === scenes.choice[1] && (
+        <div className="v-trace">
+          <button aria-pressed={detail === -1} onClick={() => setDetail(-1)}>
+            {zh ? "全图" : "All"}
+          </button>
+          {trail.map(({ label }, i) => (
+            <button key={i} aria-pressed={detail === i} onClick={() => setDetail(i)}>
+              {label[zh ? 0 : 1]}
+            </button>
+          ))}
+        </div>
+      )}
+      <figcaption aria-live="polite">{caption}</figcaption>
       {scene.test === "sound" && (
         <button className="v-swap" aria-pressed={connected} onClick={() => setConnected(!connected)}>
           {connected
