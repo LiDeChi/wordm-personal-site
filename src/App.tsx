@@ -1298,9 +1298,12 @@ function App() {
       next.searchParams.delete("view");
     }
 
-    // 关注方向现在是一页，旧的 area / mode 参数不再有意义。
     next.searchParams.delete("area");
-    next.searchParams.delete("mode");
+    if (rootView !== "home") {
+      next.searchParams.delete("mode");
+      next.searchParams.delete("node");
+      next.searchParams.delete("stratum");
+    }
 
     next.searchParams.set("lang", lang);
 
