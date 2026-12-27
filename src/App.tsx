@@ -3,6 +3,7 @@ import katex from "katex";
 import "katex/dist/katex.min.css";
 import { LoginPage, type AccountTier } from "./components/LoginPage";
 import { AdminPage } from "./components/AdminPage";
+import { Voyage } from "./components/Voyage";
 import { FountHomePage } from "./components/FountHomePage";
 import { PersonalProjectsPage } from "./components/PersonalProjectsPage";
 import type { SiteTab } from "./lib/site-shell";
@@ -852,7 +853,7 @@ function toRootView(raw: string | null, pathname: string): RootView {
     return "about";
   }
 
-  // The root and retired section routes open the two-card entrance.
+  // The root and retired section routes open the voyage.
   return "home";
 }
 
@@ -1252,8 +1253,8 @@ function App() {
 
     document.title =
       lang === "zh"
-        ? "会产生历史的数字世界 | wordm.us"
-        : "Digital Worlds That Make History | wordm.us";
+        ? "机器如何长出心智？ | wordm.us"
+        : "How does a machine grow a mind? | wordm.us";
   }, [lang, rootView]);
 
   useEffect(() => {
@@ -3635,6 +3636,22 @@ function App() {
         authPanel={authPanelProps}
         fallbackSharedUrl={shareEntryUrl}
       />
+    );
+  }
+
+  if (rootView === "home" && !shareToken) {
+    return (
+      <>
+        <Voyage
+          lang={lang}
+          onLangChange={setLang}
+          theme={themeMode}
+          onThemeToggle={() =>
+            setThemeMode((current) => (current === "night" ? "day" : "night"))
+          }
+        />
+        {projectDetailModal}
+      </>
     );
   }
 
