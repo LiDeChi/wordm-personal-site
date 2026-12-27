@@ -6,12 +6,13 @@ import {
   type BlogContentBlock,
 } from "../data/blogArticles";
 import { PERSONAL_PROJECTS, type FountField } from "../data/fountFields";
-import { isMemoryBoxId, type MemoryBoxId } from "../data/memoryBoxes";
+import { isPublicStratumId, type PublicStratumId } from "../data/publicJourney";
 import type { Lang } from "../i18n/lang";
 import { withSiteParams } from "../lib/lang-url";
 import { CONTACT_EMAIL, SHELL_COPY, siteTabHref } from "../lib/site-shell";
 import { MathText } from "./MathText";
-import { MemoryField } from "./MemoryField";
+import { SiteLifeMark } from "./SiteBrand";
+import { SpatialJourney } from "./SpatialJourney";
 import { FountMusicPlayer } from "./FountMusicPlayer";
 import { SocialLinks } from "./SocialLinks";
 import { ThemeModeIcon } from "./ThemeModeIcon";
@@ -28,6 +29,8 @@ type FatherSpreadProps = {
   onThemeToggle: () => void;
   onLangChange: (lang: Lang) => void;
   articles?: BlogArticle[];
+  isAdmin?: boolean;
+  onOpenVault?: () => void;
 };
 
 type Pile = "projects" | "articles";
@@ -56,21 +59,22 @@ function writeProjectCard(key: string | null) {
   if (next.href !== window.location.href) window.history.replaceState(window.history.state, "", next);
 }
 
-function readRequestedBoxId(): MemoryBoxId | null {
+function readRequestedStratumId(): PublicStratumId | null {
   if (window.location.pathname.startsWith("/projects") || window.location.pathname.startsWith("/blog")) {
     return null;
   }
   const params = new URLSearchParams(window.location.search);
   const view = params.get("view");
-  if (view === "login" || view === "about") return null;
-  const raw = params.get("box");
-  return isMemoryBoxId(raw) ? raw : null;
+  if (view === "login" || view === "about" || view === "vault") return null;
+  const raw = params.get("stratum");
+  return isPublicStratumId(raw) ? raw : null;
 }
 
-function writeBoxParam(boxId: MemoryBoxId | null, mode: "push" | "replace" = "push") {
+function writeStratumParam(stratumId: PublicStratumId | null, mode: "push" | "replace" = "push") {
   const next = new URL(window.location.href);
-  if (boxId) next.searchParams.set("box", boxId);
-  else next.searchParams.delete("box");
+  if (stratumId) next.searchParams.set("stratum", stratumId);
+  else next.searchParams.delete("stratum");
+  next.searchParams.delete("box");
   if (next.href === window.location.href) return;
   if (mode === "push") window.history.pushState(window.history.state, "", next);
   else window.history.replaceState(window.history.state, "", next);
@@ -208,6 +212,8 @@ export function FatherSpread({
   onThemeToggle,
   onLangChange,
   articles = BLOG_ARTICLES,
+  isAdmin = false,
+  onOpenVault,
 }: FatherSpreadProps) {
   const copy = SHELL_COPY[lang];
   const pile: Pile = surface === "articles" ? "articles" : "projects";
@@ -215,7 +221,7 @@ export function FatherSpread({
     ? new URLSearchParams(window.location.search).get("article")
     : null);
   const [requestedProjectKey] = useState(() => surface === "projects" ? requestedProject()?.key ?? null : null);
-  const [activeBoxId, setActiveBoxId] = useState<MemoryBoxId | null>(() => surface === "home" ? readRequestedBoxId() : null);
+  const [activeStratumId, setActiveStratumId] = useState<PublicStratumId | null>(() => surface === "home" ? readRequestedStratumId() : null);
   const [previousSurface, setPreviousSurface] = useState(surface);
   const [positions, setPositions] = useState(() => ({
     projects: requestedProjectKey ? PROJECT_ENTRIES.findIndex((entry) => entry.key === requestedProjectKey) : INITIAL_PROJECT,
@@ -268,7 +274,7 @@ export function FatherSpread({
   if (surface !== previousSurface) {
     setPreviousSurface(surface);
     setPreviewKey(null);
-    if (surface !== "home") setActiveBoxId(null);
+    if (surface !== "home") setActiveStratumId(null);
     const nextFocus = surface === "home" ? null : pendingFocus ?? (surface === "projects" ? requestedProject()?.key ?? null : null);
     setFocusedKey(nextFocus);
     if (surface === "projects" && nextFocus) {
@@ -280,15 +286,31 @@ export function FatherSpread({
 
   useEffect(() => {
     const onPopState = () => {
-      setActiveBoxId(readRequestedBoxId());
+      setActiveStratumId(readRequestedStratumId());
     };
     window.addEventListener("popstate", onPopState);
     return () => window.removeEventListener("popstate", onPopState);
   }, []);
 
-  const selectBox = useCallback((boxId: MemoryBoxId | null) => {
-    setActiveBoxId(boxId);
-    if (surface === "home") writeBoxParam(boxId, "push");
+  useEffect(() => {
+    if (!onOpenVault) return;
+    const onVaultShortcut = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)) {
+        return;
+      }
+      if ((event.altKey || event.shiftKey) && !event.metaKey && !event.ctrlKey && event.key.toLowerCase() === "v") {
+        event.preventDefault();
+        onOpenVault();
+      }
+    };
+    window.addEventListener("keydown", onVaultShortcut);
+    return () => window.removeEventListener("keydown", onVaultShortcut);
+  }, [onOpenVault]);
+
+  const selectStratum = useCallback((stratumId: PublicStratumId | null) => {
+    setActiveStratumId(stratumId);
+    if (surface === "home") writeStratumParam(stratumId, "push");
   }, [surface]);
 
   useEffect(() => () => window.clearTimeout(noteTimer.current), []);
@@ -421,11 +443,11 @@ export function FatherSpread({
       pointerRef.current = null;
       setPreviewKey(null);
       setFocusedKey(null);
-      setActiveBoxId(null);
+      setActiveStratumId(null);
       onSurfaceChange(next);
       // The destination has been pushed; retain the previous entry's deep link.
       writeProjectCard(null);
-      if (next !== "home") writeBoxParam(null, "replace");
+      if (next !== "home") writeStratumParam(null, "replace");
     });
   }
 
@@ -486,30 +508,59 @@ export function FatherSpread({
     <div className={`father-spread${surface === "home" ? " is-home" : ""}${focusedKey ? " is-reading" : ""}`}>
       <div className="father-frame">
         <header className="father-mast">
-          <a className="father-home" href={withSiteParams("/", { lang })} aria-current={surface === "home" ? "page" : undefined} onClick={(event) => surfaceLink(event, "home")}>
-            {lang === "zh" ? "首页" : "Home"}
+          <a
+            className="father-brand-link"
+            href={withSiteParams("/", { lang })}
+            aria-current={surface === "home" ? "page" : undefined}
+            onClick={(event) => surfaceLink(event, "home")}
+          >
+            <span className="father-brand-mark" aria-hidden="true">
+              <SiteLifeMark />
+            </span>
+            <span className="father-brand-text">
+              <strong className="father-brand-name">{lang === "zh" ? "简永杰" : "Jian Yongjie"}</strong>
+              <span className="father-brand-sub">
+                {lang === "zh" ? "思想与工程探索" : "Thought & Engineering"}
+              </span>
+            </span>
           </a>
-          <div className="father-identity">
-            <h1>Father of Chana</h1>
-          </div>
+
+          <nav className="father-top-nav" aria-label={copy.navAria}>
+            <a
+              href={withSiteParams("/", { lang })}
+              aria-current={surface === "home" ? "page" : undefined}
+              onClick={(event) => surfaceLink(event, "home")}
+            >
+              {lang === "zh" ? "探索" : "Journey"}
+            </a>
+            <a
+              href={siteTabHref("projects", lang)}
+              aria-current={surface === "projects" ? "page" : undefined}
+              onClick={(event) => surfaceLink(event, "projects")}
+            >
+              {lang === "zh" ? "项目" : "Projects"}
+            </a>
+            <a
+              href={siteTabHref("blog", lang)}
+              aria-current={surface === "articles" ? "page" : undefined}
+              onClick={(event) => surfaceLink(event, "articles")}
+            >
+              {lang === "zh" ? "文章" : "Writing"}
+            </a>
+          </nav>
         </header>
 
         {surface === "home" ? (
-          <MemoryField
+          <SpatialJourney
             lang={lang}
-            activeBoxId={activeBoxId}
-            onSelectBox={selectBox}
-            onOpenSurface={openSurface}
+            activeStratumId={activeStratumId}
+            onSelectStratum={selectStratum}
             onOpenProject={openProject}
             onOpenArticle={openArticle}
           />
         ) : (
           <>
             <nav className="father-navigation" aria-label={lang === "zh" ? "卡片导航" : "Card navigation"}>
-              <div className="father-sections" role="group" aria-label={copy.navAria}>
-                <a href={siteTabHref("projects", lang)} aria-current={surface === "projects" ? "page" : undefined} onClick={(event) => surfaceLink(event, "projects")}>{lang === "zh" ? "项目" : "Projects"}</a>
-                <a href={siteTabHref("blog", lang)} aria-current={surface === "articles" ? "page" : undefined} onClick={(event) => surfaceLink(event, "articles")}>{copy.nav.blog}</a>
-              </div>
               <div className="father-jumps" aria-label={lang === "zh" ? "快速定位" : "Jump to"}>
                 {pile === "projects" ? PROJECT_ENTRIES.map((entry, index) => (
                   <button type="button" key={entry.key} aria-current={center === index ? "true" : undefined} onClick={() => jumpTo(index)}>
@@ -621,6 +672,21 @@ export function FatherSpread({
             <button type="button" aria-label={themeMode === "night" ? copy.themeToDayAria : copy.themeToNightAria} aria-pressed={themeMode === "night"} onClick={onThemeToggle}><ThemeModeIcon mode={themeMode} /></button>
             <a href={`mailto:${CONTACT_EMAIL}`} aria-label={copy.footerContact}>{lang === "zh" ? "聊聊" : "Hi"}</a>
             <button className="father-social-trigger" type="button" aria-label={copy.socialAria} aria-expanded={socialOpen} aria-controls="father-social" onClick={() => setSocialOpen((current) => !current)}>···</button>
+            {onOpenVault ? (
+              <button
+                className={`father-vault-trigger${isAdmin ? " is-admin" : ""}`}
+                type="button"
+                aria-label={lang === "zh" ? "私人档案金库" : "Private Vault"}
+                title={lang === "zh" ? "私人档案金库 (Shift+V)" : "Private Vault (Shift+V)"}
+                onClick={onOpenVault}
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <rect x="5" y="11" width="14" height="9" rx="2" />
+                  <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+                </svg>
+                {isAdmin ? <span className="father-vault-dot" aria-hidden="true" /> : null}
+              </button>
+            ) : null}
           </div>
           <FountMusicPlayer lang={lang} />
           <div className="father-social" id="father-social">

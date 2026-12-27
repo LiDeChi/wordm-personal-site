@@ -12,6 +12,8 @@ type PersonalProjectsPageProps = {
   onThemeToggle: () => void;
   onLangChange: (lang: Lang) => void;
   articles: BlogArticle[];
+  isAdmin?: boolean;
+  onOpenVault?: () => void;
 };
 
 export function PersonalProjectsPage(props: PersonalProjectsPageProps) {

@@ -5,6 +5,7 @@ import { LoginPage, type AccountTier } from "./components/LoginPage";
 import { AdminPage } from "./components/AdminPage";
 import { FountHomePage } from "./components/FountHomePage";
 import { PersonalProjectsPage } from "./components/PersonalProjectsPage";
+import { PrivateVault } from "./components/PrivateVault";
 import type { SiteTab } from "./lib/site-shell";
 import { OneAgentProductPage } from "./components/OneAgentProductPage";
 import { ProjectDetailModal } from "./components/ProjectDetailModal";
@@ -109,7 +110,7 @@ import {
 } from "./lib/projects";
 import type { PortfolioProject, ProjectsSnapshot } from "./types";
 
-type RootView = "home" | "projects" | "blog" | "login" | "about";
+type RootView = "home" | "projects" | "blog" | "login" | "about" | "vault";
 type UnlockStorageMode = "remote" | "local" | "loading" | "idle";
 type ThemeMode = "day" | "night";
 const BLOG_INITIAL_RENDER_COUNT = 18;
@@ -838,6 +839,9 @@ function toRootView(raw: string | null, pathname: string): RootView {
   if (pathname === "/login" || pathname === "/login/") {
     return "login";
   }
+  if (pathname === "/vault" || pathname === "/vault/") {
+    return "vault";
+  }
 
   if (raw === "projects" || raw === "portfolio") {
     return "projects";
@@ -850,6 +854,9 @@ function toRootView(raw: string | null, pathname: string): RootView {
   }
   if (raw === "about") {
     return "about";
+  }
+  if (raw === "vault") {
+    return "vault";
   }
 
   // The root and retired section routes open the two-card entrance.
@@ -914,6 +921,8 @@ function relativeRootHref(view: RootView, lang: Lang) {
     url.pathname = "/projects";
   } else if (view === "blog") {
     url.pathname = "/blog";
+  } else if (view === "vault") {
+    url.pathname = "/vault";
   } else if (view === "login") {
     url.searchParams.set("view", "login");
   } else if (view === "about") {
@@ -1246,6 +1255,11 @@ function App() {
       return;
     }
 
+    if (rootView === "vault") {
+      document.title = lang === "zh" ? "私人全量档案金库 | wordm.us" : "Private Archive Vault | wordm.us";
+      return;
+    }
+
     if (rootView === "login") {
       return;
     }
@@ -1272,7 +1286,9 @@ function App() {
         ? "/projects"
         : rootView === "blog"
           ? "/blog"
-          : "/";
+          : rootView === "vault"
+            ? "/vault"
+            : "/";
 
     if (rootView === "login") {
       next.searchParams.set("view", "login");
@@ -3147,7 +3163,7 @@ function App() {
     setSelectedProjectSlug(visibleProjects[nextIndex]?.slug ?? null);
   }
 
-  function switchRootView(nextRootView: "home" | SiteTab) {
+  function switchRootView(nextRootView: "home" | SiteTab | "vault") {
     if (nextRootView === "blog" && !IN_SITE_BLOG_ENABLED) {
       window.location.assign(ARTICLES_SITE_URL);
       return;
@@ -3517,6 +3533,32 @@ function App() {
     );
   }
 
+  if (rootView === "vault") {
+    const vaultReturnHref = relativeRootHref("vault", lang);
+    return (
+      <PrivateVault
+        lang={lang}
+        themeMode={themeMode}
+        onThemeToggle={() =>
+          setThemeMode((current) => (current === "night" ? "day" : "night"))
+        }
+        onLangChange={setLang}
+        authEnabled={authEnabled}
+        authLoading={authLoading}
+        authBusy={authBusy}
+        authRole={authRole}
+        userEmail={authUser?.email ?? null}
+        statusMessage={authStatusMessage}
+        projects={projects}
+        articles={blogArticles}
+        onLogin={handleAuthLogin}
+        onGoogleLogin={() => handleGoogleLogin(vaultReturnHref)}
+        onLogout={handleLogout}
+        onReturnPublic={() => switchRootView("home")}
+      />
+    );
+  }
+
   if (rootView === "login") {
     return (
       <LoginPage
@@ -3676,6 +3718,8 @@ function App() {
               setThemeMode((current) => (current === "night" ? "day" : "night"))
             }
             onLangChange={setLang}
+            isAdmin={authRole === "admin"}
+            onOpenVault={() => switchRootView("vault")}
           />
         </FountHomePage>
         {projectDetailModal}
