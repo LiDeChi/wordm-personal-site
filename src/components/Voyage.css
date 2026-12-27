@@ -1,0 +1,635 @@
+@font-face {
+  font-family: Voyage;
+  src: url(/voyage/title.woff2) format("woff2");
+  font-display: swap;
+}
+html:has(.voyage),
+body:has(.voyage),
+#root:has(.voyage) {
+  height: auto;
+  overflow: visible;
+  margin: 0;
+  padding: 0;
+  max-width: none;
+}
+.voyage {
+  --ink: #072947;
+  --paper: #fff3cc;
+  --gold: #ffdb75;
+  --red: #ef541a;
+  position: relative;
+  background: var(--ink);
+  color: var(--paper);
+  font:
+    17px/1.8 Georgia,
+    "Noto Serif CJK SC",
+    "Songti SC",
+    serif;
+  isolation: isolate;
+}
+.voyage * {
+  box-sizing: border-box;
+}
+.voyage :is(h1, h2, p) {
+  padding: 0;
+  border: none;
+  margin: 0;
+  color: inherit;
+  font-family: inherit;
+  text-align: left;
+}
+.voyage h2::before {
+  content: none;
+}
+.voyage :is(a, button) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: inherit;
+  background: none;
+  text-decoration: none;
+  padding: 0;
+  font: inherit;
+  cursor: pointer;
+  border: none;
+  min-height: 44px;
+}
+.voyage :is(a, button, summary):hover {
+  color: var(--gold);
+}
+.voyage :focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 4px;
+}
+.voyage header {
+  height: 100svh;
+  min-height: 590px;
+  position: relative;
+  background: linear-gradient(#046397 50%, #041c3c 72%);
+  overflow: hidden;
+}
+.v-whale {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+  object-fit: fill;
+  pointer-events: none;
+}
+.v-nav {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 2.35vw;
+  padding: 1.5vh 4.6vw;
+  font-size: 16px;
+  font-weight: 600;
+  text-shadow: 0 1px 5px #072947;
+}
+.v-nav .v-brand {
+  font: bold italic 29px Georgia;
+  letter-spacing: -1px;
+  margin-right: auto;
+}
+.v-nav svg,
+.v-controls svg {
+  width: 21px;
+  height: 21px;
+}
+.v-title {
+  position: absolute;
+  left: 6.5%;
+  top: 13%;
+  text-shadow: 0 2px 8px #02355c66;
+}
+.v-title > div {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: clamp(15px, 1.24vw, 23px);
+  letter-spacing: 0.2em;
+  color: var(--gold);
+  font-weight: 600;
+}
+.v-title i {
+  width: 44px;
+  height: 1px;
+  background: currentColor;
+}
+.v-title h1 {
+  font:
+    normal min(6.45vw, 11.7svh)/1.09 Voyage,
+    serif;
+  margin: 2.4vh 0 2vh -0.055em;
+  letter-spacing: -0.03em;
+}
+.v-title p {
+  font-size: clamp(16px, min(1.46vw, 2.5vh), 25px);
+  line-height: 1.85;
+  letter-spacing: 0.06em;
+}
+.voyage:lang(en) h1 {
+  font: normal min(4.85vw, 8.45vh)/0.98 Georgia;
+  letter-spacing: -0.055em;
+}
+.voyage:lang(en) .v-title p {
+  letter-spacing: 0;
+}
+.v-controls {
+  position: absolute;
+  top: 56svh;
+  left: 6.5%;
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  z-index: 3;
+  font:
+    600 15px/1.25 system-ui,
+    sans-serif;
+}
+.v-controls .v-play {
+  background: var(--gold);
+  color: var(--ink);
+  border-radius: 30px;
+  padding: 0 21px 0 16px;
+}
+.v-controls .v-play:hover {
+  background: var(--paper);
+  color: var(--ink);
+}
+.v-controls.away {
+  position: fixed;
+  inset: auto auto max(14px, env(safe-area-inset-bottom)) 50%;
+  transform: translateX(-50%);
+  background: #062341f5;
+  border-radius: 36px;
+  white-space: nowrap;
+  padding: 6px 20px;
+  box-shadow: 0 4px 26px #00132444;
+  color: var(--paper);
+}
+.v-route {
+  position: absolute;
+  inset: 70% 0 0;
+  color: var(--paper);
+  text-shadow: 0 2px 5px #001734;
+  background: linear-gradient(transparent, #00152e88);
+}
+.v-route > svg {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  stroke: var(--gold);
+  fill: none;
+}
+.v-route path {
+  vector-effect: non-scaling-stroke;
+  stroke-width: 1.7;
+  stroke-dasharray: 5 5;
+}
+.v-route > svg path + path {
+  display: none;
+}
+.v-route a {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  transform: translate(-50%, -20px);
+  flex-direction: column;
+  width: 13%;
+  padding-top: 13px;
+  gap: 0;
+  line-height: 1.45;
+}
+.v-route i {
+  display: block;
+  width: 14px;
+  height: 14px;
+  background: var(--gold);
+  border: 2px solid var(--ink);
+  outline: 1px solid var(--gold);
+  border-radius: 50%;
+  margin-bottom: 1.3vh;
+}
+.v-route a:focus-visible i,
+.v-route a:hover i,
+.v-route a:first-of-type i {
+  background: var(--red);
+  border-color: var(--paper);
+  outline: 3px solid #ef541a66;
+}
+.v-route b {
+  font-size: clamp(18px, 1.65vw, 32px);
+  letter-spacing: 0.09em;
+}
+.v-route span {
+  font-size: clamp(14px, 1.1vw, 22px);
+  color: var(--gold);
+  margin-top: 3px;
+}
+.v-boat {
+  position: absolute;
+  bottom: calc(100% - 10px);
+  width: clamp(33px, 3vw, 64px);
+  filter: drop-shadow(0 2px 1px #001735);
+}
+.v-boat path {
+  stroke: none;
+}
+.voyage section {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6vw;
+  padding: 9vh 6vw 13vh;
+  min-height: 100svh;
+  background: var(--paper);
+  color: var(--ink);
+  --accent: #9c370f;
+}
+.voyage section:nth-child(even),
+:root[data-theme="night"] .voyage section {
+  flex-direction: row-reverse;
+  background: var(--ink);
+  color: var(--paper);
+  --accent: var(--gold);
+}
+:root[data-theme="night"] .voyage section:nth-child(odd) {
+  background: #041e35;
+  flex-direction: row;
+}
+:root[data-theme="night"] .v-whale {
+  filter: brightness(0.73) saturate(0.88);
+}
+.v-plate {
+  width: min(42vw, 78vh);
+  aspect-ratio: 1;
+  background-size: 200% 200%;
+  background-repeat: no-repeat;
+  align-self: flex-start;
+  position: sticky;
+  top: 11vh;
+}
+#horizon .v-plate {
+  background-image: url(/voyage/plates-2.webp);
+  background-position: 100% 100%;
+}
+.v-copy {
+  width: min(39vw, 590px);
+  font-size: clamp(17px, 1.32vw, 22px);
+}
+.v-copy small,
+.v-next,
+.v-copy summary,
+.v-links a {
+  color: var(--accent);
+  font-weight: 600;
+}
+.v-copy h2 {
+  font-size: clamp(32px, 3vw, 62px);
+  line-height: 1.32;
+  text-wrap: balance;
+  margin: 0.55em 0 0.8em;
+}
+.v-copy :is(button, a, summary) {
+  scroll-margin-bottom: 90px;
+}
+.v-copy p {
+  margin: 0 0 1em;
+}
+.v-copy summary {
+  cursor: pointer;
+  padding: 0.7em 0;
+}
+.v-copy details {
+  border-block: 1px solid color-mix(in srgb, currentColor 32%, transparent);
+}
+.v-copy :is(a, summary, button):hover {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.v-copy :focus-visible {
+  outline-color: var(--accent);
+}
+.v-links {
+  display: flex;
+  gap: 0 1em;
+  flex-wrap: wrap;
+  padding: 0.45em 0 1em;
+  font-size: 0.9em;
+}
+.v-copy .v-next {
+  margin-top: 1em;
+  font-size: 0.85em;
+}
+.v-test {
+  font-size: 0.93em;
+  margin: 1em 0;
+}
+.v-test > button {
+  border: 1px solid;
+  border-radius: 5px;
+  padding: 0 0.8em;
+  margin: 0.35em 0.65em 0.45em 0;
+}
+.v-test button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.v-cabinet {
+  height: 210px;
+  width: min(100%, 340px);
+  overflow: hidden;
+  background: #351707;
+  border: 8px ridge #a6501f;
+  margin: 12px 0;
+}
+.v-tray {
+  position: relative;
+  height: 100%;
+  transform: translateY(-74%);
+  transition: transform 0.55s;
+}
+.v-cabinet[data-open="true"] .v-tray {
+  transform: none;
+}
+.v-print,
+.v-board {
+  position: absolute;
+  inset: 0 0 26%;
+  background: center/cover url(/voyage/whale.webp);
+}
+.v-board,
+.v-tray button {
+  background: repeating-linear-gradient(2deg, #7a3011, #923e13 6px, #753512 8px);
+  box-shadow: inset 0 0 20px #381200;
+}
+.v-tray button {
+  position: absolute;
+  inset: 74% 0 0;
+  width: 100%;
+  border: 3px outset #c67536;
+  color: var(--paper);
+  font-weight: bold;
+}
+.v-tray button:hover {
+  color: var(--gold);
+}
+@media (min-width: 761px) and (max-aspect-ratio: 4/3) {
+  .v-whale {
+    height: 79%;
+    top: 14%;
+    mask-image: linear-gradient(transparent, #000 14%, #000 89%, transparent);
+  }
+  .v-title {
+    top: 15%;
+  }
+  .v-title h1 {
+    font-size: 6.55vw;
+  }
+  .v-controls {
+    top: 54svh;
+  }
+  .v-route {
+    top: 73%;
+  }
+  .v-route b {
+    letter-spacing: 0;
+    font-size: 1.8vw;
+  }
+}
+@media (max-width: 900px) and (orientation: portrait) {
+  .voyage header {
+    min-height: 550px;
+    background: linear-gradient(#046397 40%, #035582 53%, #031e40 69%, #041936);
+  }
+  .v-nav {
+    gap: 3.5vw;
+    font-size: min(3.4vw, 14px);
+    padding: 6px 4vw;
+  }
+  .v-nav .v-brand {
+    font-size: 21px;
+  }
+  .v-nav svg {
+    width: 18px;
+  }
+  .v-whale {
+    top: auto;
+    bottom: 25%;
+    width: 153%;
+    height: min(45%, 93vw);
+    left: auto;
+    right: 0;
+    mask-image: linear-gradient(transparent, #000 13%, #000 83%, transparent);
+  }
+  .v-title {
+    top: max(52px, 8%);
+    left: 6%;
+  }
+  .v-title > div {
+    font-size: 13px;
+  }
+  .v-title h1 {
+    font-size: min(10vw, 5.6svh);
+    margin: 1.1svh 0;
+  }
+  .v-title h1 br {
+    display: none;
+  }
+  .v-title p {
+    font-size: clamp(13px, 3.5vw, 18px);
+    line-height: 1.6;
+  }
+  .voyage:lang(en) h1 {
+    font-size: min(8.1vw, 4.3svh);
+    width: 89vw;
+  }
+  .voyage:lang(en) h1 br {
+    display: initial;
+  }
+  .voyage:lang(en) h1 br:first-child {
+    display: none;
+  }
+  .v-controls {
+    top: max(184px, 27svh);
+    left: 6%;
+    gap: 14px;
+    font-size: 13px;
+  }
+  .v-controls .v-play {
+    padding: 0 13px;
+    min-height: 38px;
+  }
+  .v-controls.away {
+    padding: 3px 14px;
+  }
+  .v-route {
+    top: 70%;
+  }
+  .v-route > svg path:first-child {
+    display: none;
+  }
+  .v-route > svg path + path {
+    display: block;
+  }
+  .v-route a {
+    top: var(--my);
+    left: var(--mx);
+    width: 23%;
+  }
+  .v-route b {
+    font-size: 17px;
+    letter-spacing: 0;
+  }
+  .v-route span {
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .v-route i {
+    margin-bottom: 6px;
+  }
+  .v-route:lang(en) b {
+    font-size: 15px;
+  }
+  .v-boat {
+    width: 30px;
+  }
+}
+@media (max-width: 900px) and (orientation: portrait) {
+  .voyage section,
+  .voyage section:nth-child(even),
+  :root[data-theme="night"] .voyage section:nth-child(n) {
+    flex-direction: column;
+    gap: 28px;
+    padding: 0 0 100px;
+    justify-content: flex-start;
+  }
+  .v-copy {
+    width: 88%;
+  }
+  .v-plate {
+    position: static;
+    width: min(100%, 48svh);
+    align-self: center;
+  }
+  .v-copy h2 {
+    font-size: 28px;
+  }
+}
+@media (orientation: landscape) and (max-height: 590px) {
+  .voyage header {
+    min-height: 365px;
+  }
+  .v-title h1 {
+    font-size: 11svh;
+    margin: 1vh 0;
+  }
+  .v-title p,
+  .v-title > div {
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  .v-nav {
+    padding-block: 0;
+    font-size: 13px;
+  }
+  .v-nav .v-brand {
+    font-size: 21px;
+  }
+  .v-controls {
+    font-size: 12px;
+    top: 56svh;
+    gap: 12px;
+  }
+  .v-controls .v-play {
+    min-height: 34px;
+  }
+  .v-route b {
+    font-size: 15px;
+    letter-spacing: 0;
+  }
+  .v-route span {
+    font-size: 11px;
+  }
+  .v-boat {
+    width: 25px;
+  }
+}
+@media (max-width: 900px) and (orientation: portrait) and (max-height: 730px) {
+  .v-title p {
+    font-size: 12px;
+    line-height: 1.4;
+  }
+  .v-title h1 {
+    margin: 4px 0;
+  }
+  .v-controls {
+    top: max(157px, 26svh);
+  }
+  .v-whale {
+    height: 43%;
+  }
+}
+@media (orientation: portrait) and (min-width: 600px) and (max-width: 900px) {
+  .v-whale {
+    width: 119%;
+    height: 48%;
+    bottom: 23%;
+  }
+  .v-title h1 {
+    margin: 6px 0;
+  }
+  .v-nav {
+    padding: 12px 5%;
+    font-size: 16px;
+  }
+  .v-nav .v-brand {
+    font-size: 28px;
+  }
+  .v-controls {
+    font-size: 16px;
+    top: 26svh;
+  }
+  .v-route b {
+    font-size: 21px;
+  }
+  .v-route span {
+    font-size: 16px;
+  }
+}
+@media (orientation: portrait) and (max-height: 620px) {
+  .v-title {
+    top: 45px;
+  }
+  .v-title h1 {
+    font-size: 8.8vw;
+  }
+  .v-controls {
+    top: 26svh;
+  }
+  .v-controls.away {
+    gap: 8px;
+    padding-inline: 8px;
+  }
+  .v-route b {
+    font-size: 14px;
+  }
+  .v-route span {
+    font-size: 11px;
+  }
+  .v-route i {
+    margin-bottom: 3px;
+  }
+  .v-whale {
+    height: 42%;
+    bottom: 24%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .v-tray {
+    transition: none;
+  }
+}
