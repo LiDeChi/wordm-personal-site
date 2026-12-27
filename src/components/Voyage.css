@@ -160,12 +160,7 @@ body:has(.voyage),
 }
 .v-controls.away {
   position: fixed;
-  inset: auto auto max(14px, env(safe-area-inset-bottom)) 50%;
-  transform: translateX(-50%);
-  background: #062341f5;
-  border-radius: 36px;
   white-space: nowrap;
-  padding: 6px 20px;
   box-shadow: 0 4px 26px #00132444;
   color: var(--paper);
 }
@@ -191,34 +186,38 @@ body:has(.voyage),
 .v-route > svg path + path {
   display: none;
 }
+
+.v-route {
+  --seal: clamp(45px, min(5vw, 7.6svh), 88px);
+}
 .v-route a {
   position: absolute;
   left: var(--x);
   top: var(--y);
-  transform: translate(-50%, -20px);
+  transform: translate(-50%, calc(var(--seal) / -2));
   flex-direction: column;
   width: 13%;
-  padding-top: 13px;
   gap: 0;
-  line-height: 1.45;
+  line-height: 1.35;
 }
 .v-route i {
   display: block;
-  width: 14px;
-  height: 14px;
-  background: var(--gold);
-  border: 2px solid var(--ink);
+  width: var(--seal);
+  height: var(--seal);
+  background-size: 200%;
   outline: 1px solid var(--gold);
+  outline-offset: 3px;
+  border: 2px solid var(--paper);
   border-radius: 50%;
-  margin-bottom: 1.3vh;
+  box-shadow: 0 4px 16px #001933;
+  margin-bottom: 1.35svh;
+  transition: transform 0.35s;
 }
-.v-route a:focus-visible i,
-.v-route a:hover i,
-.v-route a:first-of-type i {
-  background: var(--red);
-  border-color: var(--paper);
-  outline: 3px solid #ef541a66;
+.v-route a:is(:hover, :focus-visible) i {
+  outline: 3px solid var(--gold);
+  transform: translateY(-4px) scale(1.1);
 }
+
 .v-route b {
   font-size: clamp(18px, 1.65vw, 32px);
   letter-spacing: 0.09em;
@@ -230,7 +229,7 @@ body:has(.voyage),
 }
 .v-boat {
   position: absolute;
-  bottom: calc(100% - 10px);
+  bottom: calc(100% + 8px);
   width: clamp(33px, 3vw, 64px);
   filter: drop-shadow(0 2px 1px #001735);
 }
@@ -248,7 +247,7 @@ body:has(.voyage),
   color: var(--ink);
   --accent: #9c370f;
 }
-.voyage section:nth-child(even),
+.voyage section:nth-of-type(even),
 :root[data-theme="night"] .voyage section {
   flex-direction: row-reverse;
   background: var(--ink);
@@ -463,9 +462,6 @@ body:has(.voyage),
     padding: 0 13px;
     min-height: 38px;
   }
-  .v-controls.away {
-    padding: 3px 14px;
-  }
   .v-route {
     top: 70%;
   }
@@ -500,7 +496,7 @@ body:has(.voyage),
 }
 @media (max-width: 900px) and (orientation: portrait) {
   .voyage section,
-  .voyage section:nth-child(even),
+  .voyage section:nth-of-type(even),
   :root[data-theme="night"] .voyage section:nth-child(n) {
     flex-direction: column;
     gap: 28px;
@@ -610,10 +606,6 @@ body:has(.voyage),
   .v-controls {
     top: 26svh;
   }
-  .v-controls.away {
-    gap: 8px;
-    padding-inline: 8px;
-  }
   .v-route b {
     font-size: 14px;
   }
@@ -646,46 +638,52 @@ body:has(.voyage),
     serif;
   margin-top: 3px;
 }
+
 .voyage .v-chapter:nth-child(n) {
-  display: block;
-  padding: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 5vw;
+  padding: 0 4.5vw;
   min-height: 0;
-  --rule: color-mix(in srgb, currentColor 25%, transparent);
+  --rule: color-mix(in srgb, currentColor 24%, transparent);
 }
-.v-chapter:nth-child(odd) {
+.v-chapter:nth-of-type(odd) {
   background: #fff8e6;
 }
+.v-chapter:nth-of-type(even) {
+  background: linear-gradient(135deg, #003b58, #061e38);
+}
 .v-spread {
-  display: grid;
-  grid-template-columns: minmax(0, 1.53fr) minmax(0, 1fr);
-  padding: 6vh 5vw max(11vh, 94px);
-  min-height: 100svh;
-  gap: 5vw;
+  display: flex;
   align-items: center;
   position: relative;
+  padding: 8vh 0 max(12vh, 102px);
+  min-height: 100svh;
 }
-.v-spread:focus {
+.v-spread:focus,
+.v-echo:focus {
   outline: none;
 }
-.v-spread + .v-spread:before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 5vw;
-  right: 5vw;
+.v-spread + .v-spread {
   border-top: 1px solid var(--rule);
 }
 .v-art {
   position: sticky;
-  top: 4vh;
+  top: 0;
   min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: 100svh;
+  padding: 4vh 0 max(9vh, 78px);
 }
+
 .v-running {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  gap: 12px;
-  margin-bottom: 1.5em;
+  gap: 1.6vw;
+  margin-bottom: 1em;
 }
 .v-running h2 {
   display: block;
@@ -729,7 +727,7 @@ body:has(.voyage),
   display: block;
   width: 100%;
   height: auto;
-  max-height: 52svh;
+  max-height: 48svh;
   object-fit: contain;
 }
 .v-photo span {
@@ -758,7 +756,8 @@ body:has(.voyage),
   flex-wrap: wrap;
   gap: 0 1.1em;
   border-top: 1px solid var(--rule);
-  font-size: clamp(14px, 1vw, 18px);
+  margin-bottom: 0.6em;
+  font-size: clamp(14px, 1.1vw, 18px);
 }
 .v-strips a {
   border-top: 3px solid transparent;
@@ -949,10 +948,6 @@ html:has(.v-gallery[open]) {
   padding: 0.8em 0 max(1em, env(safe-area-inset-bottom));
 }
 @media (max-width: 1100px) {
-  .v-spread {
-    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-    padding-inline: 4vw;
-  }
   .v-copy blockquote {
     margin-bottom: 1.25em;
   }
@@ -960,8 +955,9 @@ html:has(.v-gallery[open]) {
     gap: 0 1em;
   }
 }
-@media (max-width: 900px) {
+@media (max-width: 900px), (max-height: 629px) {
   .voyage .v-chapter:nth-child(n) {
+    display: block;
     padding: 0;
   }
   .v-spread {
@@ -970,10 +966,13 @@ html:has(.v-gallery[open]) {
   }
   .v-art {
     position: static;
-    margin-bottom: 2em;
+    height: auto;
+    padding: 0;
+    margin-bottom: 1.8em;
   }
   .v-running {
     margin-bottom: 1em;
+    gap: 16px;
   }
   .v-running h2 {
     font-size: clamp(22px, 5.3vw, 32px);
@@ -1000,10 +999,6 @@ html:has(.v-gallery[open]) {
   .v-copy blockquote > p::before {
     margin-left: -0.35em;
   }
-  .v-shot .v-photo {
-    width: calc(100% + 6vw);
-    margin-inline: -3vw;
-  }
   .v-photo span {
     font-size: 12px;
     bottom: 4px;
@@ -1015,10 +1010,6 @@ html:has(.v-gallery[open]) {
   }
   .v-shot figcaption {
     font-size: 14px;
-  }
-  .v-controls.away {
-    gap: 12px;
-    padding-inline: 14px;
   }
   .v-route em {
     font-size: 12px;
@@ -1131,14 +1122,6 @@ html:has(.v-gallery[open]) {
   .v-controls .v-open svg {
     display: none;
   }
-  .v-controls.away {
-    width: 100%;
-    justify-content: space-evenly;
-    border-radius: 0;
-    bottom: 0;
-    gap: 0;
-    padding: 4px 0 max(4px, env(safe-area-inset-bottom));
-  }
   .v-controls.away a:last-child {
     width: 32px;
     font-size: 20px;
@@ -1169,9 +1152,7 @@ html:has(.v-gallery[open]) {
 .v-gallery .v-gallery-quote {
   display: none;
 }
-.v-spread:has(details[open]) .v-art {
-  align-self: start;
-}
+
 .v-nav {
   white-space: nowrap;
 }
@@ -1205,5 +1186,399 @@ html:has(.v-gallery[open]) {
   }
   .v-controls {
     top: 28svh;
+  }
+}
+
+.v-brand svg {
+  width: 34px;
+  height: 34px;
+}
+.v-controls.away {
+  inset: auto 0 0 0;
+  transform: none;
+  justify-content: center;
+  width: 100%;
+  border-radius: 0;
+  padding: 8px 3vw max(8px, env(safe-area-inset-bottom));
+  gap: 2.2vw;
+  background: #041e36fa;
+  border-top: 1px solid #ffdb753d;
+  font-size: 14px;
+}
+.v-chapter-map {
+  display: flex;
+  justify-content: center;
+  gap: 1.25vw;
+  flex: 1;
+}
+.v-chapter-map a {
+  position: relative;
+  gap: 0.4em;
+  font-weight: 400;
+}
+.v-chapter-map em {
+  font: italic 13px Georgia;
+  color: var(--gold);
+}
+.v-chapter-map a[aria-current] {
+  color: var(--gold);
+  font-weight: 700;
+}
+.v-chapter-map a[aria-current]:before {
+  content: "";
+  position: absolute;
+  inset: -9px 0 auto;
+  height: 3px;
+  background: var(--gold);
+}
+.v-controls.away > a:last-child {
+  font-size: 22px;
+  min-width: 32px;
+}
+.v-echo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr);
+  align-content: center;
+  align-items: end;
+  gap: 0 5vw;
+  min-height: 100svh;
+  padding: 9vh 5vw max(12vh, 100px);
+  background:
+    radial-gradient(ellipse at 100% 40%, #064b60, transparent 75%), linear-gradient(#031b37, #03283d);
+  font-size: clamp(16px, 1.24vw, 23px);
+}
+.v-echo small {
+  color: var(--gold);
+  font-size: 0.9em;
+  letter-spacing: 0.12em;
+}
+.v-echo h2 {
+  display: block;
+  margin: 0.7em 0 0.5em;
+  font-size: clamp(34px, 3.3vw, 70px);
+  line-height: 1.13;
+}
+.v-echo h2 em {
+  display: block;
+  font:
+    italic 2.8em/0.99 Georgia,
+    serif;
+  letter-spacing: -0.08em;
+  color: var(--gold);
+}
+.v-echo h3 {
+  font-family: inherit;
+  font-size: 1.35em;
+  line-height: 1.45;
+  margin: 1em 0 0.55em;
+  text-wrap: balance;
+}
+.v-echo figure {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  margin: 0;
+  align-self: center;
+}
+.v-wipe {
+  position: relative;
+  aspect-ratio: 1.6;
+  box-shadow: 0 20px 75px #0006;
+  isolation: isolate;
+  outline: 1px solid #fff3cc55;
+}
+.v-wipe img,
+.v-wipe input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+}
+.v-wipe img:nth-child(2) {
+  clip-path: inset(0 calc(100% - var(--split)) 0 0);
+}
+.v-wipe i {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent calc(var(--split) - 1px),
+    var(--gold) calc(var(--split) - 1px) calc(var(--split) + 1px),
+    transparent calc(var(--split) + 1px)
+  );
+}
+.v-wipe i span {
+  left: clamp(24px, var(--split), calc(100% - 24px));
+  position: absolute;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  transform: translate(-50%, -50%);
+  width: 46px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--gold);
+  color: var(--ink);
+  font: 700 23px/1 system-ui;
+  box-shadow: 0 0 0 5px #ffdb7533;
+}
+.v-wipe input {
+  cursor: ew-resize;
+  opacity: 0;
+  touch-action: pan-y;
+}
+.v-wipe:focus-within {
+  outline: 2px solid var(--gold);
+  outline-offset: 5px;
+}
+.v-echo figcaption {
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 1em;
+  position: relative;
+  color: var(--gold);
+  font-size: 0.92em;
+}
+.v-answer {
+  grid-column: 1;
+  align-self: start;
+  padding-top: 1.25em;
+}
+.v-answer button {
+  color: var(--gold);
+  border-bottom: 1px solid;
+}
+.v-answer a {
+  margin-left: 1.2em;
+}
+.v-answer p {
+  padding-top: 1em;
+}
+.v-answer p + a {
+  margin: 1em 0 0;
+}
+.v-whose {
+  font-size: 0.95em;
+  border-block: 1px solid var(--rule);
+  padding: 1.2em 0;
+  margin-bottom: 2em;
+}
+.v-whose button {
+  padding: 0.1em 1.2em;
+  border: 1px solid;
+  margin-right: 1em;
+}
+.v-whose button[aria-pressed="true"] {
+  background: var(--gold);
+  color: var(--ink);
+}
+.v-whose p[role="status"] {
+  margin: 1em 0 0;
+}
+.v-whose q {
+  color: var(--gold);
+}
+@media (min-width: 901px) and (min-height: 630px) {
+  .v-spread .v-copy {
+    width: 100%;
+  }
+  .v-spread:not(:last-child) {
+    min-height: 90svh;
+  }
+  .v-strips a {
+    padding: 0 4px;
+  }
+  .v-strips a[aria-current] {
+    border-color: var(--red);
+  }
+  .v-engraving {
+    width: min(7vw, 10vh);
+  }
+  .v-shot figcaption {
+    min-height: 3em;
+  }
+}
+@media (min-width: 901px) and (prefers-reduced-motion: no-preference) {
+  .v-art .v-shot {
+    animation: v-focus 0.36s ease-out;
+  }
+  @keyframes v-focus {
+    from {
+      opacity: 0.35;
+      transform: translateY(5px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+@media (max-width: 1100px) {
+  .v-chapter-map em {
+    display: none;
+  }
+}
+@media (max-width: 900px), (max-height: 629px) {
+  .v-chapter-map {
+    display: none;
+  }
+  .v-controls.away {
+    justify-content: space-evenly;
+    font-size: 13px;
+    gap: 8px;
+    padding-block: 4px max(4px, env(safe-area-inset-bottom));
+  }
+  .v-echo {
+    display: block;
+    padding: 8vh 6vw 96px;
+    min-height: 0;
+  }
+  .v-echo h2 em {
+    display: inline;
+    font-size: 1.45em;
+  }
+  .v-echo h3 {
+    font-size: 1.23em;
+    margin-top: 0.65em;
+  }
+  .v-echo figure {
+    margin-top: 1.8em;
+  }
+  .v-echo figcaption {
+    padding-top: 0.4em;
+    font-size: 14px;
+  }
+  .v-wipe i span {
+    width: 36px;
+    font-size: 20px;
+  }
+}
+@media (orientation: portrait) and (max-width: 900px) {
+  .v-route {
+    --seal: clamp(32px, 5.1svh, 56px);
+    top: 69%;
+  }
+  .v-route b {
+    font-size: 16px;
+  }
+  .v-route a {
+    line-height: 1.2;
+  }
+  .v-route i {
+    margin-bottom: 7px;
+  }
+  .v-route em {
+    margin-top: 2px;
+  }
+  .v-boat {
+    bottom: calc(100% + 4px);
+    width: 24px;
+  }
+  .v-brand svg {
+    width: 23px;
+    height: 23px;
+  }
+  .v-nav {
+    gap: 2.5vw;
+  }
+  .v-nav .v-brand {
+    gap: 5px;
+  }
+  .v-route span {
+    font-size: 12px;
+  }
+}
+@media (max-width: 430px) {
+  .v-nav:lang(en) .v-brand svg {
+    display: none;
+  }
+  .v-route:lang(en) b {
+    font-size: 14px;
+  }
+}
+@media (max-width: 360px) {
+  .v-nav .v-brand svg {
+    display: none;
+  }
+  .v-route:lang(en) b {
+    font-size: 12px;
+  }
+  .v-route span {
+    font-size: 10px;
+  }
+}
+@media (max-height: 650px) and (orientation: landscape) {
+  .v-title:lang(en) p {
+    font-size: 12px;
+  }
+  .v-route {
+    --seal: 7svh;
+  }
+  .v-route a {
+    line-height: 1.1;
+  }
+  .v-route i {
+    margin-bottom: 5px;
+  }
+  .v-boat {
+    width: 21px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .v-route i {
+    transition: none;
+  }
+}
+
+.v-wipe {
+  overflow: hidden;
+}
+.v-wipe[data-close="true"] img {
+  transform: scale(1.95);
+  transform-origin: 40% 54%;
+}
+/* Keep the divider over the same physical pixel after zooming around x = 40%. */
+.v-wipe[data-close="true"] img:nth-child(2) {
+  clip-path: inset(0 calc(60% - (var(--split) - 40%) / 1.95) 0 0);
+}
+.v-echo .v-magnify {
+  font-size: 0.92em;
+  color: var(--paper);
+  border-bottom: 1px solid #fff3cc55;
+}
+.v-whose button:last-child {
+  border: none;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.v-trace {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--rule);
+  font: 500 clamp(14px, 1.1vw, 19px) system-ui;
+}
+.v-trace button {
+  min-height: 44px;
+  border-bottom: 3px solid transparent;
+}
+.v-trace button[aria-pressed="true"],
+.v-trace button:hover {
+  border-color: var(--red);
+  color: var(--accent);
+}
+.v-shot .v-photo {
+  overflow: hidden;
+}
+.v-art[data-frame="choice-2"] .v-photo {
+  max-width: 95svh;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .v-art[data-frame="choice-2"] img {
+    transition:
+      transform 0.48s ease,
+      transform-origin 0.48s ease;
   }
 }
