@@ -5,11 +5,13 @@ import {
   type BlogArticle,
   type BlogContentBlock,
 } from "../data/blogArticles";
+import { isCausalNodeId, type CausalNodeId } from "../data/causalLandscape";
 import { PERSONAL_PROJECTS, type FountField } from "../data/fountFields";
 import { isPublicStratumId, type PublicStratumId } from "../data/publicJourney";
 import type { Lang } from "../i18n/lang";
 import { withSiteParams } from "../lib/lang-url";
 import { CONTACT_EMAIL, SHELL_COPY, siteTabHref } from "../lib/site-shell";
+import { CausalPanorama } from "./CausalPanorama";
 import { MathText } from "./MathText";
 import { SiteLifeMark } from "./SiteBrand";
 import { SpatialJourney } from "./SpatialJourney";
@@ -57,6 +59,47 @@ function writeProjectCard(key: string | null) {
   if (key) next.searchParams.set("card", key);
   else next.searchParams.delete("card");
   if (next.href !== window.location.href) window.history.replaceState(window.history.state, "", next);
+}
+
+type SpatialCameraMode = "overlook" | "corridor";
+
+function readRequestedCameraMode(): SpatialCameraMode {
+  const params = new URLSearchParams(window.location.search);
+  return params.get("mode") === "corridor" || params.has("stratum") ? "corridor" : "overlook";
+}
+
+function writeCameraModeParam(mode: SpatialCameraMode) {
+  const next = new URL(window.location.href);
+  if (mode === "corridor") {
+    next.searchParams.set("mode", "corridor");
+    next.searchParams.delete("node");
+  } else {
+    next.searchParams.delete("mode");
+    next.searchParams.delete("stratum");
+  }
+  if (next.href !== window.location.href) {
+    window.history.pushState(window.history.state, "", next);
+  }
+}
+
+function readRequestedNodeId(): CausalNodeId | null {
+  if (window.location.pathname.startsWith("/projects") || window.location.pathname.startsWith("/blog")) {
+    return null;
+  }
+  const params = new URLSearchParams(window.location.search);
+  const view = params.get("view");
+  if (view === "login" || view === "about" || view === "vault") return null;
+  const raw = params.get("node");
+  return isCausalNodeId(raw) ? raw : null;
+}
+
+function writeNodeParam(nodeId: CausalNodeId | null, mode: "push" | "replace" = "push") {
+  const next = new URL(window.location.href);
+  if (nodeId) next.searchParams.set("node", nodeId);
+  else next.searchParams.delete("node");
+  if (next.href === window.location.href) return;
+  if (mode === "push") window.history.pushState(window.history.state, "", next);
+  else window.history.replaceState(window.history.state, "", next);
 }
 
 function readRequestedStratumId(): PublicStratumId | null {
@@ -221,6 +264,8 @@ export function FatherSpread({
     ? new URLSearchParams(window.location.search).get("article")
     : null);
   const [requestedProjectKey] = useState(() => surface === "projects" ? requestedProject()?.key ?? null : null);
+  const [cameraMode, setCameraMode] = useState<SpatialCameraMode>(() => surface === "home" ? readRequestedCameraMode() : "overlook");
+  const [activeNodeId, setActiveNodeId] = useState<CausalNodeId | null>(() => surface === "home" ? readRequestedNodeId() : null);
   const [activeStratumId, setActiveStratumId] = useState<PublicStratumId | null>(() => surface === "home" ? readRequestedStratumId() : null);
   const [previousSurface, setPreviousSurface] = useState(surface);
   const [positions, setPositions] = useState(() => ({
@@ -274,7 +319,10 @@ export function FatherSpread({
   if (surface !== previousSurface) {
     setPreviousSurface(surface);
     setPreviewKey(null);
-    if (surface !== "home") setActiveStratumId(null);
+    if (surface !== "home") {
+      setActiveStratumId(null);
+      setActiveNodeId(null);
+    }
     const nextFocus = surface === "home" ? null : pendingFocus ?? (surface === "projects" ? requestedProject()?.key ?? null : null);
     setFocusedKey(nextFocus);
     if (surface === "projects" && nextFocus) {
@@ -286,11 +334,25 @@ export function FatherSpread({
 
   useEffect(() => {
     const onPopState = () => {
+      setCameraMode(readRequestedCameraMode());
+      setActiveNodeId(readRequestedNodeId());
       setActiveStratumId(readRequestedStratumId());
     };
     window.addEventListener("popstate", onPopState);
     return () => window.removeEventListener("popstate", onPopState);
   }, []);
+
+  const switchCameraMode = useCallback((nextMode: SpatialCameraMode) => {
+    setCameraMode(nextMode);
+    if (nextMode === "corridor") setActiveNodeId(null);
+    else setActiveStratumId(null);
+    if (surface === "home") writeCameraModeParam(nextMode);
+  }, [surface]);
+
+  const selectNode = useCallback((nodeId: CausalNodeId | null) => {
+    setActiveNodeId(nodeId);
+    if (surface === "home") writeNodeParam(nodeId, "push");
+  }, [surface]);
 
   useEffect(() => {
     if (!onOpenVault) return;
@@ -444,10 +506,14 @@ export function FatherSpread({
       setPreviewKey(null);
       setFocusedKey(null);
       setActiveStratumId(null);
+      setActiveNodeId(null);
       onSurfaceChange(next);
       // The destination has been pushed; retain the previous entry's deep link.
       writeProjectCard(null);
-      if (next !== "home") writeStratumParam(null, "replace");
+      if (next !== "home") {
+        writeStratumParam(null, "replace");
+        writeNodeParam(null, "replace");
+      }
     });
   }
 
@@ -525,6 +591,27 @@ export function FatherSpread({
             </span>
           </a>
 
+          {surface === "home" ? (
+            <div className="father-camera-switch" role="group" aria-label={lang === "zh" ? "空间视角切换" : "Spatial view mode"}>
+              <button
+                type="button"
+                className={cameraMode === "overlook" ? "is-active" : ""}
+                aria-pressed={cameraMode === "overlook"}
+                onClick={() => switchCameraMode("overlook")}
+              >
+                {lang === "zh" ? "全景脉络" : "Overlook"}
+              </button>
+              <button
+                type="button"
+                className={cameraMode === "corridor" ? "is-active" : ""}
+                aria-pressed={cameraMode === "corridor"}
+                onClick={() => switchCameraMode("corridor")}
+              >
+                {lang === "zh" ? "纵深漫游" : "Corridor"}
+              </button>
+            </div>
+          ) : null}
+
           <nav className="father-top-nav" aria-label={copy.navAria}>
             <a
               href={withSiteParams("/", { lang })}
@@ -551,13 +638,23 @@ export function FatherSpread({
         </header>
 
         {surface === "home" ? (
-          <SpatialJourney
-            lang={lang}
-            activeStratumId={activeStratumId}
-            onSelectStratum={selectStratum}
-            onOpenProject={openProject}
-            onOpenArticle={openArticle}
-          />
+          cameraMode === "overlook" ? (
+            <CausalPanorama
+              lang={lang}
+              activeNodeId={activeNodeId}
+              onSelectNode={selectNode}
+              onOpenProject={openProject}
+              onOpenArticle={openArticle}
+            />
+          ) : (
+            <SpatialJourney
+              lang={lang}
+              activeStratumId={activeStratumId}
+              onSelectStratum={selectStratum}
+              onOpenProject={openProject}
+              onOpenArticle={openArticle}
+            />
+          )
         ) : (
           <>
             <nav className="father-navigation" aria-label={lang === "zh" ? "卡片导航" : "Card navigation"}>
