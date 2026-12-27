@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from "react";
+import { Citation, Conversation, Door, Gallery, Screen } from "./VoyageEvidence";
+import { scenes, type Scene } from "../data/voyageScenes";
 import { chapters } from "../data/voyage";
 import type { Lang } from "../i18n/lang";
 import { ThemeModeIcon } from "./ThemeModeIcon";
@@ -169,33 +171,42 @@ function Drawer({ zh }: { zh: boolean }) {
 
 function Preference({ zh }: { zh: boolean }) {
   const [repeated, setRepeated] = useState(false);
-  const [confirmed, setConfirmed] = useState(false);
+  const [answer, setAnswer] = useState<"yes" | "no" | null>(null);
   return (
     <div className="v-test">
-      <small>{zh ? "页面内示意 · 不保存偏好" : "Local example · nothing is saved"}</small>
-      <p>{zh ? "机器提议：“下次还喝乌龙茶吧。”" : "Machine suggestion: “Let’s have oolong again.”"}</p>
+      <small>
+        {zh ? "页面实验 · 只试这一次提议，不保存偏好" : "Local experiment · one proposal, nothing saved"}
+      </small>
+      <p>{zh ? "助手提议做一个河村渡运的场景。" : "The assistant proposes a ferry scene."}</p>
       <button disabled={repeated} onClick={() => setRepeated(true)}>
         {zh ? "让机器复述 100 次" : "Repeat 100 times"}
       </button>
-      <button disabled={confirmed} onClick={() => setConfirmed(true)}>
+      <button aria-pressed={answer === "yes"} onClick={() => setAnswer("yes")}>
         {zh ? "我确认一次" : "I confirm once"}
+      </button>
+      <button aria-pressed={answer === "no"} onClick={() => setAnswer("no")}>
+        {zh ? "我没兴趣" : "Not interested"}
       </button>
       <div role="status">
         {zh
-          ? `机器复述 ${repeated ? 100 : 0} 次，我确认 ${Number(confirmed)} 次。`
-          : `Machine repeats: ${repeated ? 100 : 0}. My confirmations: ${Number(confirmed)}. `}
-        {confirmed
+          ? `机器复述 ${repeated ? 100 : 0} 次，人表态 ${answer ? 1 : 0} 次。`
+          : `Machine repetitions: ${repeated ? 100 : 0}. Human responses: ${answer ? 1 : 0}. `}
+        {answer === "yes"
           ? zh
-            ? "下次可以按我的偏好推荐乌龙茶。"
-            : "Oolong is now my confirmed preference."
-          : zh
-            ? "我的偏好仍然未知。"
-            : "My preference is still unknown."}
+            ? "可以试做这一次。还不能说我一直喜欢渡运。"
+            : "Try this one scene. It doesn’t establish a lasting preference."
+          : answer === "no"
+            ? zh
+              ? "搁置这个题目。别把整类游戏也删了。"
+              : "Set this idea aside. Keep the rest of the genre."
+            : zh
+              ? "只有机器提过，先问我。"
+              : "Only the machine suggested it. Ask me first."}
       </div>
       <button
         onClick={() => {
           setRepeated(false);
-          setConfirmed(false);
+          setAnswer(null);
         }}
       >
         {zh ? "重来" : "Reset"}
@@ -204,7 +215,42 @@ function Preference({ zh }: { zh: boolean }) {
   );
 }
 
-const stops = [...chapters.map((c) => c.id), "horizon"];
+const sceneId = (id: string, index: number) => (index ? id + "-" + (index + 1) : id);
+const stops = [...chapters.flatMap((c) => scenes[c.id].map((_, i) => sceneId(c.id, i))), "horizon"];
+const labels = ["OpenClaw", "RLM", "RingBook", "竹子 · wode", "生生", "Becoming", "Freestyle"];
+const views: Record<string, string[][]> = {
+  wake: [
+    ["执行大纲", "Notebook"],
+    ["分派", "Delegation"],
+  ],
+  memory: [
+    ["记忆文件", "Files"],
+    ["按需读", "Read"],
+  ],
+  space: [
+    ["书园", "Park"],
+    ["展厅", "Exhibit"],
+    ["原文", "Source"],
+  ],
+  choice: [
+    ["东郊", "Outskirts"],
+    ["追溯", "Trace"],
+    ["手改", "Edit"],
+  ],
+  sight: [
+    ["夜港", "Harbour"],
+    ["作品", "Works"],
+  ],
+  voice: [
+    ["水路", "Waterway"],
+    ["迷茫后", "After confusion"],
+  ],
+  desk: [
+    ["车票", "Ticket"],
+    ["局部接通", "Partial"],
+    ["全部接通", "Full"],
+  ],
+};
 const route = [
   [8, 38],
   [22, 26],
@@ -253,6 +299,7 @@ function Chart({ l }: { l: number }) {
           <i />
           <b>{c.name[l]}</b>
           <span>{c.date[l]}</span>
+          <em>{l && i === 3 ? "Zhuzi · wode" : l && i === 4 ? "Shengsheng" : labels[i]}</em>
         </a>
       ))}
     </nav>
@@ -262,6 +309,7 @@ function Chart({ l }: { l: number }) {
 export function Voyage({ lang, onLangChange, theme, onThemeToggle }: Props) {
   const zh = lang === "zh";
   const l = zh ? 0 : 1;
+  const [selected, setSelected] = useState<Scene | null>(null);
   const [playing, setPlaying] = useState(false);
   const [at, setAt] = useState(-1);
   const [away, setAway] = useState(false);
@@ -295,6 +343,7 @@ export function Voyage({ lang, onLangChange, theme, onThemeToggle }: Props) {
       document.getElementById(chapter)?.scrollIntoView();
     }
     update();
+    window.addEventListener("resize", update);
     window.addEventListener("scroll", update);
     window.addEventListener("wheel", pause);
     window.addEventListener("touchmove", pause);
@@ -302,6 +351,7 @@ export function Voyage({ lang, onLangChange, theme, onThemeToggle }: Props) {
     document.addEventListener("visibilitychange", pause);
     document.addEventListener("freeze", pause);
     return () => {
+      window.removeEventListener("resize", update);
       window.removeEventListener("scroll", update);
       window.removeEventListener("wheel", pause);
       window.removeEventListener("touchmove", pause);
@@ -312,11 +362,9 @@ export function Voyage({ lang, onLangChange, theme, onThemeToggle }: Props) {
   }, []);
 
   function go(i: number) {
-    document
-      .getElementById(stops[i])
-      ?.scrollIntoView({
-        behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
-      });
+    document.getElementById(stops[i])?.scrollIntoView({
+      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+    });
   }
 
   useEffect(() => {
@@ -328,15 +376,18 @@ export function Voyage({ lang, onLangChange, theme, onThemeToggle }: Props) {
         window.scrollBy({ top: window.innerHeight * 0.72, behavior: "auto" });
       } else {
         go(at + 1);
-        if (at + 1 === chapters.length) setPlaying(false);
+        if (at + 1 === stops.length - 1) setPlaying(false);
       }
-    }, 14000);
+    }, 19000);
     return () => window.clearInterval(timer);
   }, [playing, at]);
 
   return (
     <main className="voyage" lang={lang}>
-      <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23046397'/%3E%3Cpath fill='%23fff3cc' d='M16 2v20H4zm2 4v16h10z'/%3E%3Cpath fill='%23ef541a' d='M2 24h28l-5 5H7z'/%3E%3C/svg%3E" />
+      <link
+        rel="icon"
+        href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23046397'/%3E%3Cpath fill='%23fff3cc' d='M16 2v20H4zm2 4v16h10z'/%3E%3Cpath fill='%23ef541a' d='M2 24h28l-5 5H7z'/%3E%3C/svg%3E"
+      />
       <header id="sea" onClick={() => setPlaying(false)}>
         <img
           className="v-whale"
@@ -346,6 +397,15 @@ export function Voyage({ lang, onLangChange, theme, onThemeToggle }: Props) {
         <nav className="v-nav">
           <a href="#sea" className="v-brand">
             wordm.us
+          </a>
+          <a
+            href="#voice"
+            onClick={() => {
+              const transcript = document.querySelector<HTMLDetailsElement>(".v-transcript");
+              if (transcript) transcript.open = true;
+            }}
+          >
+            {zh ? "对话" : "Talk"}
           </a>
           <a href={`/projects?lang=${lang}`}>{zh ? "作品" : "Projects"}</a>
           <a href={`/blog?lang=${lang}`}>{zh ? "文章" : "Writing"}</a>
@@ -374,19 +434,24 @@ export function Voyage({ lang, onLangChange, theme, onThemeToggle }: Props) {
             )}
           </h1>
           <p>
-            {zh ? (
-              <>
-                从让它醒来，到等它改变主意。
-                <br />
-                这一年，我换了七次问法。
-              </>
-            ) : (
-              <>
-                From waking up to changing its mind.
-                <br />
-                One year, seven turns in my thinking.
-              </>
-            )}
+            <a
+              href={`/blog?lang=${lang}&article=frome-2026-06-05-21-21`}
+              title={zh ? "《机器回到世界里》 · 6 月 5 日" : "June 5 · Back in the world"}
+            >
+              {zh ? (
+                <>
+                  “我想让机器回到世界里去，
+                  <br />
+                  回到与人合一的境界上去。”
+                </>
+              ) : (
+                <>
+                  “I want the machine back in the world,
+                  <br />
+                  at one with the people in it.”
+                </>
+              )}
+            </a>
           </p>
         </div>
         <Chart l={l} />
@@ -400,7 +465,7 @@ export function Voyage({ lang, onLangChange, theme, onThemeToggle }: Props) {
         <button
           className="v-play"
           onClick={() => {
-            if (!playing && (at < 0 || at >= chapters.length)) go(0);
+            if (!playing && (!away || at < 0 || at >= stops.length - 1)) go(0);
             setPlaying(!playing);
           }}
         >
@@ -410,54 +475,134 @@ export function Voyage({ lang, onLangChange, theme, onThemeToggle }: Props) {
           {playing ? (zh ? "暂停演示" : "Pause") : zh ? "播放演示" : "Play tour"}
         </button>
         <Sound zh={zh} />
+        {!away && (
+          <button
+            className="v-open"
+            onClick={() => {
+              setPlaying(false);
+              setSelected(scenes.voice[0]);
+            }}
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              aria-hidden="true"
+            >
+              <rect x="3" y="5" width="18" height="14" rx="1" />
+              <path d="m4 16 5-5 4 4 3-3 5 5" />
+              <circle cx="16" cy="9" r="1" />
+            </svg>
+            {zh ? "看界面" : "Screens"}
+          </button>
+        )}
+        {away && at >= 0 && at < stops.length - 1 && (
+          <a
+            href={"#" + stops[at + 1]}
+            aria-label={zh ? "下一幕" : "Next scene"}
+            onClick={() => setPlaying(false)}
+          >
+            ↓
+          </a>
+        )}
       </div>
+      {selected && (
+        <Gallery scene={selected} lang={lang} onClose={() => setSelected(null)} onSelect={setSelected} />
+      )}
       <div onClick={() => setPlaying(false)}>
         {chapters.map((c, i) => (
-          <section key={c.id} id={c.id} tabIndex={-1}>
-            <div
-              className="v-plate"
-              style={{
-                backgroundImage: `url(/voyage/plates-${i < 4 ? 1 : 2}.webp)`,
-                backgroundPosition: `${(i % 2) * 100}% ${Math.floor((i % 4) / 2) * 100}%`,
-              }}
-            />
-            <div className="v-copy">
-              <small>
-                0{i + 1} {c.name[l]} / {c.date[l]}
-              </small>
-              <h2>{c.title[l]}</h2>
-              <p>{c.story[l]}</p>
-              <p>{c.turn[l]}</p>
-              {c.id === "sight" && <Drawer zh={zh} />}
-              {c.id === "voice" && <Preference zh={zh} />}
-              <details>
-                <summary>
-                  {c.id === "sight" || c.id === "voice"
-                    ? zh
-                      ? "后来我怎么查？"
-                      : "What did I check next?"
-                    : c.reveal[l]}
-                </summary>
-                <p>{c.note[l]}</p>
-                <small>{c.projects}</small>
-                <div className="v-links">
-                  <a href={`/blog?lang=${lang}&article=${c.article}`}>
-                    {zh ? "读原文" : "Read essay"} ↗
-                  </a>
-                  {c.works.map((key) => (
+          <section key={c.id} className="v-chapter" aria-label={c.title[l]}>
+            {scenes[c.id].map((scene, j) => {
+              const id = sceneId(c.id, j);
+              const last = j === scenes[c.id].length - 1;
+              return (
+                <article key={id} id={id} tabIndex={-1} className="v-spread">
+                  <div className="v-art">
+                    <div className="v-running">
+                      <div>
+                        <small>
+                          0{i + 1} {c.name[l]} ／ {c.date[l]}
+                        </small>
+                        <h2>{c.title[l]}</h2>
+                      </div>
+                      <div
+                        className="v-engraving"
+                        aria-hidden="true"
+                        style={{
+                          backgroundImage: `url(/voyage/plates-${i < 4 ? 1 : 2}.webp)`,
+                          backgroundPosition: `${(i % 2) * 100}% ${Math.floor((i % 4) / 2) * 100}%`,
+                        }}
+                      />
+                    </div>
+                    <Screen scene={scene} lang={lang} onSelect={setSelected} />
+                    <nav className="v-strips" aria-label={zh ? "本章界面" : "Chapter views"}>
+                      <strong>{scene.project}</strong>
+                      {scenes[c.id].map((_, k) => (
+                        <a
+                          key={k}
+                          href={"#" + sceneId(c.id, k)}
+                          aria-current={k === j ? "step" : undefined}
+                        >
+                          <span>0{k + 1}</span> {views[c.id][k][l]}
+                        </a>
+                      ))}
+                    </nav>
+                  </div>
+                  <div className="v-copy">
+                    <Citation scene={scene} lang={lang} />
+                    <h3>{scene.heading[l]}</h3>
+                    <p>{scene.body[l]}</p>
+                    {scene.test === "drawer" && <Drawer zh={zh} />}
+                    {scene.test === "preference" && <Preference zh={zh} />}
+                    {scene.test === "sound" && <Door zh={zh} />}
+                    {scene.source === 20 && <Conversation zh={zh} />}
+                    {c.id === "choice" && j > 0 && (
+                      <a
+                        className="v-proof"
+                        href="https://github.com/LiDeChi/wode/blob/2f9f77a179bef3aed70535a40edede5ce624a501/docs/stage1-acceptance.md"
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        {zh ? "核对《数字世界》逐步验收" : "Check the acceptance walk-through"} ↗
+                      </a>
+                    )}
+                    {last && (
+                      <>
+                        <details>
+                          <summary>
+                            {zh ? "再往下查" : "Further notes"} · {c.projects}
+                          </summary>
+                          <p>{c.note[l]}</p>
+                        </details>
+                        <div className="v-links">
+                          <a href={`/blog?lang=${lang}&article=${c.article}`}>
+                            {zh ? "延伸阅读" : "Related essay"} ↗
+                          </a>
+                          {c.works.map((key) => (
+                            <a
+                              key={key}
+                              href={key === "zhuzi" ? "/zhuzi/" : `/projects?lang=${lang}&card=${key}`}
+                            >
+                              {works[key][l] ?? works[key][0]} ↗
+                            </a>
+                          ))}
+                        </div>
+                      </>
+                    )}
                     <a
-                      key={key}
-                      href={key === "zhuzi" ? "/zhuzi/" : `/projects?lang=${lang}&card=${key}`}
+                      className="v-next"
+                      href={"#" + (last ? (chapters[i + 1]?.id ?? "horizon") : sceneId(c.id, j + 1))}
                     >
-                      {works[key][l] ?? works[key][0]} ↗
+                      ↓{" "}
+                      {last
+                        ? (chapters[i + 1]?.name[l] ?? (zh ? "尾声" : "Epilogue"))
+                        : scenes[c.id][j + 1].heading[l]}
                     </a>
-                  ))}
-                </div>
-              </details>
-              <a href={"#" + stops[i + 1]} className="v-next">
-                ↓ {chapters[i + 1]?.name[l] ?? (zh ? "尾声" : "Epilogue")}
-              </a>
-            </div>
+                  </div>
+                </article>
+              );
+            })}
           </section>
         ))}
         <section id="horizon">
@@ -467,8 +612,8 @@ export function Voyage({ lang, onLangChange, theme, onThemeToggle }: Props) {
             <h2>{zh ? "它该记住我多久？" : "How long should it remember me?"}</h2>
             <p>
               {zh
-                ? "昨天我说“先别打扰我”，是因为那时我正忙。明天我也许正等它来问。它要凭什么分清，哪句话只管当时，哪句话值得带到下一次？"
-                : "Yesterday I said “Don’t interrupt” because I was busy. Tomorrow I might be waiting for it to ask. How could it tell which words were meant for that moment and which should carry over?"}
+                ? "假如下个月，我主动请它做一条渡船。它还记得我十二月那句“为什么是河村渡运？”这回它会把船藏起来，还是会记得，那天我质疑的是谁替我选了题？"
+                : "Suppose next month I ask it to build me a ferry. It remembers that question from December. Will it hide the boat from me, or will it remember that I was questioning who got to choose?"}
             </p>
             <div className="v-links">
               <a href="#sea">↑ {zh ? "回到航线" : "Back to the map"}</a>
