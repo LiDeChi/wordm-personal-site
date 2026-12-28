@@ -44,6 +44,7 @@ export interface ProjectPassage {
 export interface CausalMonument {
   id: CausalNodeId;
   eraIndex: 0 | 1 | 2 | 3 | 4;
+  chapter: 0 | 1 | 2 | 3;
   period: LocalizedText;
   title: LocalizedText;
   story: ProjectPassage[];
@@ -54,9 +55,19 @@ export interface CausalMonument {
 export const FEATURE = {
   title: { zh: "最后，是它自己走进来", en: "Then the machine steps inside" },
   opening: {
-    zh: "2026 年初，简永杰开始琢磨一台机器该怎样生活。他做了笔记软件、博物馆和游戏。到了秋天，他在琢磨一条鱼为什么离群。",
-    en: "In early 2026, Jian Yongjie wondered how a machine might live. By autumn he was asking why a fish left its shoal.",
+    zh: "2026 年初，简永杰开始琢磨一台机器该怎样生活。接下来的几个月里，他做了笔记软件、阅读器、博物馆，研究人工生命，模拟战国时期的人物，还试着让 AI 自己设计游戏。",
+    en: "In early 2026, Jian Yongjie wondered how a machine might live. He built a notes app, readers and a museum, studied artificial life and asked AI to design games.",
   },
+  transition: {
+    zh: "这些看起来越来越分散的尝试，渐渐指向了同一个东西。",
+    en: "The further apart these projects seemed to drift, the closer they came to the same idea.",
+  },
+  chapters: [
+    { zh: "一　人与机器如何共处", en: "I · Sharing a space with a machine" },
+    { zh: "二　机器如何把知识变成可以进入的世界", en: "II · Turning knowledge into worlds we can enter" },
+    { zh: "三　怎样让世界拥有自己的生命", en: "III · Giving worlds a life of their own" },
+    { zh: "四　创造世界的机器，也需要自己的生活", en: "IV · A life of its own for the maker of worlds" },
+  ],
   roles: [
     {
       name: { zh: "内核", en: "The kernel" },
@@ -86,6 +97,7 @@ export const CAUSAL_MONUMENTS: readonly CausalMonument[] = [
   {
     id: "t1",
     eraIndex: 0,
+    chapter: 0,
     period: { zh: "2026 年初", en: "Early 2026" },
     title: { zh: "GridNote", en: "GridNote" },
     story: [
@@ -94,10 +106,10 @@ export const CAUSAL_MONUMENTS: readonly CausalMonument[] = [
         source: "article",
         conversation: "自进化的龙虾",
         quote: { zh: "它应该感知它是一台机器，它知道它跟人类不同，它要找寻跟人类相处的方式", en: "It should sense that it is a machine, know how it differs from humans and find ways to live with them." },
-        lead: { zh: "机器该知道自己是一台机器。", en: "A machine should know it’s a machine." },
-        body: { zh: "2 月，简永杰写下几条设想。它得知道自己还剩多少算力，能回看自己的全部经历，还得学会跟人相处。", en: "In February, Jian wanted it to track its resources, revisit its past and learn to live with people." },
-        emphasis: { zh: "在 GridNote 里，他把两段话并排放好。怎样才能让机器看出他在比较什么，自己把第三段也挪过来？", en: "In GridNote he put two passages side by side. Could it see why and bring over a third?" },
-        followUp: { zh: "GridNote 把纸划成格子，小到一个字也能占一格。明天再打开，两段话还在原处。至于为什么把它们放在一起，只有摆下它们的人知道。5 月，简永杰向 GPT 描述了一间有打印机、收音机和白板的房间。他想让机器也能自己拿起笔来。", en: "GridNote gave even a single character a place on the grid. Reopen the note tomorrow and the passages would still be neighbours. Only the reader knew why. In May, Jian described a room to GPT with a printer, a radio and a whiteboard. He wanted the machine to pick up the pen on its own." },
+        lead: { zh: "把思考铺展开来。", en: "Room to think on the page." },
+        body: { zh: "在纸上思考的时候，人会随手画一个框，把两段话并排写下，在某个词旁边留下大片空白。GridNote 把这种自由带回数字笔记。一个字占一格，文字、图形和 AI 创作的内容可以自由排列。", en: "Box a phrase or set two passages side by side. GridNote gives each character a cell. Text, drawings and AI creations share the page." },
+        emphasis: { zh: "内容放在哪里，彼此靠得多近，也是表达的一部分。", en: "Position and spacing carry meaning, too." },
+        followUp: { zh: "2 月，简永杰写下了对机器的几条设想。其中一条是让它学会跟人相处。回到这张方格纸上，假如你把两段话并排放好，机器能看出你在比较什么，自己把第三段也挪过来吗？到了 5 月，他向 GPT 描述了一间有白板的房间。机器也可以自己拿起笔来。", en: "In February, Jian wrote that a machine should learn to live with people. If you set two passages beside each other, could it see what you were comparing and bring over a third? In May he described a room to GPT where the machine could pick up a pen and write on the board." },
       },
     ],
     gallery: [
@@ -122,6 +134,7 @@ export const CAUSAL_MONUMENTS: readonly CausalMonument[] = [
   {
     id: "t2",
     eraIndex: 1,
+    chapter: 0,
     period: { zh: "2026.06", en: "Jun 2026" },
     title: { zh: "FroMe", en: "FroMe" },
     story: [
@@ -130,10 +143,10 @@ export const CAUSAL_MONUMENTS: readonly CausalMonument[] = [
         source: "ChatGPT",
         conversation: "空间化Agent架构设计",
         quote: { zh: "人也可以交互，最起码可以打断，提出问题，在Agent操作的白板上加入自己的操作，Agent也能感知到，也能做出反应，随它选择，比如它可能评论我的操作，也可能打断我的操作，提出它的想法。", en: "People can interact too. At the very least I can interrupt, ask a question and add my own marks to the board the agent is using. It can notice and respond as it chooses. It might comment on my actions, or interrupt me with an idea of its own." },
-        lead: { zh: "这回，两边都能动笔。", en: "Now both could write." },
-        body: { zh: "6 月，在 FroMe 的书房里，AI 老师讲到一半，学生可以在白板上画个圈，打断它。老师看得见这一笔，能指着它接着讲。", en: "In June, a student could interrupt an AI teacher in FroMe by circling a phrase. The teacher could point to the mark and explain." },
-        emphasis: { zh: "可学生画圈，也许是想说「老师，你讲错了」。", en: "But the student might have meant, “You’ve got that wrong.”" },
-        followUp: { zh: "原型把圈选当成了请求解释。要弄明白学生那一笔，得知道两人刚刚说过什么。简永杰还想让机器根据它读过的材料，自己搭出下一间屋子。6 月 10 日，他在《空间会生长》里写道，「先是房间的骨架，再是白板，再是卡片，再是门，再是实验装置，最后是它自己走进来。」", en: "The prototype took a circle as a request for help. Its meaning depended on what the two had just said. Jian also wanted the machine to build the next room from what it read. On June 10 he wrote, “First the frame of the room, then the whiteboard, then the cards, then the door, then the experimental apparatus. Finally, it walks in.”" },
+        lead: { zh: "让机器和你身处同一个地方。", en: "A place you can share with AI." },
+        body: { zh: "FroMe 从一间书房开始。简永杰希望 AI 能根据你正在面对的问题，主动寻找资料、布置空间、在白板上展开推理。你随时可以插手，它也能注意到你的动作，提出不同的意见。", en: "FroMe starts with a room. Jian wanted AI to find material for your question and work it out on a whiteboard. You could interrupt. It could notice and disagree." },
+        emphasis: { zh: "谈话结束后，房间还在。下次回来，你们可以接着上次的工作继续。人与机器开始拥有一段共同经历。", en: "The room outlasts the conversation. Pick up where you left off and build a shared history." },
+        followUp: { zh: "书房原型里，学生能在 AI 老师讲到一半时画个圈。老师知道你圈了哪儿，却容易把「你讲错了」当成「请再讲一遍」。要读懂这一笔，得知道两人刚才谈了什么。6 月 10 日，简永杰在《空间会生长》里写道，「先是房间的骨架，再是白板，再是卡片，再是门，再是实验装置，最后是它自己走进来。」", en: "In the prototype, a student could circle a phrase mid-lesson. The AI teacher knew where, but could mistake a correction for a request to explain. It needed the history of the exchange. On June 10, Jian wrote, “First the frame of the room, then the whiteboard, then the cards, then the door, then the experimental apparatus. Finally, it walks in.”" },
       },
     ],
     gallery: [
@@ -159,6 +172,7 @@ export const CAUSAL_MONUMENTS: readonly CausalMonument[] = [
   {
     id: "e2",
     eraIndex: 1,
+    chapter: 1,
     period: { zh: "2026.07", en: "Jul 2026" },
     title: { zh: "RingBook", en: "RingBook" },
     story: [
@@ -167,10 +181,10 @@ export const CAUSAL_MONUMENTS: readonly CausalMonument[] = [
         source: "Codex",
         conversation: "RingBook",
         quote: { zh: "看书的过程就像在滚动摩天轮，然后书的后面，也就是轮子的中间，是根据书籍内容生成的物件。", en: "Reading feels like turning a Ferris wheel. Behind the pages, in the middle of the wheel, are objects generated from the book." },
-        lead: { zh: "给机器一本书，它能搭出什么？", en: "What could it build from a book?" },
-        body: { zh: "7 月 17 日，简永杰想把书页围成一座摩天轮，轮心放书里写到的东西。第二天，他发来一句反馈，「我一上传新书就不行」。", en: "On July 17, Jian pictured a Ferris wheel of pages with objects from the story at its centre. A day later he wrote, “It breaks when I upload a new book.”" },
-        emphasis: { zh: "换一本书，布景也得重做。这一次，搭景的材料就藏在读者刚上传的文字里。", en: "Each new book needed its own scenery. The text itself would supply it." },
-        followUp: { zh: "电子书留在本机。读者同意后，RingBook 才把选出的段落交给模型，从中提取意象，给这本书搭景。转动书轮，读者能从文字看到物件。要是先认出了物件，还能沿原路找到那句话吗？", en: "The book stays on the device. With permission, RingBook sends selected passages to a model to pick out images for the scene. A reader could go from words to objects. Could they also make the journey in reverse?" },
+        lead: { zh: "每本书都拥有自己的世界。", en: "A world for every book." },
+        body: { zh: "如果一本书可以决定自己长什么样，阅读器会是什么样子？RingBook 把个人书库变成一座游乐园。每本书拥有一座摩天轮，正文沿着轮缘连续展开。", en: "What if a book could shape its own reader? In RingBook, your library becomes an amusement park. Each book gets a Ferris wheel, its full text running around the rim." },
+        emphasis: { zh: "经你同意，AI 在轮心搭起书中描绘的场景。书里的内容开始决定阅读的环境。", en: "With your permission, AI builds a scene at the hub from the people, places and images in the text." },
+        followUp: { zh: "7 月 17 日，简永杰提出了书轮的构想。第二天，他发来一句反馈，「我一上传新书就不行」。读者带来一本自己的书，整座场景就得跟着换。现在，电子书和阅读进度留在设备上。读者允许后，模型才会读到为搭景选出的片段。", en: "On July 17, Jian proposed the wheel. A day later he wrote, “It breaks when I upload a new book.” Each reader’s book needed its own scenery. Today the book and reading position stay on the device. Only selected excerpts go to the model, with the reader’s consent." },
       },
     ],
     gallery: [
@@ -194,6 +208,7 @@ export const CAUSAL_MONUMENTS: readonly CausalMonument[] = [
   {
     id: "museum",
     eraIndex: 1,
+    chapter: 1,
     period: { zh: "2026.07", en: "Jul 2026" },
     title: { zh: "MuseumBook", en: "MuseumBook" },
     story: [
@@ -202,10 +217,10 @@ export const CAUSAL_MONUMENTS: readonly CausalMonument[] = [
         source: "Codex",
         conversation: "MuseumBook",
         quote: { zh: "内容不仅在墙上，也在空间里，比如一个座椅也体现了书籍的理念。整个馆是代表书库，不同书籍是不同分馆里的展览。", en: "The content is in the space as well as on the walls. Even a seat can express the book’s ideas. The museum is the library, and each book is an exhibition in a different wing." },
-        lead: { zh: "一把椅子也能讲书。", en: "Even a chair could tell the story." },
-        body: { zh: "同一天，简永杰画出了另一种书库的轮廓。一本书一座分馆，一章一间展厅。他希望连椅子的样子都能让人读出书里的意思。", en: "That same day, Jian imagined a wing for each book and a room for each chapter. Even the furniture would say something about the book." },
-        emphasis: { zh: "读《狂人日记》忘了页码，认出一件展品，就能找到它对应的原句。", en: "Forget the page number in A Madman’s Diary and a familiar exhibit can take you back to the line." },
-        followUp: { zh: "展品和段落之间留着一条路。可书一多，连分馆也得找。六天后，他又要了一张总览图，希望一眼看到每本书在馆里的位置。在另一座书库里，这张图干脆铺到了脚下。", en: "The link from object to text solved one navigation problem. Six days later Jian asked for a floor plan so readers could find a whole book among the wings. In another library, the map would become the floor itself." },
+        lead: { zh: "让 AI 成为一本书的策展人。", en: "AI as a book’s curator." },
+        body: { zh: "作家安排了叙述的顺序，读者却未必想沿着这个顺序重读。MuseumBook 让 AI 把整本书策划成一场展览。章节成为展厅，人物、地点和反复出现的意象成为展品，随时可以循着它们回到原文。", en: "You may want to revisit a book in a different order. MuseumBook turns chapters into galleries and characters, places and motifs into exhibits. Follow any one back to the text." },
+        emphasis: { zh: "机器对一本书的理解，体现在它选择展出什么，又把什么放在了一起。", en: "What AI makes of a book shows in what it exhibits and what it puts together." },
+        followUp: { zh: "在《呐喊》的分馆里，读者即使忘了页码，也能从展品找到《狂人日记》里的原句。简永杰希望连展厅里一把椅子的样子都能让人读出书里的意思。等到书多起来，他又想要一张总览图，能一眼看到每本书的位置。", en: "In the wing devoted to Lu Xun’s The Outcry, an exhibit leads back to a line in A Madman’s Diary even if you forget the page. Jian wanted even a chair to express an idea from the book. As the library grew, he asked for a map showing all the books at once." },
       },
     ],
     gallery: [
@@ -229,6 +244,7 @@ export const CAUSAL_MONUMENTS: readonly CausalMonument[] = [
   {
     id: "wanjuan",
     eraIndex: 1,
+    chapter: 1,
     period: { zh: "2026.07", en: "Jul 2026" },
     title: { zh: "万卷", en: "WanJuan" },
     story: [
@@ -237,10 +253,10 @@ export const CAUSAL_MONUMENTS: readonly CausalMonument[] = [
         source: "ChatGPT",
         conversation: "空间化AI阅读App",
         quote: { zh: "我要的是书库的界面。要有3d感，同时又能在很多书籍的情况下方便管理", en: "I want an interface for a library. It should feel three-dimensional and still be easy to manage with lots of books." },
-        lead: { zh: "162 本书铺成了一张地图。", en: "A map made of 162 books." },
-        body: { zh: "在万卷里，顺着年代走，几步就跨过几百年。横过来走，同一时代的书从西排到东。点一本，书里的场景就从封面上升起来。", en: "Walk through centuries, or turn and cross a single era from west to east. Tap a cover and a scene rises from it." },
-        emphasis: { zh: "到这里，读者已经能走进书里的世界。替读者造出这个世界的机器，还在外面。", en: "Readers could step into the world of a book. The machine that built it stayed outside." },
-        followUp: { zh: "简永杰先向 GPT 要了一份世界文学书单。八分钟后，他又问起中国古典文学。两份书单在万卷里排成十八列、九行。读者合上书，回到熟悉的位置。要是读者离开以后，书里的人还会接着过日子呢？", en: "Eight minutes after asking GPT for a list of world literature, Jian asked for Chinese classics. In WanJuan the lists filled eighteen columns and nine rows. Close a book and you return to the same spot. What might the people inside it do once you leave?" },
+        lead: { zh: "从一本书走向整个文学世界。", en: "A map of world literature." },
+        body: { zh: "读一本书的时候，我们很少知道，在世界的另一边，同时代的人正在写些什么。万卷把世界文学和中国古典文学放进同一个空间。时间和地域决定一本书的位置。", en: "What were people on the other side of the world writing at the same time? WanJuan places Chinese classics and world literature on a single map, by date and region." },
+        emphasis: { zh: "沿着年代走，能看到一种文学传统的变迁。横跨不同文明，阅读的对象便从一部作品扩大到了作品之间的关系。", en: "Follow a tradition through time or cross cultures to compare how one era saw the world." },
+        followUp: { zh: "简永杰先向 GPT 要了一份世界文学书单。八分钟后，他又问起中国古典文学。两份书单合在一起，162 部作品铺成十八列、九行。点开一本，场景从封面上升起。合上书，你还能看见它和哪些作品相邻。", en: "Eight minutes after asking GPT for a list of world literature, Jian asked for Chinese classics. The two lists became 162 works in eighteen columns and nine rows. Tap a book and a scene rises from its cover. Close it and its neighbours are still there." },
       },
     ],
     gallery: [
@@ -264,6 +280,7 @@ export const CAUSAL_MONUMENTS: readonly CausalMonument[] = [
   {
     id: "e3",
     eraIndex: 2,
+    chapter: 2,
     period: { zh: "2026.09", en: "Sep 2026" },
     title: { zh: "人工生命史", en: "ALife History" },
     story: [
@@ -272,10 +289,10 @@ export const CAUSAL_MONUMENTS: readonly CausalMonument[] = [
         source: "ChatGPT",
         conversation: "人工生命更新频率研究",
         quote: { zh: "元胞自动机每个位置只有0和1，是不是太简单了，所以无法涌现高级智能", en: "If each position in a cellular automaton can only be 0 or 1, is that too simple for higher intelligence to emerge?" },
-        lead: { zh: "人走了，世界还会自己动吗？", en: "Can a world run without us?" },
-        body: { zh: "9 月，简永杰把康威的《生命游戏》收进展览。五个亮格拼成一架滑翔机。四轮过后，它沿对角线挪了一格。", en: "In September, Jian exhibited Conway’s Game of Life. Five lit cells form a glider. Four ticks later, it has moved one square diagonally." },
-        emphasis: { zh: "每个格子只管看八个邻居，决定自己下一刻亮不亮。滑翔机在飞，却没有一个格子知道它要去哪儿。", en: "Each cell responds to eight neighbours. The glider seems to fly, yet no cell has a destination." },
-        followUp: { zh: "没有一个格子挪过位置。人眼把一连串明灭认成了飞行。同样是靠身边的消息行动，换成大梁城里一个守卫，事情就难了。宫墙外有人压低了声音，他究竟听到了几个字？", en: "Every cell stays put. We see flight in a sequence of flickers. Give a palace guard in Daliang the same constraint of acting on local information and a question arises. How much of a whispered conversation can he hear?" },
+        lead: { zh: "人类曾经怎样尝试创造生命？", en: "How have we tried to create life?" },
+        body: { zh: "当人离开以后，机器生成的世界里还会发生什么？简永杰把人工生命领域的历代研究整理成一座可以运行的博物馆。沿着时间和不同的研究流派，参观者可以追溯想法的来历，亲手运行经典实验。", en: "What happens in a virtual world when we leave? Jian built a museum of artificial life where visitors can follow ideas across decades and schools of thought, then run classic experiments." },
+        emphasis: { zh: "亲眼看过简单规则如何产生复杂行为，也就更容易看清，每一代实验还有哪些问题没能回答。", en: "Watching simple rules produce complex behaviour reveals what each experiment left unexplained." },
+        followUp: { zh: "在康威的《生命游戏》里，五个亮格拼成一架滑翔机。四轮过后，它沿对角线挪了一格。没有一个格子移动过，它们只在原地明灭。人眼看到了飞行，规则里却没有目的地。要让一个角色自己决定去哪里，还缺什么？", en: "In Conway’s Game of Life, five lit cells form a glider. Four ticks later it has moved diagonally by one square. No cell moved. We see flight, yet the rules contain no destination. What would it take for a character to decide where to go?" },
       },
     ],
     gallery: [
@@ -293,6 +310,7 @@ export const CAUSAL_MONUMENTS: readonly CausalMonument[] = [
   {
     id: "wode",
     eraIndex: 2,
+    chapter: 2,
     period: { zh: "2026.10", en: "Oct 2026" },
     title: { zh: "wode", en: "wode" },
     story: [
@@ -301,10 +319,10 @@ export const CAUSAL_MONUMENTS: readonly CausalMonument[] = [
         source: "ChatGPT",
         conversation: "东周实验室架构设计",
         quote: { zh: "我觉得关键是，对人物尽可能简单地建模，然后每个人根据他可见的世界状态（包括他认识到的人的信息，公开的书柬等等），有一定的推测能力。", en: "The key, I think, is to model people as simply as possible, then let each person draw some inferences from the world they can see, including what they know of others and the writings available to them." },
-        lead: { zh: "一句话有两个听众。", en: "One message, two listeners." },
-        body: { zh: "大梁宫墙外，你要告诉赵使，公子决意救赵。大声说，守卫也听见了，魏王更猜忌信陵君。压低声音，赵使又只能听清一半。", en: "Tell Zhao’s envoy the prince will help. Speak up and a guard hears. Whisper and the envoy misses half." },
-        emphasis: { zh: "等守卫换班，花一天就能把话传全。可你回回挑这个时候开口，守卫也学不会多留一会儿。", en: "Wait a day for the shift change. It works every time. The guard never learns to linger." },
-        followUp: { zh: "wode 把说话和听见分开。换班时守卫的注意力挪开了，同一句话便有了另一种后果。要是他记得上回换班时有人交头接耳呢？《竹子》里的另一场实验，恰好要分清，一个人拿主意时，眼前这句话和从前的经历各起了多大作用。", en: "In wode, speaking and hearing are separate events. The change of shift draws the guard’s attention away. What if he remembered the whispering last time? A different experiment would have to separate the effect of a new remark from the weight of a person’s past." },
+        lead: { zh: "为一个人建造一个世界。", en: "A world built for one person." },
+        body: { zh: "简永杰设想了一种个人 AI。你对某件事产生兴趣，它便从这个兴趣出发，为你构建一个可以持续探索的世界。电影、游戏、研究，是你认识这个世界的不同方式。", en: "Jian imagined a personal AI that builds a world around an interest of yours. Watch a film, play a game or investigate a question, all in that same world." },
+        emphasis: { zh: "里面的人物有各自的经历和判断。你可以旁观他们的命运，也可以参与其中。你了解得越深，这个世界也就越丰富。", en: "Its inhabitants make their own decisions. Follow their lives or step in. As you explore, the world grows." },
+        followUp: { zh: "《窃符》从邯郸之战讲起。在大梁宫墙外，你要把信陵君决意救赵的消息告诉赵使。大声说，守卫也听见了。压低声音，赵使又只能听清一半。每个人能听见什么，决定了他接下来会怎么做。简永杰希望你在一部作品里留下的经历，能成为下一部作品的起点。", en: "In The Stolen Tally, you must tell Zhao’s envoy that Lord Xinling intends to help. Speak up and the guard hears too. Whisper and the envoy misses half. Each person acts on what reaches them. Jian wanted your experiences in one work to become the starting point for the next." },
       },
     ],
     gallery: [
@@ -326,6 +344,7 @@ export const CAUSAL_MONUMENTS: readonly CausalMonument[] = [
   {
     id: "t3",
     eraIndex: 2,
+    chapter: 2,
     period: { zh: "2026.10", en: "Oct 2026" },
     title: { zh: "竹子", en: "Zhuzi" },
     story: [
@@ -334,10 +353,10 @@ export const CAUSAL_MONUMENTS: readonly CausalMonument[] = [
         source: "ChatGPT",
         conversation: "Agent系统收敛机制",
         quote: { zh: "导演维护世界的动力学，世界构造，角色构造，角色可以提出新想法，世界会回应。", en: "The director maintains how the world works, how it’s built and how the characters are made. Characters can propose new ideas and the world will respond." },
-        lead: { zh: "田伯为什么开了粮仓？", en: "Why did Lord Tian open the granary?" },
-        body: { zh: "为了弄清玩家的劝告有没有用，《竹子》把旱季重跑了一遍。去掉那句劝告时，竟连田伯的记忆也一起关掉了。", en: "To test the player’s advice, the team ran the drought twice. Switching off the advice accidentally erased Lord Tian’s memories too." },
-        emphasis: { zh: "这么一来，哪怕第二回仓门关着，也说不清是因为田伯少听了一句话，还是忘了过去的事。", en: "If the gate stayed shut, was it the missing sentence or a lifetime of lost memories?" },
-        followUp: { zh: "后来重跑，田伯带着同样的过去，面对同一座粮仓。玩家的话能不能影响他，成了唯一的区别。灾情、性情、记忆都能左右他的决定。换到一条鱼身上，改变它下一步行动的，可能只是刚吃下去的一口藻。", en: "Later runs gave Lord Tian the same past and the same granary. Only the influence of the advice varied. The drought, his temperament and his memories all mattered. For a fish, the deciding factor might be a mouthful of algae." },
+        lead: { zh: "谁来决定你今天看到什么？", en: "Who decides what you see today?" },
+        body: { zh: "当 AI 能生成无穷无尽的内容，什么值得你花时间？简永杰想做一个住在你电脑里的 AI 作者。它逐渐了解你的兴趣、经历和处境，决定今天为你拍一部短片，做一个游戏，还是让你遇见一个人。", en: "With endless content, what deserves your time? Jian imagined an AI author living on your computer. As it gets to know you, it decides whether to make a short film, a game or an introduction." },
+        emphasis: { zh: "每一次创作，都是它对你的一次理解。你的反应，也在修正这种理解。", en: "Each work reveals what it thinks it knows about you. Your response changes that picture." },
+        followUp: { zh: "第一部试玩《推门·旱》让你遇见临淄的农夫禾。你可以劝他省粮，也可以劝田伯开仓。想知道自己有没有说动他们，可以让旱季重来一遍。早期实验连人物的记忆也一起关掉了。后来才保留他们的过去，只拿掉你的劝告，看看两段历史从哪里开始分岔。", en: "In the first demo, Drought, you meet a farmer in Linzi. You can urge him to ration grain or ask Lord Tian to open the granary. Did it help? An early replay removed the characters’ memories along with your advice. Later runs kept their past intact and removed only your words to see where the histories diverged." },
       },
     ],
     gallery: [
@@ -361,6 +380,7 @@ export const CAUSAL_MONUMENTS: readonly CausalMonument[] = [
   {
     id: "t4",
     eraIndex: 3,
+    chapter: 2,
     period: { zh: "2026.10", en: "Oct 2026" },
     title: { zh: "子非鱼", en: "Zifeiyu" },
     story: [
@@ -369,10 +389,10 @@ export const CAUSAL_MONUMENTS: readonly CausalMonument[] = [
         source: "ChatGPT",
         conversation: "心智与环境控制",
         quote: { zh: "人行动的本质是指挥身体去行动。人要管理他的内环境去和外环境交互。", en: "To act is to direct the body to act. A person has to manage their internal environment to interact with the world outside." },
-        lead: { zh: "那条鱼为什么离群？", en: "Why did the fish leave its shoal?" },
-        body: { zh: "它饿了，附近又有藻。吃上几口，它便掉头去找同伴。鱼肚子里多了养分，池塘里留给下一条鱼的藻也少了。", en: "Hungry, it swam to the algae. A few bites and it turned back, leaving less food for the next fish." },
-        emphasis: { zh: "变的是饥饱，没变的是它拿主意的办法。假如跟着同伴总能找到吃的，下回饿了，它会先去找同伴吗？", en: "Its rule never changed. If the shoal always found food, could it learn to follow first?" },
-        followUp: { zh: "在这个池塘里，饥饿和同伴各有多大的吸引力，早已写进了规则。鱼吃过一顿，往哪儿游会变。要靠一次次觅食改掉这条规则，鱼还做不到。那台替它写规则的机器呢？", en: "In this pond, the pull of hunger and the pull of company were set in advance. A meal could change the fish’s course. A lifetime of meals couldn’t change how it weighed those choices. Could the machine writing the rules learn from experience?" },
+        lead: { zh: "心智是怎样长出来的？", en: "How does a mind develop?" },
+        body: { zh: "子非鱼是一座可以干预生物演化的花园。你能观察每只动物感知到了什么、记住了什么、为什么采取眼前的行动，还能改写一个物种的基因，观察它的后代。", en: "In Zifeiyu’s garden you can intervene in evolution. Follow what an animal senses, remembers and acts on. Edit the genes of a species and watch its offspring." },
+        emphasis: { zh: "更灵敏的感官、更大的记忆容量，都意味着更高的生存成本。怎样的环境，才会让智能成为一种生存优势？", en: "Sharper senses and more memory cost energy. When does being smarter pay for itself?" },
+        followUp: { zh: "点一条离群的鱼，看看饥饿和同伴此刻各有多大的吸引力。再试着给下一代鱼更远的视野。它们有机会更早发现水藻，也得一直为这双眼睛消耗养分。年初，简永杰希望机器知道自己还剩多少资源。在这座花园里，你可以亲手试一试，多花这些资源究竟值不值。", en: "Select a fish and compare the pull of hunger and company. Then give the next generation a longer range of vision. They may spot algae sooner, but maintaining those eyes costs nutrients all the time. In February, Jian wanted a machine to track its resources. Here you can test whether spending more is worth it." },
       },
     ],
     gallery: [
@@ -396,6 +416,7 @@ export const CAUSAL_MONUMENTS: readonly CausalMonument[] = [
   {
     id: "e4",
     eraIndex: 3,
+    chapter: 3,
     period: { zh: "2026.10 — 11", en: "Oct – Nov 2026" },
     title: { zh: "ShengX", en: "ShengX" },
     story: [
@@ -404,10 +425,10 @@ export const CAUSAL_MONUMENTS: readonly CausalMonument[] = [
         source: "ChatGPT",
         conversation: "游戏设计理论资料",
         quote: { zh: "自动化生成游戏Automated Game Design（AGD）的问题在于只对交互中的人建模，而没有对他的历史，他的心智建模。", en: "The problem with Automated Game Design (AGD) is that it only models the person in the interaction, leaving out their history and their mind." },
-        lead: { zh: "轮到做游戏的机器犯错了。", en: "Then the game maker got it wrong." },
-        body: { zh: "ShengX 的第一份试玩报告说，模拟玩家八局全都中途退出。简永杰请另一个 AI 逐局复查。五局已经玩到了结尾。", en: "ShengX reported eight early exits. A second AI checked the logs. Five simulated runs had reached the end." },
-        emphasis: { zh: "又是白板上那个圈。机器看见了玩家离开，却把「玩完了」读成了「不想玩了」。", en: "Like the circle on the board, an exit was easy to misread. “Finished” became “gave up.”" },
-        followUp: { zh: "ShengX 先猜玩家会留意什么，试玩后再拿点击和停留记录来对照。10 月 27 日这次复查，靠的是简永杰追问了一遍。下一次，机器会自己去查吗？除了翻记录，它能不能亲自玩一局，再去问问和它一起玩的人？", en: "ShengX predicted what players would notice, then checked clicks and pauses against those predictions. On October 27 it took a question from Jian to catch the mistake. Would the machine check on its own next time? Could it play a round itself and ask the people who played alongside it?" },
+        lead: { zh: "培养一个机器创作者。", en: "Raising an AI creator." },
+        body: { zh: "此前，简永杰一直在琢磨怎样让世界里的人物拥有自己的心智。到了 ShengX，他把同样的要求放在创造世界的机器身上。它阅读材料，形成看法，选择创作角度，编写规则，自己试跑。", en: "Jian had spent months giving characters minds of their own. In ShengX he asked the same of their creator. It reads, forms opinions, picks a perspective, writes rules and tests the result." },
+        emphasis: { zh: "读过一本书、做过一部作品，都可能改变它下一次创作的方式。一个创作者的成长，应该能从前后两部作品的差异里看出来。", en: "A book or a playtest can change how it works. Look for growth in the differences between two successive creations." },
+        followUp: { zh: "ShengX 会先写下它猜玩家会留意什么，试玩后再对照实际的点击和停留。它也会看走眼。10 月 27 日，第一份报告把模拟玩家的八局试玩全算成中途退出。简永杰请另一个 AI 逐局复查，才发现有五局已经玩到结尾。下一次改稿，机器会不会先查清玩家为什么离开？", en: "ShengX predicts what a player will notice, then checks clicks and pauses. On October 27 a report classified eight simulated sessions as early exits. Jian asked a second AI to check. Five had reached the ending. Next time, would the creator check why players left before revising the game?" },
       },
     ],
     gallery: [
@@ -437,6 +458,7 @@ export const CAUSAL_MONUMENTS: readonly CausalMonument[] = [
   {
     id: "a1",
     eraIndex: 4,
+    chapter: 3,
     period: { zh: "2026.11 — 至今", en: "Nov 2026 – now" },
     title: { zh: "生生", en: "ShengSheng" },
     story: [
@@ -446,9 +468,9 @@ export const CAUSAL_MONUMENTS: readonly CausalMonument[] = [
         conversation: "产品世界呈现设计",
         quote: { zh: "用户的交互首先影响世界，而交互数据沉淀给导演、导师，去设计下一个世界。", en: "The user’s actions change the world first. The director and mentor then draw on the record of those interactions to design the next world." },
         lead: { zh: "最后，是它自己走进来。", en: "Then the machine steps inside." },
-        body: { zh: "简永杰把他想造的机器心智叫作生生。设想一下，生生走进自己创造的世界，在《最后一盏灯》里守夜，耗尽了灯油。", en: "Jian calls this mind ShengSheng. Imagine it standing watch in a world it made, The Last Lamp, and running out of oil." },
-        emphasis: { zh: "第二晚，它给自己装了盏警示灯。等人来接班，那盏灯还在。", en: "The next night it builds a low-oil warning light. When a human takes over, the light is still there." },
-        followUp: { zh: "陈隅的《最后一盏灯》已经能玩。光束收得越窄，幽灵船退得越快，灯油也烧得越快。生生还不能自己进去值夜。那条饿了就离群的鱼，只能照着原来的规矩游。简永杰希望生生能从守夜的经历里学会改造自己的环境，还能主动去找接班的人，问问那盏灯好不好用。年初写下的「跟人类相处」，在这里有了一件具体的事可做。", en: "Chen Yu’s game is playable today. Narrow the beam and ghost ships retreat faster, but the lamp burns through oil. ShengSheng can’t yet stand watch. The hungry fish could only follow its old rule. Jian hopes ShengSheng could learn from a night on duty, change the place it lives in, then seek out the next keeper to ask how the light worked. His February ambition to live with people would have a very specific starting point." },
+        body: { zh: "简永杰想创造一台拥有自己心智的机器。它能进入不同的环境，也能创造新的环境。它可以培养作者，让他们把经历做成游戏、电影和音乐。它也可以主动走进人群，认识别人，建立长久的关系。", en: "Jian imagines a mind that can enter worlds and build new ones. It could nurture authors who turn experience into games, films and music, and seek out people to form lasting friendships." },
+        emphasis: { zh: "它今天创造的作品，明天可以成为它自己使用的工具和生活的地方。当它再次动手创造时，它已经有了自己的生活。", en: "Today’s creation could become tomorrow’s tool or home. By the time it creates again, it has a life of its own." },
+        followUp: { zh: "陈隅的《最后一盏灯》已经能玩，生生还不能自己进去值夜。试想它亲自守了一夜，耗尽了灯油。第二晚，它给自己装了盏警示灯。等人来接班，那盏灯还在。它还想去找接班的人，问问那盏灯好不好用。它在那里获得新的经历，再决定怎样改变自己和周围的世界。", en: "Chen Yu’s The Last Lamp is playable. ShengSheng cannot yet keep watch. Imagine it running out of oil on its first night. On the second it builds a warning light. The light stays when a human takes over. It seeks out the next keeper to ask how well it worked. The answer could change both the maker and its world." },
       },
       {
         date: "2026-10-06",
@@ -539,62 +561,62 @@ export const CAUSAL_EDGES: readonly CausalEdge[] = [
   {
     from: "t1",
     to: "t2",
-    reason: { zh: "从一个人排笔记，到人和机器共用一块白板。", en: "From a private canvas to a shared board." },
+    reason: { zh: "从自己安排文字，到和机器一起思考。", en: "From arranging your notes to thinking together." },
   },
   {
     from: "t2",
     to: "e2",
-    reason: { zh: "从一块共用的白板，到让机器按书中所写搭出场景。", en: "From a shared board to a scene built from a book." },
+    reason: { zh: "机器能布置一间书房，能否也按一本书的内容搭出场景？", en: "Could the AI that arranges a room build a scene from a book?" },
   },
   {
     from: "e2",
     to: "museum",
-    reason: { zh: "同一天的另一份设计，把整本书变成展览。", en: "Another design that day turned a book into an exhibition." },
+    reason: { zh: "从沿着书页读下去，到循着展品重新认识一本书。", en: "Follow the pages or rediscover a book through its exhibits." },
   },
   {
     from: "museum",
     to: "wanjuan",
-    reason: { zh: "分馆多到需要地图时，书本身成了地图。", en: "When libraries grew big enough to need a map, books became the map." },
+    reason: { zh: "把一本书里的关系铺开，再看书与书之间的关系。", en: "From connections within a book to relationships between books." },
   },
   {
     from: "wanjuan",
     to: "e3",
-    reason: { zh: "书上的世界可以走进去。格子里的世界还会自己动。", en: "Moving from a world you can explore to one that moves by itself." },
+    reason: { zh: "读者走进了书里的世界。读者离开以后，世界还会发生什么？", en: "What happens in a world when its readers leave?" },
   },
   {
     from: "e3",
     to: "wode",
-    reason: { zh: "一个格子能看到八个邻居。隔着一道宫墙，人能听见什么？", en: "A cell has eight neighbours. What reaches a listener behind a palace wall?" },
+    reason: { zh: "简单规则能产生复杂行为，有自己经历的人又会怎样行动？", en: "How might a character’s past shape its choices?" },
   },
   {
     from: "wode",
     to: "t3",
-    reason: { zh: "话传到以后，又怎么知道对方听进去了？", en: "Once a message arrives, how do you know it made a difference?" },
+    reason: { zh: "同一个世界可以拍成电影，也可以做成游戏。谁来替你选？", en: "One world could be a film or a game. Who chooses for you?" },
   },
   {
     from: "t3",
     to: "t4",
-    reason: { zh: "田伯带着过去作决定，鱼还得听肚子的。", en: "Lord Tian has a past to reckon with. A fish has an empty stomach." },
+    reason: { zh: "要让机器懂得一个人，得先弄清心智是怎样形成的。", en: "What does it take for a mind to grow?" },
   },
   {
     from: "t4",
     to: "e4",
-    reason: { zh: "鱼改不了觅食的办法，写规则的机器能从试玩里学到什么？", en: "Can a game maker learn from play when the fish can’t learn from a meal?" },
+    reason: { zh: "从观察世界里的心智，到培养创造世界的心智。", en: "From the minds inside a world to the mind that creates it." },
   },
   {
     from: "e4",
     to: "a1",
-    reason: { zh: "除了看试玩报告，造出游戏的机器能亲自玩一局吗？", en: "Could the machine that built the game play a round itself?" },
+    reason: { zh: "机器能从作品里学到什么，又能在里面过怎样的生活？", en: "What could a creator learn by living in its own work?" },
   },
   {
     from: "t1",
     to: "a1",
-    reason: { zh: "年初想让机器学会跟人相处。现在，它能和谁一起守夜？", en: "What would living with people mean for a machine sharing the night watch?" },
+    reason: { zh: "年初，简永杰写下了让机器学会跟人相处的愿望。", en: "In February, Jian hoped a machine could learn to live with people." },
   },
   {
     from: "t2",
     to: "a1",
-    reason: { zh: "6 月写下的那句「最后是它自己走进来」，在游戏里会怎样发生？", en: "What would it mean for the machine to step into a game of its own?" },
+    reason: { zh: "从共用一间房，到让生生住进自己创造的世界。", en: "From sharing a room to living in a world of its own making." },
   },
 ];
 

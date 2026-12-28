@@ -37,12 +37,17 @@ function Arrow({ back = false }: { back?: boolean }) {
 function RelatedWorks({ lang, onSelectNode }: Pick<CausalPanoramaProps, "lang" | "onSelectNode">) {
   return (
     <div className="cp-routes">
-      {works.map(work => (
-        <button type="button" key={work.id} onClick={() => onSelectNode(work.id)}>
-          <small>{work.period[lang]}</small>
-          <strong>{work.title[lang]}</strong>
-          <span>{work.story[0].lead[lang]}</span>
-        </button>
+      {FEATURE.chapters.map((chapter, index) => (
+        <section key={chapter.en}>
+          <h3>{chapter[lang]}</h3>
+          {works.filter(work => work.chapter === index).map(work => (
+            <button type="button" key={work.id} onClick={() => onSelectNode(work.id)}>
+              <small>{work.period[lang]}</small>
+              <strong>{work.title[lang]}</strong>
+              <span>{work.story[0].lead[lang]}</span>
+            </button>
+          ))}
+        </section>
       ))}
     </div>
   );
@@ -111,7 +116,6 @@ function PictureFrame({ work, lang, index, setIndex, open, priority }: PicturePr
   const reel = useRef<HTMLDivElement>(null);
   const drag = useRef<{ x: number; index: number } | null>(null);
   const total = work.gallery.length;
-  const picture = work.gallery[index];
 
   // Touch and trackpads use native horizontal paging. Only mouse dragging needs a handler.
   function page(next: number) {
@@ -135,7 +139,7 @@ function PictureFrame({ work, lang, index, setIndex, open, priority }: PicturePr
   }, [index]);
 
   const zh = lang === "zh";
-  const passage = passageFor(work, picture);
+  const passage = work.story[0];
 
   return (
     <>
@@ -192,6 +196,7 @@ function PictureFrame({ work, lang, index, setIndex, open, priority }: PicturePr
         </div>
       </div>
       <div className="cp-label">
+        <div className="cp-chapter">{FEATURE.chapters[work.chapter][lang]}</div>
         <div className="cp-name">
           <button type="button" className="cp-title" onClick={open} aria-haspopup="dialog">
             {work.title[lang]} <span aria-hidden="true">↗</span>
@@ -203,7 +208,7 @@ function PictureFrame({ work, lang, index, setIndex, open, priority }: PicturePr
             <button type="button" aria-label={zh ? "下一张图" : "Next image"} onClick={() => page(index + 1)}>›</button>
           </div>}
         </div>
-        <div className="cp-summary" aria-live={work.story.length > 1 ? "polite" : undefined}>
+        <div className="cp-summary">
           <p><strong>{passage.lead[lang]}</strong>{!zh && " "}{passage.body[lang]}</p>
           <p>{passage.emphasis[lang]}</p>
         </div>
@@ -433,6 +438,7 @@ export function CausalPanorama(props: CausalPanoramaProps) {
         <header className="cp-vision" data-away={current !== 0 || undefined}>
           <h1>{FEATURE.title[lang]}</h1>
           <p>{FEATURE.opening[lang]}</p>
+          <p>{FEATURE.transition[lang]}</p>
         </header>
         {works.map((work, i) => (
           <article key={work.id} data-work={work.id} data-current={i === current || undefined} className="cp-work" aria-label={work.title[lang]}
