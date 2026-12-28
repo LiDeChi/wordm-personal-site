@@ -121,6 +121,7 @@
   color: var(--muted);
   text-wrap: pretty;
 }
+.cp-vision p + p { margin-top: .7em; }
 .cp-work {
   --size: var(--landscape);
   --ratio: 1.4;
@@ -206,6 +207,21 @@
   cursor: default;
 }
 .cp-work[data-clipped]:not([data-current]) .cp-label { visibility: hidden; }
+.cp-chapter, .cp-routes h3 {
+  display: flex;
+  align-items: center;
+  gap: 1em;
+  color: var(--muted);
+  font: 500 13px/1.5 var(--display);
+  margin: 0 0 5px;
+}
+.cp-chapter::after, .cp-routes h3::after {
+  content: "";
+  flex: 1;
+  border-top: 1px solid var(--rule);
+}
+.cp-routes h3 { font-size: 16px; color: var(--accent); }
+.cp-routes section + section { margin-top: 1.4em; }
 .cp-name {
   display: flex;
   align-items: center;
@@ -400,7 +416,7 @@
     --side: 0px;
     --margin: 6vw;
     --gap: 9vw;
-    --head: 142px;
+    --head: 174px;
   }
   .cp-wall {
     inset: 0 0 var(--base);
@@ -463,13 +479,19 @@
   .cp-name { gap: 4px; }
 }
 @media (max-height: 720px) {
-  .cp-root { --head: 110px; }
   .cp-vision p { margin-top: 4px; line-height: 1.45; }
   .cp-label { margin-top: 12px; }
   .cp-label .cp-summary { margin-top: .28em; font-size: 14px; line-height: 1.58; }
   .cp-reel { inset: 7px; }
 }
-@media (max-height: 635px) and (max-width: 860px) {
+@media (max-width: 860px) and (max-height: 790px) {
+  .cp-vision p + p { display: none; }
+  .cp-root { --head: 132px; }
+}
+@media (max-width: 860px), (max-height: 640px) {
+  .cp-chapter { font-size: 12px; margin-bottom: 0; }
+}
+@media (max-height: 660px) and (max-width: 860px) {
   .cp-root { --head: 50px; }
   .cp-vision p { display: none; }
 }
@@ -504,14 +526,17 @@
   .cp-work[data-work] { --size: 86vw; }
   .cp-work:first-of-type { margin-left: 7vw; }
   .cp-work:last-child { margin-right: 7vw; }
+  .cp-label .cp-summary { font-size: 14px; line-height: 1.48; }
 }
 @media (max-height: 410px) {
   .cp-label .cp-summary { font-size: 13px; line-height: 1.48; }
   .cp-summary p + p { margin-top: .32em; }
   .cp-art { align-self: center; }
 }
-@media (max-height: 350px) and (max-width: 650px) {
-  .cp-work[data-work] { grid-template-columns: 30% 1fr; }
+@media (max-height: 380px) and (max-width: 700px) {
+  .cp-work[data-work] { grid-template-columns: 28% 1fr; }
+  .cp-chapter { display: none; }
+  .cp-label .cp-summary { line-height: 1.36; }
   .cp-summary p + p { text-wrap: pretty; }
 }
 @media (prefers-reduced-motion: reduce) {
