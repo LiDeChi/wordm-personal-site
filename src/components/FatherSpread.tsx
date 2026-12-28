@@ -76,6 +76,7 @@ function readRequestedNodeId(): CausalNodeId | null {
   const view = params.get("view");
   if (view === "login" || view === "about" || view === "vault") return null;
   const raw = params.get("node");
+  if (raw === "a2") return "a1"; // Older Freestyle links now open the shared work.
   return isCausalNodeId(raw) ? raw : null;
 }
 
@@ -536,7 +537,9 @@ export function FatherSpread({
             <span className="father-brand-text">
               <strong className="father-brand-name">{lang === "zh" ? "简永杰" : "Jian Yongjie"}</strong>
               <span className="father-brand-sub">
-                {lang === "zh" ? "思想与工程探索" : "Thought & Engineering"}
+                {surface === "home"
+                  ? (lang === "zh" ? "生生自述" : "ShengSheng in its own words")
+                  : (lang === "zh" ? "思想与工程探索" : "Thought & Engineering")}
               </span>
             </span>
           </a>
