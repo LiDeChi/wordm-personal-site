@@ -36,9 +36,9 @@ function Arrow({ back = false }: { back?: boolean }) {
 function RelatedWorks({ lang, onSelectNode }: Pick<CausalPanoramaProps, "lang" | "onSelectNode">) {
   return (
     <div className="cp-routes">
-      {CAUSAL_LENSES.map(({ question, nodes }) => (
-        <section key={question.en}>
-          <h3>{question[lang]}</h3>
+      {CAUSAL_LENSES.map(({ label, nodes }) => (
+        <section key={label.en}>
+          <h3>{label[lang]}</h3>
           <div>
             {nodes.map((id, index) => (
               <span key={id}>
@@ -53,16 +53,163 @@ function RelatedWorks({ lang, onSelectNode }: Pick<CausalPanoramaProps, "lang" |
   );
 }
 
-function WorkDetail({ work, lang, onSelectNode, onOpenProject, onOpenArticle }: CausalPanoramaProps & { work: CausalMonument }) {
-  const [index, setIndex] = useState(0);
+function Story({ work, lang }: { work: CausalMonument; lang: Lang }) {
+  const zh = lang === "zh";
+  return (
+    <>
+      {work.story.map((paragraph, i) => <p key={i}>{paragraph[lang]}</p>)}
+      <h3>{work.eraIndex === 4 ? (zh ? "下一步" : "Next steps") : (zh ? "回头看" : "Looking back")}</h3>
+      <p>{work.whereItFellShort[lang]}</p>
+    </>
+  );
+}
+
+interface PictureProps {
+  work: CausalMonument;
+  lang: Lang;
+  index: number;
+  setIndex: (next: number) => void;
+}
+
+function PictureFrame({ work, lang, index, setIndex, open, move, priority }: PictureProps & {
+  open: () => void;
+  move: (index: number) => void;
+  priority: boolean;
+}) {
+  const reel = useRef<HTMLDivElement>(null);
+  const drag = useRef<{ x: number; index: number } | null>(null);
+  const total = work.gallery.length;
+  const picture = work.gallery[index];
+
+  // Touch and trackpads use native horizontal paging. Only mouse dragging needs a handler.
+  function page(next: number) {
+    const el = reel.current;
+    if (!el) return;
+    const target = (next + total) % total;
+    el.scrollTo({
+      left: target * el.clientWidth,
+      behavior: Math.abs(target - index) > 1 || matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+    });
+  }
+
+  useLayoutEffect(() => {
+    const el = reel.current;
+    if (!el || drag.current) return;
+    // The enlarged viewer can also change the selected picture.
+    if (Math.round(el.scrollLeft / el.clientWidth) !== index) el.scrollLeft = index * el.clientWidth;
+    if (el.contains(document.activeElement)) {
+      el.querySelectorAll("button")[index]?.focus({ preventScroll: true });
+    }
+  }, [index]);
+
+  const copy = useRef<HTMLDivElement>(null);
+  const [atEnd, setAtEnd] = useState(false);
+  useLayoutEffect(() => {
+    copy.current?.scrollTo({ top: 0, behavior: "instant" });
+  }, [index, lang]);
+  const zh = lang === "zh";
+  const link = CAUSAL_EDGES.find(edge => edge.to === work.id && edge.label);
+  const target = link ? works.findIndex(item => item.id === link.from) : 0;
+
+  return (
+    <>
+      <div className="cp-frame">
+        <div ref={reel} className="cp-reel"
+          onScroll={({ currentTarget: el }) => {
+            if (!drag.current) {
+              const i = Math.min(total - 1, Math.max(0, Math.round(el.scrollLeft / el.clientWidth)));
+              if (i !== index) setIndex(i);
+            }
+          }}
+          onPointerDown={event => {
+            if (event.pointerType === "mouse" && event.button === 0) drag.current = { x: event.clientX, index };
+          }}
+          onPointerMove={event => {
+            const start = drag.current;
+            if (!start || event.buttons !== 1) return;
+            const el = event.currentTarget;
+            const dx = start.x - event.clientX;
+            if (Math.abs(dx) < 5 && !el.hasPointerCapture(event.pointerId)) return;
+            el.setPointerCapture(event.pointerId);
+            el.classList.add("is-dragging");
+            el.scrollLeft = start.index * el.clientWidth + dx;
+          }}
+          onPointerUp={event => {
+            const start = drag.current;
+            drag.current = null;
+            const el = event.currentTarget;
+            if (!start || !el.hasPointerCapture(event.pointerId)) return;
+            el.classList.remove("is-dragging");
+            const dx = start.x - event.clientX;
+            const steps = Math.abs(dx) > 32 ? Math.sign(dx) : 0;
+            page(Math.min(total - 1, Math.max(0, start.index + steps)));
+          }}
+          onPointerCancel={event => {
+            drag.current = null;
+            event.currentTarget.classList.remove("is-dragging");
+          }}
+          onKeyDown={event => {
+            if (event.altKey || event.ctrlKey || event.metaKey || (event.key !== "ArrowLeft" && event.key !== "ArrowRight")) return;
+            event.preventDefault();
+            page(index + (event.key === "ArrowLeft" ? -1 : 1));
+          }}>
+          {work.gallery.map((item, i) => (
+            <button type="button" className="cp-picture" key={item.id} aria-haspopup="dialog"
+              aria-label={work.title[lang] + " · " + item.alt[lang]} tabIndex={index === i ? 0 : -1}
+              onClick={() => { setIndex(i); open(); }}>
+              <img src={item.src} alt={item.alt[lang]} draggable={false} className={item.tall ? "is-tall" : undefined}
+                loading={priority && i === 0 ? "eager" : "lazy"} fetchPriority={priority && i === 0 ? "high" : "low"} />
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="cp-label">
+        <div className="cp-name">
+          <button type="button" className="cp-title" onClick={open} aria-haspopup="dialog">
+            {work.title[lang]} <span aria-hidden="true">↗</span>
+          </button>
+          <small>{picture.alt[lang]}</small>
+          <div className="cp-photos" role="group" aria-label={zh ? "切换画面" : "Switch pictures"}>
+            <button type="button" aria-label={zh ? "上一张图" : "Previous image"} onClick={() => page(index - 1)}>‹</button>
+            <span aria-live="polite">{index + 1} / {total}</span>
+            <button type="button" aria-label={zh ? "下一张图" : "Next image"} onClick={() => page(index + 1)}>›</button>
+          </div>
+        </div>
+        <div className="cp-reading" data-end={atEnd}>
+          <div ref={copy} className="cp-copy" role="region" tabIndex={0}
+            aria-label={work.title[lang] + (zh ? "介绍" : " story")}
+            onScroll={({ currentTarget: el }) => setAtEnd(el.scrollHeight - el.scrollTop - el.clientHeight < 2)}>
+            <p className="cp-observation" aria-live="polite">{picture.caption[lang]}</p>
+            <Story work={work} lang={lang} />
+          </div>
+          <button type="button" className="cp-more" aria-label={atEnd ? (zh ? "回到开头" : "Back to top") : (zh ? "继续往下读" : "Read on")}
+            onClick={() => {
+              const el = copy.current;
+              if (el) el.scrollTo({ top: atEnd ? 0 : el.scrollTop + el.clientHeight - 24 });
+            }}>
+            <svg width="16" height="19" viewBox="0 0 16 19" fill="none" stroke="currentColor" strokeWidth="1.3" aria-hidden="true"
+              style={{ transform: atEnd ? "rotate(180deg)" : undefined }}>
+              <path d="M8 2v14m-5-5 5 5 5-5" />
+            </svg>
+          </button>
+        </div>
+        <button className="cp-thread" type="button" onClick={() => move(target)}>
+          <span>{link?.label?.[lang] ?? (zh ? "回到现在" : "Back to who I am today")}</span>
+          <strong>{works[target].title[lang]} {link ? "→" : "↩"}</strong>
+        </button>
+      </div>
+    </>
+  );
+}
+
+function WorkDetail({ work, lang, onSelectNode, onOpenProject, onOpenArticle, index, setIndex }: CausalPanoramaProps & PictureProps) {
   const [zoomHost, setZoomHost] = useState<HTMLDialogElement | null>(null);
   const zoomButton = useRef<HTMLButtonElement>(null);
   const frame = work.gallery[index];
   const zh = lang === "zh";
   const groups = [
-    { title: zh ? "一起在做" : "Alongside this", links: CAUSAL_EDGES.filter(e => e.bidirectional && (e.from === work.id || e.to === work.id)) },
-    { title: zh ? "从哪里来" : "What led here", links: CAUSAL_EDGES.filter(e => !e.bidirectional && e.to === work.id) },
-    { title: zh ? "后来做了什么" : "What came next", links: CAUSAL_EDGES.filter(e => !e.bidirectional && e.from === work.id) },
+    { title: zh ? "早期项目" : "Earlier projects", links: CAUSAL_EDGES.filter(e => e.to === work.id) },
+    { title: zh ? "后续项目" : "Later projects", links: CAUSAL_EDGES.filter(e => e.from === work.id) },
   ];
 
   return (
@@ -78,7 +225,7 @@ function WorkDetail({ work, lang, onSelectNode, onOpenProject, onOpenArticle }: 
                 <path d="M3 8V3h5m4 0h5v5M3 12v5h5m4 0h5v-5" />
               </svg>
             </button>
-            <figcaption>{frame.caption[lang]}</figcaption>
+            <figcaption><strong>{frame.alt[lang]}</strong> {frame.caption[lang]}</figcaption>
           </figure>
           <div className="cp-thumbnails">
             {work.gallery.map((item, i) => (
@@ -89,9 +236,7 @@ function WorkDetail({ work, lang, onSelectNode, onOpenProject, onOpenArticle }: 
           </div>
         </div>
         <div className="cp-story">
-          <p>{work.whatItDid[lang]}</p>
-          <h3>{work.eraIndex === 4 ? (zh ? "还想解决什么" : "What’s next") : (zh ? "还差什么" : "What was missing")}</h3>
-          <p>{work.whereItFellShort[lang]}</p>
+          <Story work={work} lang={lang} />
           {groups.map(({ title, links }) => links.length > 0 && (
             <section key={title}>
               <h3>{title}</h3>
@@ -139,11 +284,15 @@ export function CausalPanorama(props: CausalPanoramaProps) {
   const { lang, activeNodeId, initialFocalEra = 4, onSelectNode } = props;
   const zh = lang === "zh";
   const wall = useRef<HTMLDivElement>(null);
-  const frames = useRef<(HTMLButtonElement | null)[]>([]);
+  const frames = useRef<(HTMLElement | null)[]>([]);
   const dialog = useRef<HTMLDialogElement>(null);
-  const lastWork = useRef<HTMLButtonElement | null>(null);
+  const lastWork = useRef<HTMLElement | null>(null);
   const drag = useRef<{ x: number; left: number } | null>(null);
   const [overview, setOverview] = useState(false);
+  const [pictures, setPictures] = useState<Partial<Record<CausalNodeId, number>>>({});
+  function selectPicture(id: CausalNodeId, index: number) {
+    setPictures(previous => previous[id] === index ? previous : { ...previous, [id]: index });
+  }
   const [current, setCurrent] = useState(() => works.findIndex(work =>
     activeNodeId ? work.id === activeNodeId : work.eraIndex === initialFocalEra,
   ));
@@ -167,9 +316,13 @@ export function CausalPanorama(props: CausalPanoramaProps) {
     const rail = wall.current;
     if (!rail) return;
     const observer = new ResizeObserver(() => goTo(position.current, false));
+    const visibility = new IntersectionObserver(entries => {
+      for (const entry of entries) entry.target.toggleAttribute("data-clipped", entry.intersectionRatio < 0.96);
+    }, { root: rail, threshold: 0.96 });
+    frames.current.forEach(frame => { if (frame) visibility.observe(frame); });
     observer.observe(rail);
     goTo(position.current, false);
-    return () => observer.disconnect();
+    return () => { observer.disconnect(); visibility.disconnect(); };
   }, [goTo]);
 
   useLayoutEffect(() => {
@@ -178,8 +331,8 @@ export function CausalPanorama(props: CausalPanoramaProps) {
     if (!modal) {
       panel.close();
       // Following a link in the dialog can move the original opener off screen.
-      if (document.activeElement?.matches(".cp-work")) {
-        lastWork.current?.focus({ preventScroll: true });
+      if (document.activeElement?.closest(".cp-work")) {
+        lastWork.current?.querySelector<HTMLButtonElement>(".cp-picture:not([tabindex='-1'])")?.focus({ preventScroll: true });
       }
       return;
     }
@@ -200,17 +353,19 @@ export function CausalPanorama(props: CausalPanoramaProps) {
     if (modal) return;
     function navigate(event: KeyboardEvent) {
       if (event.altKey || event.metaKey || event.ctrlKey || event.defaultPrevented) return;
+      if (document.activeElement?.matches(".cp-copy") && (event.key === "Home" || event.key === "End")) return;
       if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
       event.preventDefault();
       const i = event.key === "Home" ? 0 : event.key === "End" ? works.length - 1
         : Math.max(0, position.current + (event.key === "ArrowRight" ? 1 : -1));
       goTo(i);
-      if (document.activeElement?.matches(".cp-work")) {
-        frames.current[i]?.focus({ preventScroll: true });
+      if (document.activeElement?.closest(".cp-work")) {
+        frames.current[i]?.querySelector<HTMLButtonElement>(".cp-picture:not([tabindex='-1'])")?.focus({ preventScroll: true });
       }
     }
     function scroll(event: WheelEvent) {
       const rail = wall.current;
+      if (event.target instanceof Element && event.target.closest(".cp-reading")) return;
       if (!rail || event.ctrlKey || event.shiftKey || Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return;
       event.preventDefault();
       const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? rail.clientWidth : 1;
@@ -252,6 +407,7 @@ export function CausalPanorama(props: CausalPanoramaProps) {
       <div className="cp-floor" aria-hidden="true" />
       <div ref={wall} className="cp-wall" onScroll={syncPosition}
         onPointerDown={event => {
+          if (event.target instanceof Element && event.target.closest(".cp-work")) return;
           if (event.pointerType !== "mouse" || event.button !== 0) return;
           drag.current = { x: event.clientX, left: event.currentTarget.scrollLeft };
         }}
@@ -267,28 +423,18 @@ export function CausalPanorama(props: CausalPanoramaProps) {
         onPointerUp={() => { drag.current = null; }}
         onPointerCancel={() => { drag.current = null; }}>
         <header className="cp-vision">
-          <span>{FINAL_VISION.label[lang]}</span>
           <h1>{FINAL_VISION.title[lang]}</h1>
-          <p>{FINAL_VISION.statement[lang]}</p>
+          <p>{FINAL_VISION.statement[lang]}<span>{FINAL_VISION.wish[lang]}</span></p>
         </header>
         {works.map((work, i) => (
-          <button type="button" key={work.id} data-work={work.id} className="cp-work"
+          <article key={work.id} data-work={work.id} data-current={i === current || undefined} className="cp-work" aria-label={work.title[lang]}
             ref={element => { frames.current[i] = element; }}
-            aria-haspopup="dialog" aria-label={work.title[lang]}
             onFocus={event => {
-              if (event.currentTarget.matches(":focus-visible") && !dialog.current?.open) goTo(i);
-            }}
-            onClick={() => onSelectNode(work.id)}>
-            <span className="cp-frame">
-              <img src={work.cover.src} alt={work.cover.alt[lang]} draggable={false}
-                fetchPriority={i < 2 ? "high" : "low"} />
-            </span>
-            <span className="cp-label">
-              <span className="cp-title">{work.title[lang]}</span>
-              <small>{work.period[lang]}</small>
-              <span className="cp-caption">{work.shift[lang]}</span>
-            </span>
-          </button>
+              if (event.target.matches(":focus-visible") && !dialog.current?.open && event.currentTarget.hasAttribute("data-clipped")) goTo(i);
+            }}>
+            <PictureFrame work={work} lang={lang} priority={i === 0} index={pictures[work.id] ?? 0}
+              setIndex={next => selectPicture(work.id, next)} open={() => onSelectNode(work.id)} move={goTo} />
+          </article>
         ))}
       </div>
 
@@ -303,7 +449,7 @@ export function CausalPanorama(props: CausalPanoramaProps) {
           {works.map((work, i) => (
             <button type="button" key={work.id} aria-current={i === current ? "true" : undefined}
               onClick={() => goTo(i)} aria-label={zh ? '定位到' + work.title.zh : 'Go to ' + work.title.en}>
-              <img src={work.cover.src} alt="" draggable={false} />
+              <img src={work.gallery[0].src} alt="" draggable={false} />
               <span aria-hidden="true">{work.title[lang]}</span>
             </button>
           ))}
@@ -311,7 +457,7 @@ export function CausalPanorama(props: CausalPanoramaProps) {
         <div className="cp-paging">
           <button type="button" aria-label={zh ? "上一件" : "Previous work"} disabled={atStart}
             onClick={() => goTo(Math.max(0, current - 1))}><Arrow back /></button>
-          <span aria-live="polite">{String(current + 1).padStart(2, "0")} / {works.length}</span>
+          <span aria-live="polite">{current + 1} / {works.length}</span>
           <button type="button" aria-label={zh ? "下一件" : "Next work"} disabled={current === works.length - 1}
             onClick={() => goTo(current + 1)}><Arrow /></button>
         </div>
@@ -331,7 +477,8 @@ export function CausalPanorama(props: CausalPanoramaProps) {
                 {zh ? "收回" : "Close"} <span aria-hidden="true">×</span>
               </button>
             </header>
-            {active ? <WorkDetail work={active} {...props} /> :
+            {active ? <WorkDetail work={active} {...props} index={pictures[active.id] ?? 0}
+              setIndex={next => selectPicture(active.id, next)} /> :
               <RelatedWorks lang={lang} onSelectNode={id => {
                 setOverview(false);
                 onSelectNode(id);

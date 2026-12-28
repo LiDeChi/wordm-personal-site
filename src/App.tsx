@@ -1266,8 +1266,8 @@ function App() {
 
     document.title =
       lang === "zh"
-        ? "会产生历史的数字世界 | wordm.us"
-        : "Digital Worlds That Make History | wordm.us";
+        ? "生生自述 | wordm.us"
+        : "ShengSheng in its own words | wordm.us";
   }, [lang, rootView]);
 
   useEffect(() => {
