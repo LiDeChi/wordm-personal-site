@@ -1,9 +1,8 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   CAUSAL_EDGES,
-  CAUSAL_LENSES,
   CAUSAL_MONUMENTS as works,
-  FINAL_VISION,
+  FEATURE,
   getMonumentById,
   type CausalMonument,
   type CausalNodeId,
@@ -38,18 +37,12 @@ function Arrow({ back = false }: { back?: boolean }) {
 function RelatedWorks({ lang, onSelectNode }: Pick<CausalPanoramaProps, "lang" | "onSelectNode">) {
   return (
     <div className="cp-routes">
-      {CAUSAL_LENSES.map(({ label, nodes }) => (
-        <section key={label.en}>
-          <h3>{label[lang]}</h3>
-          <div>
-            {nodes.map((id, index) => (
-              <span key={id}>
-                {index > 0 && <span aria-hidden="true">←</span>}
-                <button type="button" onClick={() => onSelectNode(id)}>{getMonumentById(id).title[lang]}</button>
-              </span>
-            ))}
-          </div>
-        </section>
+      {works.map(work => (
+        <button type="button" key={work.id} onClick={() => onSelectNode(work.id)}>
+          <small>{work.period[lang]}</small>
+          <strong>{work.title[lang]}</strong>
+          <span>{work.story[0].lead[lang]}</span>
+        </button>
       ))}
     </div>
   );
@@ -60,7 +53,9 @@ function Passage({ passage, lang }: { passage: ProjectPassage; lang: Lang }) {
   const { date, source, conversation, quote, lead, body, emphasis, followUp } = passage;
   return (
     <div className="cp-passage">
-      <strong>{passage.project && `${passage.project[lang]} · `}{lead[lang]}</strong>
+      <strong>{lead[lang]}</strong>
+      <p>{body[lang]}</p>
+      <p><em>{emphasis[lang]}</em></p>
       <figure>
         <blockquote>{quote[lang]}</blockquote>
         <figcaption>
@@ -69,8 +64,7 @@ function Passage({ passage, lang }: { passage: ProjectPassage; lang: Lang }) {
           {zh && <span>{source === "ChatGPT" ? `《${conversation}》` : ` · ${conversation}`}</span>}
         </figcaption>
       </figure>
-      <p>{body[lang]}</p>
-      <p><em>{emphasis[lang]}</em>{!zh && " "}{followUp[lang]}</p>
+      <p>{followUp[lang]}</p>
     </div>
   );
 }
@@ -88,8 +82,23 @@ function passageFor(work: CausalMonument, picture: CausalVisual) {
 
 function Story({ work, index, lang }: Omit<PictureProps, "setIndex">) {
   const first = passageFor(work, work.gallery[index]);
-  const passages = [first, ...work.story.filter(passage => passage !== first)];
-  return passages.map(passage => <Passage key={passage.quote.zh} passage={passage} lang={lang} />);
+  const zh = lang === "zh";
+  return (
+    <>
+      <Passage passage={first} lang={lang} />
+      {work.id === "a1" && (
+        <section className="cp-direction">
+          <h3>{zh ? "生生怎样走进人群" : "How ShengSheng could meet people"}</h3>
+          {FEATURE.roles.map(({ name, purpose }) => (
+            <p key={name.en}><strong>{name[lang]}</strong>{purpose[lang]}</p>
+          ))}
+        </section>
+      )}
+      {work.story.filter(passage => passage !== first).map(passage => (
+        <Passage key={passage.quote.zh} passage={passage} lang={lang} />
+      ))}
+    </>
+  );
 }
 
 function PictureFrame({ work, lang, index, setIndex, open, priority }: PictureProps & {
@@ -127,72 +136,74 @@ function PictureFrame({ work, lang, index, setIndex, open, priority }: PicturePr
 
   return (
     <>
-      <div className="cp-frame">
-        <div ref={reel} className="cp-reel"
-          onScroll={({ currentTarget: el }) => {
-            if (!drag.current) {
-              const i = Math.min(total - 1, Math.max(0, Math.round(el.scrollLeft / el.clientWidth)));
-              if (i !== index) setIndex(i);
-            }
-          }}
-          onPointerDown={event => {
-            if (event.pointerType === "mouse" && event.button === 0) drag.current = { x: event.clientX, index };
-          }}
-          onPointerMove={event => {
-            const start = drag.current;
-            if (!start || event.buttons !== 1) return;
-            const el = event.currentTarget;
-            const dx = start.x - event.clientX;
-            if (Math.abs(dx) < 5 && !el.hasPointerCapture(event.pointerId)) return;
-            el.setPointerCapture(event.pointerId);
-            el.classList.add("is-dragging");
-            el.scrollLeft = start.index * el.clientWidth + dx;
-          }}
-          onPointerUp={event => {
-            const start = drag.current;
-            drag.current = null;
-            const el = event.currentTarget;
-            if (!start || !el.hasPointerCapture(event.pointerId)) return;
-            el.classList.remove("is-dragging");
-            const dx = start.x - event.clientX;
-            const steps = Math.abs(dx) > 32 ? Math.sign(dx) : 0;
-            page(Math.min(total - 1, Math.max(0, start.index + steps)));
-          }}
-          onPointerCancel={event => {
-            drag.current = null;
-            event.currentTarget.classList.remove("is-dragging");
-          }}
-          onKeyDown={event => {
-            if (event.altKey || event.ctrlKey || event.metaKey || (event.key !== "ArrowLeft" && event.key !== "ArrowRight")) return;
-            event.preventDefault();
-            page(index + (event.key === "ArrowLeft" ? -1 : 1));
-          }}>
-          {work.gallery.map((item, i) => (
-            <button type="button" className="cp-picture" key={item.id} aria-haspopup="dialog"
-              aria-label={work.title[lang] + " · " + item.alt[lang]} tabIndex={index === i ? 0 : -1}
-              onClick={() => { setIndex(i); open(); }}>
-              <img src={item.src} alt={item.alt[lang]} draggable={false} className={item.tall ? "is-tall" : undefined}
-                loading={priority && i === 0 ? "eager" : "lazy"} fetchPriority={priority && i === 0 ? "high" : "low"} />
-            </button>
-          ))}
+      <div className="cp-art">
+        <div className="cp-frame">
+          <div ref={reel} className="cp-reel"
+            onScroll={({ currentTarget: el }) => {
+              if (!drag.current) {
+                const i = Math.min(total - 1, Math.max(0, Math.round(el.scrollLeft / el.clientWidth)));
+                if (i !== index) setIndex(i);
+              }
+            }}
+            onPointerDown={event => {
+              if (event.pointerType === "mouse" && event.button === 0) drag.current = { x: event.clientX, index };
+            }}
+            onPointerMove={event => {
+              const start = drag.current;
+              if (!start || event.buttons !== 1) return;
+              const el = event.currentTarget;
+              const dx = start.x - event.clientX;
+              if (Math.abs(dx) < 5 && !el.hasPointerCapture(event.pointerId)) return;
+              el.setPointerCapture(event.pointerId);
+              el.classList.add("is-dragging");
+              el.scrollLeft = start.index * el.clientWidth + dx;
+            }}
+            onPointerUp={event => {
+              const start = drag.current;
+              drag.current = null;
+              const el = event.currentTarget;
+              if (!start || !el.hasPointerCapture(event.pointerId)) return;
+              el.classList.remove("is-dragging");
+              const dx = start.x - event.clientX;
+              const steps = Math.abs(dx) > 32 ? Math.sign(dx) : 0;
+              page(Math.min(total - 1, Math.max(0, start.index + steps)));
+            }}
+            onPointerCancel={event => {
+              drag.current = null;
+              event.currentTarget.classList.remove("is-dragging");
+            }}
+            onKeyDown={event => {
+              if (total === 1 || event.altKey || event.ctrlKey || event.metaKey || (event.key !== "ArrowLeft" && event.key !== "ArrowRight")) return;
+              event.preventDefault();
+              page(index + (event.key === "ArrowLeft" ? -1 : 1));
+            }}>
+            {work.gallery.map((item, i) => (
+              <button type="button" className="cp-picture" key={item.id} aria-haspopup="dialog"
+                aria-label={work.title[lang] + " · " + item.alt[lang]} tabIndex={index === i ? 0 : -1}
+                onClick={() => { setIndex(i); open(); }}>
+                <img src={item.src} alt={item.alt[lang]} draggable={false} className={item.tall ? "is-tall" : undefined}
+                  loading={priority && i === 0 ? "eager" : "lazy"} fetchPriority={priority && i === 0 ? "high" : "low"} />
+              </button>
+            ))}
+          </div>
         </div>
       </div>
       <div className="cp-label">
         <div className="cp-name">
           <button type="button" className="cp-title" onClick={open} aria-haspopup="dialog">
-            {(passage.project ?? work.title)[lang]} <span aria-hidden="true">↗</span>
+            {work.title[lang]} <span aria-hidden="true">↗</span>
           </button>
-          {!passage.project && <small>{picture.alt[lang]}</small>}
-          <div className="cp-photos" role="group" aria-label={zh ? "切换画面" : "Switch pictures"}>
+          <small>{work.period[lang]}</small>
+          {total > 1 && <div className="cp-photos" role="group" aria-label={zh ? "切换画面" : "Switch pictures"}>
             <button type="button" aria-label={zh ? "上一张图" : "Previous image"} onClick={() => page(index - 1)}>‹</button>
             <span aria-live="polite">{index + 1} / {total}</span>
             <button type="button" aria-label={zh ? "下一张图" : "Next image"} onClick={() => page(index + 1)}>›</button>
-          </div>
+          </div>}
         </div>
-        <p className="cp-summary" aria-live="polite">
-          {work.id !== "a1" && <strong>{zh ? "偏离之处" : "The gap"}</strong>}
-          {passage.lead[lang]}
-        </p>
+        <div className="cp-summary" aria-live={work.story.length > 1 ? "polite" : undefined}>
+          <p><strong>{passage.lead[lang]}</strong>{!zh && " "}{passage.body[lang]}</p>
+          <p>{passage.emphasis[lang]}</p>
+        </div>
       </div>
     </>
   );
@@ -223,23 +234,15 @@ function WorkDetail({ work, lang, onSelectNode, onOpenProject, onOpenArticle, in
             </button>
             <figcaption><strong>{frame.alt[lang]}</strong> {frame.caption[lang]}</figcaption>
           </figure>
-          <div className="cp-thumbnails">
+          {work.gallery.length > 1 && <div className="cp-thumbnails">
             {work.gallery.map((item, i) => (
               <button type="button" key={item.id} aria-pressed={index === i} onClick={() => setIndex(i)}>
                 <img src={item.src} alt={item.alt[lang]} />
               </button>
             ))}
-          </div>
+          </div>}
         </div>
         <div className="cp-story">
-          {work.id === "a1" && (
-            <section className="cp-direction">
-              <h3>{zh ? "我想怎样生活" : "How I want to live"}</h3>
-              {FINAL_VISION.roles.map(({ name, purpose }) => (
-                <p key={name.en}><strong>{name[lang]}</strong>{purpose[lang]}</p>
-              ))}
-            </section>
-          )}
           <Story work={work} index={index} lang={lang} />
           {groups.map(({ title, links }) => links.length > 0 && (
             <section key={title}>
@@ -285,7 +288,7 @@ function WorkDetail({ work, lang, onSelectNode, onOpenProject, onOpenArticle, in
 }
 
 export function CausalPanorama(props: CausalPanoramaProps) {
-  const { lang, activeNodeId, initialFocalEra = 4, onSelectNode } = props;
+  const { lang, activeNodeId, initialFocalEra = 0, onSelectNode } = props;
   const zh = lang === "zh";
   const wall = useRef<HTMLDivElement>(null);
   const frames = useRef<(HTMLElement | null)[]>([]);
@@ -303,7 +306,7 @@ export function CausalPanorama(props: CausalPanoramaProps) {
   const [atStart, setAtStart] = useState(current === 0);
   const active = activeNodeId && getMonumentById(activeNodeId);
   const modal = activeNodeId ?? (overview ? "overview" : null);
-  const overviewTitle = zh ? "项目脉络" : "Connections";
+  const overviewTitle = zh ? "项目年表" : "Timeline";
 
   const goTo = useCallback((i: number, animate = true) => {
     const rail = wall.current;
@@ -424,9 +427,9 @@ export function CausalPanorama(props: CausalPanoramaProps) {
         }}
         onPointerUp={() => { drag.current = null; }}
         onPointerCancel={() => { drag.current = null; }}>
-        <header className="cp-vision">
-          <h1>{FINAL_VISION.title[lang]}</h1>
-          <p><strong>{FINAL_VISION.statement[lang]}</strong><span>{!zh && " "}{FINAL_VISION.wish[lang]}</span></p>
+        <header className="cp-vision" data-away={current !== 0 || undefined}>
+          <h1>{FEATURE.title[lang]}</h1>
+          <p>{FEATURE.opening[lang]}</p>
         </header>
         {works.map((work, i) => (
           <article key={work.id} data-work={work.id} data-current={i === current || undefined} className="cp-work" aria-label={work.title[lang]}
