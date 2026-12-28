@@ -3,7 +3,7 @@ export const chapters = [
   {
     id: "wake", date: ["1—4 月", "Jan–Apr"], name: ["常驻", "Staying"],
     title: ["关掉窗口，它还在吗？", "What happens when I close the window?"],
-    projects: "OpenClaw · file-game · dynamic-delegate",
+    projects: "file-game · dynamic-delegate",
     story: [
       "年初，我把一个常驻助手接进游戏，又试着让几个助手分头做事。等它们都跑起来，我才发现，最难安排的是没事可做的那几个小时。",
       "I put a resident assistant in a game, then split the work among several assistants. Once they were running, the hardest part turned out to be the hours when there was nothing to do.",

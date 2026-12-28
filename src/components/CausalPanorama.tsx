@@ -7,6 +7,7 @@ import {
   getMonumentById,
   type CausalMonument,
   type CausalNodeId,
+  type ProjectPassage,
 } from "../data/causalLandscape";
 import { MEMORY_LENS_COPY } from "../data/memoryBoxes";
 import type { Lang } from "../i18n/lang";
@@ -53,14 +54,23 @@ function RelatedWorks({ lang, onSelectNode }: Pick<CausalPanoramaProps, "lang" |
   );
 }
 
-function Story({ work, lang }: { work: CausalMonument; lang: Lang }) {
+function Passage({ passage, lang }: { passage: ProjectPassage; lang: Lang }) {
   const zh = lang === "zh";
+  const { date, source, conversation, quote, lead, body, emphasis, followUp } = passage;
   return (
-    <>
-      {work.story.map((paragraph, i) => <p key={i}>{paragraph[lang]}</p>)}
-      <h3>{work.eraIndex === 4 ? (zh ? "下一步" : "Next steps") : (zh ? "回头看" : "Looking back")}</h3>
-      <p>{work.whereItFellShort[lang]}</p>
-    </>
+    <div className="cp-passage">
+      <strong>{lead[lang]}</strong>
+      <figure>
+        <blockquote>{quote[lang]}</blockquote>
+        <figcaption>
+          {zh ? `简永杰写给 ${source}` : `Jian Yongjie to ${source} · translated from Chinese`}
+          {" · "}<time dateTime={date}>{date.replaceAll("-", ".")}</time>
+          {zh && <span>{source === "ChatGPT" ? `《${conversation}》` : ` · ${conversation}`}</span>}
+        </figcaption>
+      </figure>
+      <p>{body[lang]}</p>
+      <p><em>{emphasis[lang]}</em>{!zh && " "}{followUp[lang]}</p>
+    </div>
   );
 }
 
@@ -69,6 +79,12 @@ interface PictureProps {
   lang: Lang;
   index: number;
   setIndex: (next: number) => void;
+}
+
+function Story({ work, index, lang }: Omit<PictureProps, "setIndex">) {
+  const first = work.story[work.gallery[index].passage ?? 0] ?? work.story[0];
+  const passages = [first, ...work.story.filter(passage => passage !== first)];
+  return passages.map(passage => <Passage key={passage.quote.zh} passage={passage} lang={lang} />);
 }
 
 function PictureFrame({ work, lang, index, setIndex, open, move, priority }: PictureProps & {
@@ -168,7 +184,7 @@ function PictureFrame({ work, lang, index, setIndex, open, move, priority }: Pic
           <button type="button" className="cp-title" onClick={open} aria-haspopup="dialog">
             {work.title[lang]} <span aria-hidden="true">↗</span>
           </button>
-          <small>{picture.alt[lang]}</small>
+          <small aria-live="polite">{picture.alt[lang]}</small>
           <div className="cp-photos" role="group" aria-label={zh ? "切换画面" : "Switch pictures"}>
             <button type="button" aria-label={zh ? "上一张图" : "Previous image"} onClick={() => page(index - 1)}>‹</button>
             <span aria-live="polite">{index + 1} / {total}</span>
@@ -179,8 +195,7 @@ function PictureFrame({ work, lang, index, setIndex, open, move, priority }: Pic
           <div ref={copy} className="cp-copy" role="region" tabIndex={0}
             aria-label={work.title[lang] + (zh ? "介绍" : " story")}
             onScroll={({ currentTarget: el }) => setAtEnd(el.scrollHeight - el.scrollTop - el.clientHeight < 2)}>
-            <p className="cp-observation" aria-live="polite">{picture.caption[lang]}</p>
-            <Story work={work} lang={lang} />
+            <Story work={work} index={index} lang={lang} />
           </div>
           <button type="button" className="cp-more" aria-label={atEnd ? (zh ? "回到开头" : "Back to top") : (zh ? "继续往下读" : "Read on")}
             onClick={() => {
@@ -236,7 +251,7 @@ function WorkDetail({ work, lang, onSelectNode, onOpenProject, onOpenArticle, in
           </div>
         </div>
         <div className="cp-story">
-          <Story work={work} lang={lang} />
+          <Story work={work} index={index} lang={lang} />
           {groups.map(({ title, links }) => links.length > 0 && (
             <section key={title}>
               <h3>{title}</h3>
@@ -424,7 +439,7 @@ export function CausalPanorama(props: CausalPanoramaProps) {
         onPointerCancel={() => { drag.current = null; }}>
         <header className="cp-vision">
           <h1>{FINAL_VISION.title[lang]}</h1>
-          <p>{FINAL_VISION.statement[lang]}<span>{FINAL_VISION.wish[lang]}</span></p>
+          <p><strong>{FINAL_VISION.statement[lang]}</strong><span>{!zh && " "}{FINAL_VISION.wish[lang]}</span></p>
         </header>
         {works.map((work, i) => (
           <article key={work.id} data-work={work.id} data-current={i === current || undefined} className="cp-work" aria-label={work.title[lang]}

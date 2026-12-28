@@ -301,7 +301,7 @@ export const MEMORY_BOXES: readonly MemoryBox[] = [
       zh: "空间礼仪与失忆心跳",
       en: "Spatial Etiquette & Burned Heartbeats",
     },
-    projectCluster: "OpenClaw · FroMe · dynamic-delegate",
+    projectCluster: "FroMe · dynamic-delegate",
     period: {
       zh: "2026.01 – 06",
       en: "Jan – Jun 2026",

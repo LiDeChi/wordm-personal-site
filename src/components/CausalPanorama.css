@@ -145,7 +145,6 @@
 .cp-work[data-work="e3"] { --size: min(27vw, 46dvh); --ratio: 1.77; --lift: -3dvh; }
 .cp-work[data-work="e2"] { --size: min(34vw, 61dvh); --ratio: 1.58; --lift: 2dvh; }
 .cp-work[data-work="t2"] { --ratio: 1.76; --lift: -2dvh; }
-.cp-work[data-work="e1"] { --size: var(--landscape); --ratio: 1.36; }
 .cp-work[data-work="t1"] { --ratio: 1.2; --lift: 1dvh; }
 .cp-root .cp-frame {
   flex: none;
@@ -232,16 +231,30 @@
   padding-right: 8px;
   font-size: clamp(14px, min(1.1vw, 1.85dvh), 18px);
   line-height: 1.8;
-  color: var(--muted);
   cursor: text;
   user-select: text;
   overflow-wrap: anywhere;
 }
 .cp-reading[data-end="false"] .cp-copy { mask-image: linear-gradient(black calc(100% - 1.25em), transparent); }
-.cp-copy .cp-observation { font: 500 1.13em/1.65 var(--display); color: var(--ink); }
-.cp-copy .cp-observation + p { margin-top: .4em; }
-.cp-copy p + p, .cp-story p + p { margin-top: .8em; }
-.cp-copy h3 { margin: 1em 0 .25em; font: inherit; color: var(--ink); }
+.cp-passage + .cp-passage { margin-top: 1.8em; }
+.cp-passage > strong { display: block; margin-bottom: .5em; font-size: 1.07em; line-height: 1.55; }
+.cp-passage figure { padding-left: .9em; border-left: 3px solid var(--accent); }
+.cp-passage blockquote {
+  margin: 0;
+  padding: 0;
+  font: 500 1.1em/1.65 var(--display);
+  color: var(--ink);
+}
+.cp-passage figcaption { margin-top: .4em; color: var(--muted); font-size: 12px; line-height: 1.6; }
+.cp-copy figcaption span { display: none; }
+.cp-passage time { white-space: nowrap; }
+.cp-passage p { margin-top: .8em; }
+.cp-vision strong, .cp-passage strong { font-weight: 700; color: var(--ink); }
+.cp-passage em {
+  font-style: normal;
+  text-decoration: underline .12em color-mix(in srgb, var(--accent) 65%, transparent);
+  text-underline-offset: .22em;
+}
 .cp-label .cp-more {
   position: absolute;
   right: -4px;
@@ -438,7 +451,7 @@
   .cp-photos button { width: 36px; height: 38px; }
   .cp-copy { font-size: 14px; line-height: 1.7; }
   .cp-name small { font-size: 11px; }
-  .cp-work:is([data-work="e2"], [data-work="e3"]) .cp-name small { display: none; }
+  .cp-work[data-work="e3"] .cp-name small { display: none; }
   .cp-work[data-work="a1"] .cp-frame { width: min(100%, (var(--art-height) + 18px) * var(--ratio)); }
   .cp-label .cp-thread { font-size: 13px; }
   .cp-controls { height: calc(var(--base) - 54px); bottom: 54px; }
