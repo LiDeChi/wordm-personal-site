@@ -4,6 +4,7 @@ import {
   CAUSAL_ERAS_RETROSPECTIVE,
   CAUSAL_LENSES,
   CAUSAL_MONUMENTS,
+  FINAL_VISION,
   getLensById,
   getMonumentById,
   traceCausalLineage,
@@ -49,27 +50,27 @@ interface StageBounds {
 }
 
 const TERRACE_SIZES_DESKTOP: Record<number, { w: number; h: number; alpha: number }> = {
-  4: { w: 276, h: 214, alpha: 1.0 },
-  3: { w: 206, h: 150, alpha: 0.95 },
-  2: { w: 180, h: 134, alpha: 0.9 },
-  1: { w: 162, h: 120, alpha: 0.84 },
-  0: { w: 148, h: 110, alpha: 0.78 },
+  4: { w: 276, h: 204, alpha: 1.0 },
+  3: { w: 206, h: 164, alpha: 0.95 },
+  2: { w: 180, h: 148, alpha: 0.9 },
+  1: { w: 162, h: 136, alpha: 0.84 },
+  0: { w: 148, h: 126, alpha: 0.78 },
 };
 
 const TERRACE_SIZES_COMPACT: Record<number, { w: number; h: number; alpha: number }> = {
-  4: { w: 248, h: 196, alpha: 1.0 },
-  3: { w: 186, h: 138, alpha: 0.95 },
-  2: { w: 164, h: 124, alpha: 0.9 },
-  1: { w: 148, h: 112, alpha: 0.84 },
-  0: { w: 136, h: 102, alpha: 0.78 },
+  4: { w: 248, h: 188, alpha: 1.0 },
+  3: { w: 186, h: 152, alpha: 0.95 },
+  2: { w: 164, h: 138, alpha: 0.9 },
+  1: { w: 148, h: 126, alpha: 0.84 },
+  0: { w: 136, h: 118, alpha: 0.78 },
 };
 
 const ERA_STEP_BADGE: Record<number, Record<Lang, string>> = {
-  4: { zh: "此刻", en: "NOW" },
-  3: { zh: "深秋", en: "AUT" },
-  2: { zh: "夏秋", en: "SUM" },
-  1: { zh: "春", en: "SPR" },
-  0: { zh: "起点", en: "2023" },
+  4: { zh: "2026.12", en: "Dec 2026" },
+  3: { zh: "深秋", en: "Late Aut" },
+  2: { zh: "夏秋", en: "Sum 2026" },
+  1: { zh: "春", en: "Spr 2026" },
+  0: { zh: "2023", en: "2023" },
 };
 
 function clamp(v: number, min: number, max: number) {
@@ -740,13 +741,13 @@ export function CausalPanorama({
       return false;
     };
 
-    // Always place the Dual-Core coupling bridge between a1 and a2
+    // Always place the coupling pill between a1 and a2
     const a1 = projectedNodes.get("a1");
     const a2 = projectedNodes.get("a2");
     if (a1 && a2) {
       const bx = (a1.x + a2.x) * 0.5;
       const by = (a1.y + a1.height * 0.5 + (a2.y - a2.height * 0.5)) * 0.5;
-      const text = lang === "zh" ? "身体 × 书案" : "Body × Desk";
+      const text = lang === "zh" ? "内核 + 桌面" : "Engine + Desk";
       items.push({ id: "a1-a2", x: bx, y: by, text, isBridge: true });
       placedRects.push({ left: bx - 48, right: bx + 48, top: by - 14, bottom: by + 14 });
     }
@@ -797,7 +798,7 @@ export function CausalPanorama({
         <div className="cp-stage" aria-hidden={Boolean(activeMonument)}>
           <canvas ref={canvasRef} className="cp-canvas" aria-hidden="true" />
 
-          {/* Top Architectural Datum: PRESENT VANTAGE (Left) -> RECEDING PAST HORIZON (Right) */}
+          {/* Top Clean Dates Only (Zero Meta Website-Design Copy) */}
           <div className="cp-era-strip" aria-hidden="true">
             {CAUSAL_ERAS_RETROSPECTIVE.map((era) => {
               const isPresent = era.index === 4;
@@ -813,30 +814,28 @@ export function CausalPanorama({
                   style={{ left: `${tickX.toFixed(1)}px` }}
                   onClick={() => setFocalEra(era.index)}
                 >
-                  <span className="cp-era-step">{era.stepTag[lang]}</span>
                   <span className="cp-era-period">{era.period[lang]}</span>
                 </button>
               );
             })}
           </div>
 
-          {/* Subtle Receding Ridge Axis Labels on the Horizon Side */}
-          <span
-            className="cp-ridge-label is-thought"
-            style={{ left: `${(bounds.safeLeft + bounds.safeW * 0.285).toFixed(1)}px` }}
-            aria-hidden="true"
+          {/* Envisioned Final Vision Plaque anchored atop the foreground terrace */}
+          <aside
+            className="cp-vision-card"
+            style={{
+              left: `${(bounds.safeLeft + 0.135 * bounds.safeW - parallax.x * 16.8).toFixed(1)}px`,
+              top: `${(bounds.safeTop + 24 - parallax.y * 10.8).toFixed(1)}px`,
+              width: `${bounds.isCompact ? 248 : 276}px`,
+            }}
+            aria-label={FINAL_VISION.label[lang]}
           >
-            <span className="cp-dot is-thought" />
-            {lang === "zh" ? "思想来路 · THOUGHT" : "THOUGHT TRAIL"}
-          </span>
-          <span
-            className="cp-ridge-label is-engineering"
-            style={{ left: `${(bounds.safeLeft + bounds.safeW * 0.285).toFixed(1)}px` }}
-            aria-hidden="true"
-          >
-            <span className="cp-dot is-engineering" />
-            {lang === "zh" ? "工程来路 · ENGINEERING" : "ENGINEERING TRAIL"}
-          </span>
+            <span className="cp-vision-label">
+              <span className="cp-vantage-dot" aria-hidden="true" />
+              {FINAL_VISION.label[lang]}
+            </span>
+            <p className="cp-vision-text">{FINAL_VISION.statement[lang]}</p>
+          </aside>
 
           {/* Active Callout Pills (At rest: ONLY the Dual-Core Bridge) */}
           {visibleCallouts.map((c) => (
@@ -886,13 +885,6 @@ export function CausalPanorama({
                   }
                 }}
               >
-                {isCore && m.vantageEyebrow ? (
-                  <div className="cp-vantage-eyebrow">
-                    <span className="cp-vantage-dot" aria-hidden="true" />
-                    <span>{m.vantageEyebrow[lang]}</span>
-                  </div>
-                ) : null}
-
                 {isLit ? (
                   <span className="cp-step-badge" aria-hidden="true">
                     {ERA_STEP_BADGE[m.eraIndex][lang]}
@@ -944,11 +936,11 @@ export function CausalPanorama({
             );
           })}
 
-          {/* Bottom Retrospective Narration & Step-Back Scrubber */}
+          {/* Bottom Narration & Date Scrubber */}
           <div className="cp-lineage-bar" aria-live="polite">
             {activeLens ? (
               <div className="cp-lineage-active">
-                <span className="cp-lineage-tag">{lang === "zh" ? "溯源链" : "LINEAGE"}</span>
+                <span className="cp-lineage-tag">{lang === "zh" ? "演进" : "PATH"}</span>
                 <span className="cp-lineage-reason">{activeLens.summary[lang]}</span>
                 {pinnedLensId ? (
                   <button
@@ -956,27 +948,29 @@ export function CausalPanorama({
                     className="cp-bar-reset"
                     onClick={() => setPinnedLensId(null)}
                   >
-                    {lang === "zh" ? "重置" : "Reset"}
+                    {lang === "zh" ? "清除" : "Clear"}
                   </button>
                 ) : null}
               </div>
             ) : hoveredMonument ? (
               <div className="cp-lineage-active">
                 <strong className="cp-lineage-current">{hoveredMonument.title[lang]}</strong>
-                <span className="cp-lineage-arrow" aria-hidden="true">⟵</span>
-                <span className="cp-lineage-group">
-                  <small>{lang === "zh" ? "来路" : "FROM"}</small>
-                  <span>
-                    {upstreamList.length
-                      ? upstreamList.map((n) => n.title[lang]).join(" → ")
-                      : lang === "zh" ? "最初起点 (2023)" : "Origin (2023)"}
-                  </span>
-                </span>
+                <span className="cp-idle-sep" aria-hidden="true">·</span>
+                <span className="cp-lineage-reason">{hoveredMonument.shift[lang]}</span>
+                {upstreamList.length > 0 ? (
+                  <>
+                    <span className="cp-idle-sep" aria-hidden="true">|</span>
+                    <span className="cp-lineage-group">
+                      <small>{lang === "zh" ? "承接" : "FROM"}</small>
+                      <span>{upstreamList.map((n) => n.title[lang]).join(" → ")}</span>
+                    </span>
+                  </>
+                ) : null}
                 {downstreamList.length > 0 ? (
                   <>
                     <span className="cp-idle-sep" aria-hidden="true">|</span>
                     <span className="cp-lineage-group">
-                      <small>{lang === "zh" ? "汇入" : "INTO"}</small>
+                      <small>{lang === "zh" ? "启发" : "LED TO"}</small>
                       <span>{downstreamList.map((n) => n.title[lang]).join(" → ")}</span>
                     </span>
                   </>
@@ -984,7 +978,7 @@ export function CausalPanorama({
               </div>
             ) : (
               <div className="cp-scrubber">
-                <div className="cp-scrubber-steps" role="group" aria-label={lang === "zh" ? "回望时间阶梯" : "Retrospective era steps"}>
+                <div className="cp-scrubber-steps" role="group" aria-label={lang === "zh" ? "时间阶段" : "Timeline periods"}>
                   {CAUSAL_ERAS_RETROSPECTIVE.map((era) => (
                     <button
                       key={era.index}
@@ -992,7 +986,7 @@ export function CausalPanorama({
                       className={`cp-scrubber-btn${focalEra === era.index ? " is-active" : ""}`}
                       onClick={() => setFocalEra(era.index)}
                     >
-                      {era.index === 4 ? (lang === "zh" ? "此刻" : "Now") : era.period[lang]}
+                      {era.index === 4 ? era.shortPeriod[lang] : era.period[lang]}
                     </button>
                   ))}
                 </div>
@@ -1004,7 +998,7 @@ export function CausalPanorama({
                     className="cp-bar-reset"
                     onClick={() => setFocalEra(4)}
                   >
-                    {lang === "zh" ? "回到此刻" : "Back to Now"}
+                    {lang === "zh" ? "返回最新" : "Latest"}
                   </button>
                 ) : null}
               </div>
@@ -1012,13 +1006,16 @@ export function CausalPanorama({
           </div>
         </div>
       ) : (
-        /* Mobile (<= 860px): PRESENT SUMMIT AT TOP -> Scroll Down Looking Back to 2023 */
+        /* Mobile (<= 860px): Final Vision at top -> Latest -> Earlier */
         <div className="cp-mobile-flow">
           <div className="cp-mobile-vantage-head">
-            <span className="cp-vantage-eyebrow">
-              <span className="cp-vantage-dot" aria-hidden="true" />
-              {lang === "zh" ? "此刻立足点 · 向下回望一步步走来的路" : "STANDING AT NOW · SCROLL DOWN TO LOOK BACK"}
-            </span>
+            <aside className="cp-vision-card is-mobile" aria-label={FINAL_VISION.label[lang]}>
+              <span className="cp-vision-label">
+                <span className="cp-vantage-dot" aria-hidden="true" />
+                {FINAL_VISION.label[lang]}
+              </span>
+              <p className="cp-vision-text">{FINAL_VISION.statement[lang]}</p>
+            </aside>
             <div className="cp-mobile-lens-bar">
               {CAUSAL_LENSES.map((lens) => {
                 const isPinned = pinnedLensId === lens.id;
@@ -1045,15 +1042,6 @@ export function CausalPanorama({
                 {idx > 0 ? (
                   <div className="cp-mobile-connector" aria-hidden="true">
                     <span className="cp-mobile-arrow">↑</span>
-                    <span className="cp-mobile-trigger">
-                      {idx === 1
-                        ? lang === "zh"
-                          ? `汇入此刻双核 · 回望 ${era.period.zh}`
-                          : `Forged Present · Back to ${era.period.en}`
-                        : lang === "zh"
-                          ? `演进至下一步 · 回望 ${era.period.zh}`
-                          : `Evolved upward · Back to ${era.period.en}`}
-                    </span>
                   </div>
                 ) : null}
                 <header className="cp-mobile-era-head">
@@ -1074,13 +1062,6 @@ export function CausalPanorama({
                           <img src={m.cover.src} alt={m.cover.alt[lang]} loading="lazy" />
                         </div>
                         <div className="cp-monument-body">
-                          <span className="cp-mobile-track">
-                            {m.track === "thought"
-                              ? lang === "zh" ? "思想" : "Thought"
-                              : m.track === "engineering"
-                                ? lang === "zh" ? "工程" : "Engineering"
-                                : lang === "zh" ? "此刻双核" : "Dual Core"}
-                          </span>
                           <h2>{m.title[lang]}</h2>
                           <p>{m.shift[lang]}</p>
                         </div>
@@ -1108,14 +1089,7 @@ export function CausalPanorama({
           <div className="cp-drawer">
             <header className="cp-drawer-head">
               <div>
-                <span className="cp-drawer-eyebrow">
-                  {activeMonument.code} · {activeMonument.period[lang]} ·{" "}
-                  {activeMonument.track === "thought"
-                    ? lang === "zh" ? "思想探索" : "Thought"
-                    : activeMonument.track === "engineering"
-                      ? lang === "zh" ? "工程探索" : "Engineering"
-                      : lang === "zh" ? "双核合流 · 此刻" : "Dual Core · Present"}
-                </span>
+                <span className="cp-drawer-eyebrow">{activeMonument.period[lang]}</span>
                 <h2>{activeMonument.title[lang]}</h2>
               </div>
               <button
@@ -1165,11 +1139,10 @@ export function CausalPanorama({
               </div>
 
               <div className="cp-drawer-info">
-                {/* Complete Retrospective Lineage Strip (NOW -> Origin) */}
                 {drawerLineagePath.length > 1 ? (
                   <div className="cp-info-block">
                     <span className="cp-info-label">
-                      {lang === "zh" ? "完整回望脉络（此刻 ⟵ 起点）" : "RETROSPECTIVE LINEAGE (NOW ⟵ ORIGIN)"}
+                      {lang === "zh" ? "演进路径" : "EVOLUTION PATH"}
                     </span>
                     <div className="cp-path-strip">
                       {drawerLineagePath.map((step, idx) => (
@@ -1191,15 +1164,23 @@ export function CausalPanorama({
                 ) : null}
 
                 <div className="cp-info-block">
-                  <span className="cp-info-label">{lang === "zh" ? "关键转折" : "TURNING POINT"}</span>
-                  <p className="cp-info-shift">{activeMonument.shift[lang]}</p>
-                  <p className="cp-info-note">{activeMonument.note[lang]}</p>
+                  <span className="cp-info-label">{lang === "zh" ? "做了什么" : "WHAT IT BUILT"}</span>
+                  <p className="cp-info-note">{activeMonument.whatItDid[lang]}</p>
+                </div>
+
+                <div className="cp-info-block cp-gap-box">
+                  <span className="cp-info-label is-gap">
+                    {activeMonument.track === "core"
+                      ? lang === "zh" ? "离最终图景还差哪步" : "NEXT STEP TOWARD THE VISION"
+                      : lang === "zh" ? "离最终图景差在哪" : "WHERE IT FELL SHORT"}
+                  </span>
+                  <p className="cp-info-note">{activeMonument.whereItFellShort[lang]}</p>
                 </div>
 
                 {pairedCounterpart ? (
                   <div className="cp-info-block">
                     <span className="cp-info-label">
-                      {lang === "zh" ? "此刻双核配对" : "PAIRED COUNTERPART"}
+                      {lang === "zh" ? "搭档配合" : "PAIRED WITH"}
                     </span>
                     <div className="cp-hop-list">
                       <button
@@ -1217,7 +1198,7 @@ export function CausalPanorama({
                 {activeIncoming.length > 0 ? (
                   <div className="cp-info-block">
                     <span className="cp-info-label">
-                      {lang === "zh" ? "如何走到这里（上一步来路）" : "HOW WE GOT HERE (UPSTREAM)"}
+                      {lang === "zh" ? "承接自上一步的不足" : "BUILT TO FIX"}
                     </span>
                     <div className="cp-hop-list">
                       {activeIncoming.map((edge) => {
@@ -1241,7 +1222,7 @@ export function CausalPanorama({
                 {activeOutgoing.length > 0 ? (
                   <div className="cp-info-block">
                     <span className="cp-info-label">
-                      {lang === "zh" ? "它催生了什么（流向此刻）" : "WHAT IT FORGED (TOWARD NOW)"}
+                      {lang === "zh" ? "启发了下一步" : "LED TO"}
                     </span>
                     <div className="cp-hop-list">
                       {activeOutgoing.map((edge) => {
