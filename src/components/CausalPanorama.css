@@ -142,42 +142,46 @@
   white-space: nowrap;
 }
 
-/* Receding Ridge Axis Labels */
-.cp-ridge-label {
+/* Envisioned Final Vision Plaque (top of foreground terrace & mobile top) */
+.cp-vision-card {
   position: absolute;
-  z-index: 4;
+  transform: translateX(-50%);
+  z-index: 18;
+  padding: 9px 12px 10px;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--cp-vermilion) 28%, var(--cp-line));
+  background: color-mix(in srgb, var(--cp-surface) 96%, transparent);
+  box-shadow: 0 10px 26px -14px rgba(24, 22, 18, 0.16);
+}
+
+.cp-vision-card.is-mobile {
+  position: static;
+  transform: none;
+  width: 100%;
+}
+
+.cp-vision-label {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 10px;
-  letter-spacing: 0.14em;
-  color: var(--cp-muted);
-  pointer-events: none;
+  gap: 6px;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--cp-vermilion);
+  margin-bottom: 4px;
 }
 
-.cp-ridge-label.is-thought {
-  top: 90px;
+.cp-vision-text {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.48;
+  color: var(--cp-ink);
 }
 
-.cp-ridge-label.is-engineering {
-  bottom: 72px;
-}
-
-.cp-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  display: inline-block;
-  flex: none;
-}
-
-.cp-dot.is-thought {
-  background: var(--cp-vermilion);
-}
-
-.cp-dot.is-engineering {
-  background: var(--cp-pine);
+.cp-era-tick.is-present .cp-era-period,
+.cp-era-tick.is-focused .cp-era-period {
+  color: var(--cp-vermilion);
+  font-weight: 600;
 }
 
 /* Arc Causal Callout Pills (Bridge at rest + max 3 active trace callouts) */
@@ -360,11 +364,12 @@
 .cp-monument-body p {
   margin: 0;
   font-size: 10.5px;
-  line-height: 1.3;
+  line-height: 1.32;
   color: var(--cp-muted);
-  white-space: nowrap;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
   overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .cp-monument.is-core .cp-monument-body p {
@@ -374,6 +379,7 @@
 .cp-monument.is-era-1 .cp-monument-body p,
 .cp-monument.is-era-0 .cp-monument-body p {
   font-size: 10px;
+  line-height: 1.28;
 }
 
 /* Built-In Retrospective Trait Lenses (↩ 溯源棱镜) on Present Summit Cards */
@@ -389,7 +395,7 @@
 .cp-lens-chip {
   flex: 1 1 0;
   min-width: 0;
-  padding: 3px 6px;
+  padding: 3px 5px;
   border-radius: 6px;
   border: 1px solid var(--cp-line);
   background: var(--cp-bg);
@@ -472,7 +478,7 @@
 .cp-lineage-reason {
   color: var(--cp-text);
   font-size: 11.5px;
-  max-width: 560px;
+  max-width: min(1080px, calc(100vw - 240px));
   overflow: hidden;
   text-overflow: ellipsis;
 }
@@ -747,6 +753,17 @@
   font-family: var(--font-bear-heading);
   font-size: 18px;
   color: var(--cp-ink);
+}
+
+.cp-gap-box {
+  padding: 10px 13px;
+  border-radius: 9px;
+  border: 1px solid color-mix(in srgb, var(--cp-vermilion) 26%, var(--cp-line));
+  background: color-mix(in srgb, var(--cp-vermilion) 4%, var(--cp-bg));
+}
+
+.cp-info-label.is-gap {
+  color: var(--cp-vermilion);
 }
 
 .cp-info-note {

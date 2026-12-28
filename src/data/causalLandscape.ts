@@ -42,23 +42,21 @@ export interface CausalMonument {
   track: CausalTrack;
   eraIndex: 0 | 1 | 2 | 3 | 4;
   period: LocalizedText;
-  /** Short foreground role tag for Present Summit cards */
-  vantageEyebrow?: LocalizedText;
-  /** Concrete project cluster name (1 line) */
+  /** Concrete project name (1 line) */
   title: LocalizedText;
-  /** Micro-shift phrase (<= 12 ZH chars / <= 6 EN words) */
+  /** Plain 1-line summary on the card (for past projects: explicitly states "差在哪") */
   shift: LocalizedText;
-  /** Curated 2-3 sentence note shown inside the drawer */
-  note: LocalizedText;
+  /** Plain explanation of what this project built (shown in drawer) */
+  whatItDid: LocalizedText;
+  /** Plain explanation of where it fell short / what is still missing relative to the Final Vision */
+  whereItFellShort: LocalizedText;
   /**
-   * Normalized stage coordinates [0..1] for Retrospective Summit Overlook:
-   * Left-Foreground (nx=0.135) = PRESENT (2026.12—Now)
-   * Upper-Right Horizon (nx=0.905) = ORIGIN (2023—25)
+   * Normalized stage coordinates [0..1]
+   * Left-Foreground (nx=0.135) = Latest (2026.12—Now)
+   * Upper-Right (nx=0.905) = Earliest (2023—25)
    */
   nx: number;
   ny: number;
-  /** 3D elevation stem height in px above terrace floor anchor (76 -> 20) */
-  elevation: number;
   cover: CausalVisual;
   gallery: CausalVisual[];
   portals: CausalPortal[];
@@ -70,17 +68,17 @@ export interface CausalEdge {
   to: CausalNodeId;
   /** Bidirectional pairing (for A1 <-> A2) */
   bidirectional?: boolean;
-  /** Ultra-short trigger shown ONLY when this edge is actively illuminated (or A1<->A2 bridge) */
+  /** Short plain label shown ONLY when this edge is actively illuminated */
   callout?: LocalizedText;
-  /** Crisp causal explanation shown in Retrospective Bar & Drawer */
+  /** Plain explanation shown in bottom bar & drawer */
   reason: LocalizedText;
 }
 
 export interface CausalEraSpec {
   index: 0 | 1 | 2 | 3 | 4;
   nx: number;
-  stepTag: LocalizedText;
   period: LocalizedText;
+  shortPeriod: LocalizedText;
   label: LocalizedText;
   turningPoint: LocalizedText;
 }
@@ -90,69 +88,78 @@ export interface CausalLensSpec {
   owner: "a1" | "a2";
   label: LocalizedText;
   summary: LocalizedText;
-  /** Ordered from Present -> Past for retrospective narration */
   nodes: readonly CausalNodeId[];
   edges: readonly string[];
 }
 
+export const FINAL_VISION: {
+  label: LocalizedText;
+  statement: LocalizedText;
+} = {
+  label: { zh: "最终图景", en: "FINAL VISION" },
+  statement: {
+    zh: "做出一个能长期共事的 AI 搭档：靠真实经历积累经验，同在一张桌面上却绝不打扰，每一步行动都诚实可查。",
+    en: "An AI partner for long-term work: learns from real experience, shares one calm desk without interrupting, and every step can be verified.",
+  },
+};
+
 /**
- * Ordered from PRESENT (index 4, foreground) -> PAST (index 0, horizon)
- * so both desktop Overlook and mobile flow start AT NOW and look back.
+ * Ordered from Latest (index 4) -> Earliest (index 0) with clean dates only.
  */
 export const CAUSAL_ERAS_RETROSPECTIVE: readonly CausalEraSpec[] = [
   {
     index: 4,
     nx: 0.135,
-    stepTag: { zh: "此刻立足点", en: "NOW · VANTAGE" },
     period: { zh: "2026.12 — 至今", en: "Dec 2026 — Now" },
-    label: { zh: "双核合流", en: "Dual Core" },
+    shortPeriod: { zh: "2026.12", en: "Dec 2026" },
+    label: { zh: "内核与桌面", en: "Engine & Desk" },
     turningPoint: {
-      zh: "站在生生内核（身体）× Freestyle（书案）回望：每一条硬约束，都从过去三年亲手踩过的弯路长出来",
-      en: "Standing on Kernel (Body) × Freestyle (Desk): every hard constraint grew out of three years of lived turns",
+      zh: "最接近最终图景的两块拼图：可靠可查的底层内核（生生内核）+ 安静不打扰的共用桌面（Freestyle）",
+      en: "Closest step to the vision: a verifiable core engine (ShengSheng-Kernel) paired with a calm shared desk (Freestyle)",
     },
   },
   {
     index: 3,
     nx: 0.375,
-    stepTag: { zh: "上一步", en: "STEP -1" },
     period: { zh: "2026 深秋", en: "Late Aut 2026" },
-    label: { zh: "退骨与证伪", en: "Shedding & Proof" },
+    shortPeriod: { zh: "深秋", en: "Late Aut" },
+    label: { zh: "去壳与分开验收", en: "Strip & Verify" },
     turningPoint: {
-      zh: "拆穿假绿灯、立下修改者≠裁判，同时主动剥离夜雨浪漫外壳，直奔可证伪的极简内核",
-      en: "Exposing green-check illusions, splitting editors from judges, and shedding romantic shells for rigor",
+      zh: "意识到花哨声画外壳分散精力、系统自己给自己打分容易作弊，决定剥离装饰并彻底分开干活与验收",
+      en: "Realized flashy visuals were noise and self-grading tests hid flaws—stripped decoration and split building from judging",
     },
   },
   {
     index: 2,
     nx: 0.575,
-    stepTag: { zh: "再往前", en: "STEP -2" },
     period: { zh: "2026 夏秋", en: "Sum 2026" },
-    label: { zh: "光锥与因果", en: "Light Cones" },
+    shortPeriod: { zh: "夏秋", en: "Sum 2026" },
+    label: { zh: "真实见闻与依据", en: "Lived Evidence" },
     turningPoint: {
-      zh: "把上帝视角拆成受限认知光锥；针对未读日记漏洞，硬推出 17 条决定零孤儿的因果泳道",
-      en: "Replacing omniscience with bounded light cones and forging 17/0 zero-orphan causal swimlanes",
+      zh: "发现 AI 写完日记却不看、容易凭空瞎编，于是要求每一个决定都必须能查到真实的经历依据",
+      en: "Found AI wrote diaries without reading them—so every choice was required to point to real lived evidence",
     },
   },
   {
     index: 1,
     nx: 0.75,
-    stepTag: { zh: "更早", en: "STEP -3" },
     period: { zh: "2026 春", en: "Spr 2026" },
-    label: { zh: "礼仪与书园", en: "Etiquette & 3D" },
+    shortPeriod: { zh: "春", en: "Spr 2026" },
+    label: { zh: "安静分寸与3D试探", en: "Quiet & 3D" },
     turningPoint: {
-      zh: "40万字空转逼出静默空间礼仪与 RLM 文件切片；四座 3D 书园把空间奇观推向极限，反而看清克制之道",
-      en: "400k idle burn forced quiet etiquette & RLM file slices; four 3D worlds pushed spectacle to its limit",
+      zh: "试过安静不打扰的交互分寸，也连做了四座 3D 阅读空间，结果发现 3D 太重太炫，不适合每天安心干活",
+      en: "Practiced quiet shared-room manners and built four 3D reading worlds—only to learn 3D was too heavy for daily work",
     },
   },
   {
     index: 0,
     nx: 0.905,
-    stepTag: { zh: "起点", en: "ORIGIN" },
-    period: { zh: "2023 — 25", en: "2023 — 25" },
-    label: { zh: "最初的出发", en: "Origins" },
+    period: { zh: "2023 — 2025", en: "2023 — 2025" },
+    shortPeriod: { zh: "2023", en: "2023" },
+    label: { zh: "最初的弯路", en: "Early Turns" },
     turningPoint: {
-      zh: "一头是 GridNote 无限画布失焦后的克制单流，一头是 OpenClaw 半小时烧掉四十万字的缓存解剖",
-      en: "Two origins: GridNote stepping back from infinite canvas sprawl, and OpenClaw dissecting a 400k-token burn",
+      zh: "最早踩下的两个坑：无限白板越铺越乱找不到重点，后台 AI 半小时空烧四十万字却只问一句「有事吗」",
+      en: "Two early lessons: infinite whiteboards scattered focus, and background AI burned 400k words just to ask 'Need anything?'",
     },
   },
 ];
@@ -161,10 +168,10 @@ export const CAUSAL_LENSES: readonly CausalLensSpec[] = [
   {
     id: "kernel-body",
     owner: "a1",
-    label: { zh: "↩ 四原语退骨", en: "↩ 4-Primitive Body" },
+    label: { zh: "↩ 去掉花哨外壳", en: "↩ Strip shells" },
     summary: {
-      zh: "生生内核 ⟵ 子非鱼剥离夜雨外壳 ⟵ 竹子受限光锥 ⟵ FroMe静默边界 ⟵ OpenClaw空转",
-      en: "Kernel ⟵ Zifeiyu shed shell ⟵ Zhuzi light cones ⟵ FroMe etiquette ⟵ OpenClaw burn",
+      zh: "生生内核（只留极简文件） ⟵ 子非鱼（拿掉声画外壳） ⟵ 竹子（只看亲历见闻） ⟵ FroMe（平时安静） ⟵ OpenClaw（空烧字数教训）",
+      en: "ShengSheng-Kernel (minimal files) ⟵ Zifeiyu (drop pretty shell) ⟵ Zhuzi (witnessed memory) ⟵ FroMe (stay quiet) ⟵ OpenClaw (idle burn)",
     },
     nodes: ["a1", "t4", "t3", "t2", "e1"],
     edges: ["t4-a1", "t3-t4", "t2-t3", "e1-t2"],
@@ -172,10 +179,10 @@ export const CAUSAL_LENSES: readonly CausalLensSpec[] = [
   {
     id: "kernel-replay",
     owner: "a1",
-    label: { zh: "↩ 2,210次重放律", en: "↩ 2,210 Replays" },
+    label: { zh: "↩ 保证诚实可查", en: "↩ Honest replay" },
     summary: {
-      zh: "生生内核 ⟵ ShengX裁判分离 ⟵ wode 17/0零孤儿 ⟵ 竹子未读日记 & RLM切片 ⟵ OpenClaw缓存解剖",
-      en: "Kernel ⟵ ShengX judge split ⟵ wode 17/0 trace ⟵ Zhuzi & RLM slices ⟵ OpenClaw cache",
+      zh: "生生内核（两千次完整回放） ⟵ ShengX（干活与验收分开） ⟵ 人工生命·wode（每步查依据） ⟵ 竹子 & RingBook ⟵ OpenClaw",
+      en: "ShengSheng-Kernel (full replay) ⟵ ShengX (no self-grading) ⟵ ALife·wode (trace every choice) ⟵ Zhuzi & RingBook ⟵ OpenClaw",
     },
     nodes: ["a1", "e4", "e3", "t3", "e2", "e1"],
     edges: ["e4-a1", "e3-e4", "t3-e3", "e2-e3", "e1-e2"],
@@ -183,10 +190,10 @@ export const CAUSAL_LENSES: readonly CausalLensSpec[] = [
   {
     id: "freestyle-cotton",
     owner: "a2",
-    label: { zh: "↩ 零毛玻璃棉纸", en: "↩ Cotton Subtraction" },
+    label: { zh: "↩ 放弃3D炫技", en: "↩ Why drop 3D" },
     summary: {
-      zh: "Freestyle ⟵ RingBook四座3D奇观退骨 ⟵ GridNote无限画布 · 叠加 子非鱼水盂克制",
-      en: "Freestyle ⟵ RingBook 3D limit ⟵ GridNote canvas · plus Zifeiyu vessel restraint",
+      zh: "Freestyle（一张安静桌面） ⟵ RingBook·万卷（3D太重不适合日常） ⟵ GridNote（无限白板太散） · 加 子非鱼（减去多余装饰）",
+      en: "Freestyle (one calm desk) ⟵ RingBook (3D too heavy daily) ⟵ GridNote (boundless board sprawl) + Zifeiyu (cut ornament)",
     },
     nodes: ["a2", "e2", "t1", "t4", "t3"],
     edges: ["e2-a2", "t1-e2", "t4-a2", "t3-t4"],
@@ -194,10 +201,10 @@ export const CAUSAL_LENSES: readonly CausalLensSpec[] = [
   {
     id: "freestyle-field",
     owner: "a2",
-    label: { zh: "↩ 不抢手注意力场", en: "↩ Attention Field" },
+    label: { zh: "↩ 同桌绝不打扰", en: "↩ Quiet desk" },
     summary: {
-      zh: "Freestyle ⟵ FroMe同室不抢手礼仪 ⟵ GridNote克制单流 & OpenClaw空问打扰",
-      en: "Freestyle ⟵ FroMe quiet etiquette ⟵ GridNote single stream & OpenClaw idle pings",
+      zh: "Freestyle（安静排布、不弹窗） ⟵ FroMe（同处一室不打断人） ⟵ GridNote（收束边界） & OpenClaw（瞎问打扰教训）",
+      en: "Freestyle (quiet layout, no popups) ⟵ FroMe (shared-room manners) ⟵ GridNote (clear bounds) & OpenClaw (idle ping lesson)",
     },
     nodes: ["a2", "t2", "t1", "e1"],
     edges: ["t2-a2", "t1-t2", "e1-t2"],
@@ -206,43 +213,48 @@ export const CAUSAL_LENSES: readonly CausalLensSpec[] = [
 
 export const CAUSAL_MONUMENTS: readonly CausalMonument[] = [
   // =========================================================================
-  // FOREGROUND PRESENT SUMMIT (nx = 0.135, eraIndex = 4): STAND HERE & LOOK BACK
+  // LATEST TWO PROJECTS (2026.12 — NOW)
   // =========================================================================
   {
     id: "a1",
-    code: "NOW · A1",
+    code: "2026.12",
     track: "core",
     eraIndex: 4,
     period: { zh: "2026.12 — 至今", en: "Dec 2026 — Now" },
-    vantageEyebrow: { zh: "此刻立足点 · 心智身体", en: "PRESENT · MIND BODY" },
-    title: { zh: "生生内核 · 身体", en: "ShengSheng-Kernel" },
-    shift: { zh: "四原语文件身体 · 2,210次重放", en: "4-primitive body · 2,210 replays" },
-    note: {
-      zh: "思想与工程合流后的极简心智身体：以 File / Process / Trigger / Channel 四原语承载持续演化，支持 2,210 次离线确定性逐字重放、0% 模拟泄漏与 <67ms 急停刹车。",
-      en: "The converged minimal body: four file primitives (File, Process, Trigger, Channel) powering 2,210 deterministic offline replays, 0% mock leak, and <67ms safety braking.",
+    title: { zh: "生生内核", en: "ShengSheng-Kernel" },
+    shift: {
+      zh: "最简可靠的运行内核，每次判断都能回放核查",
+      en: "Minimal reliable engine; every step can be replayed",
+    },
+    whatItDid: {
+      zh: "把 AI 的记忆、运行和触发收拢成最简单的文件机制，不靠黑盒拼凑，两千多次离线完整回放都能逐字复现、随时急停。",
+      en: "Distilled AI memory, execution, and triggers into simple transparent files—replaying over 2,000 runs word-for-word offline with instant safety braking.",
+    },
+    whereItFellShort: {
+      zh: "底层内核跑通了，但还偏后台工程；下一步是和 Freestyle 桌面彻底长成一体。",
+      en: "The core engine works reliably, but still lives mostly under the hood; the final step is merging seamlessly with the Freestyle desk.",
     },
     nx: 0.135,
-    ny: 0.305,
-    elevation: 76,
+    ny: 0.355,
     cover: {
       id: "a1-cover",
       src: "/memory/kernel-paired-pulse.webp",
-      alt: { zh: "生生内核脉象与离线重放", en: "ShengSheng-Kernel pulse telemetry" },
-      caption: { zh: "生生内核：可重放、可证伪的极简文件身体", en: "ShengSheng-Kernel: replayable, falsifiable file body" },
+      alt: { zh: "生生内核离线回放与运行记录", en: "ShengSheng-Kernel replay and telemetry" },
+      caption: { zh: "生生内核：每一步运行都可离线回放核查的底层引擎", en: "ShengSheng-Kernel: transparent engine with full offline replay" },
       objectPosition: "center top",
     },
     gallery: [
       {
         id: "a1-g1",
         src: "/memory/kernel-paired-pulse.webp",
-        alt: { zh: "生生内核脉象", en: "Kernel pulse" },
-        caption: { zh: "双臂对照与实时边界红线监控", en: "Paired A/B telemetry and live redline monitoring" },
+        alt: { zh: "生生内核对照与运行记录", en: "Kernel telemetry" },
+        caption: { zh: "真实运行对照与边界监控", en: "Live comparison and safety boundary checks" },
       },
       {
         id: "a1-g2",
         src: "/memory/borned-awakening-home.webp",
-        alt: { zh: "内核唤醒轨迹", en: "Kernel wake trace" },
-        caption: { zh: "从早期的盲抽屉走向透明可回放的文件内核", en: "Moving from opaque state to a transparent replayable kernel" },
+        alt: { zh: "内核唤醒记录", en: "Kernel wake trace" },
+        caption: { zh: "把不透明的后台状态做成随时可翻看的透明文件", en: "Turning opaque background state into readable files" },
       },
     ],
     portals: [
@@ -251,45 +263,50 @@ export const CAUSAL_MONUMENTS: readonly CausalMonument[] = [
   },
   {
     id: "a2",
-    code: "NOW · A2",
+    code: "2026.11",
     track: "core",
     eraIndex: 4,
     period: { zh: "2026.11 — 至今", en: "Nov 2026 — Now" },
-    vantageEyebrow: { zh: "此刻立足点 · 空间书案", en: "PRESENT · SPATIAL DESK" },
-    title: { zh: "Freestyle · 棉纸书案", en: "Freestyle · Desk" },
-    shift: { zh: "零毛玻璃 · 各向异性注意力场", en: "Zero glass · Attention field" },
-    note: {
-      zh: "生生内核对外的空间形态：放下 3D 奇观与浮躁毛玻璃，在一张沉静的棉纸书案上以无 eval 声明式原语与各向异性注意力场，实现人与心智不抢手的共处。",
-      en: "The spatial counterpart to the kernel: setting aside spectacle and frosted glass for one calm cotton-paper stage governed by declarative primitives and an anisotropic attention field.",
+    title: { zh: "Freestyle", en: "Freestyle" },
+    shift: {
+      zh: "安静好用的共用桌面，不弹窗、不抢注意力",
+      en: "Calm shared desk—no popups, never steals focus",
+    },
+    whatItDid: {
+      zh: "放弃聊天框和炫酷特效，做成一张干净的纸面工作台：AI 在旁边安静整理和补充内容，绝不打断你正在做的事。",
+      en: "Replaced chat boxes and flashy effects with one clean workspace where AI organizes and assists quietly at the margin without interrupting your flow.",
+    },
+    whereItFellShort: {
+      zh: "桌面交互已经安静顺手，下一步是接入生生内核的长期记忆与离线核查能力。",
+      en: "The shared workspace feels calm and natural; next is wiring it into ShengSheng-Kernel's long-term experience and verification.",
     },
     nx: 0.135,
-    ny: 0.775,
-    elevation: 76,
+    ny: 0.795,
     cover: {
       id: "a2-cover",
       src: "/memory/freestyle-comparison.webp",
-      alt: { zh: "Freestyle 棉纸书案架构对照", en: "Freestyle cotton-paper desk architecture" },
-      caption: { zh: "Freestyle：从聊天框升维为整张可共处的棉纸书案", en: "Freestyle: evolving from chat boxes to a shared cotton desk" },
+      alt: { zh: "Freestyle 安静桌面演进对照", en: "Freestyle workspace evolution" },
+      caption: { zh: "Freestyle：抛弃聊天框，回到一张安静共用的纸面工作台", en: "Freestyle: moving from chat boxes to one calm shared desk" },
       objectPosition: "center center",
     },
     gallery: [
       {
         id: "a2-g1",
         src: "/memory/freestyle-comparison.webp",
-        alt: { zh: "Freestyle 架构演进", en: "Freestyle architecture evolution" },
-        caption: { zh: "一路做减法之后的声明式棉纸舞台", en: "Declarative cotton-paper stage after continuous subtraction" },
+        alt: { zh: "Freestyle 界面减法演进", en: "Freestyle subtraction evolution" },
+        caption: { zh: "一路做减法之后的安静桌面", en: "A calm desk after stripping away visual noise" },
       },
       {
         id: "a2-g2",
         src: "/memory/freestyle-live-desk.webp",
-        alt: { zh: "Freestyle 实景书案", en: "Freestyle live desk" },
-        caption: { zh: "Freestyle 本机实景工作台", en: "Freestyle live workspace" },
+        alt: { zh: "Freestyle 实景工作台", en: "Freestyle live desk" },
+        caption: { zh: "Freestyle 本机实景桌面", en: "Freestyle live workspace" },
       },
       {
         id: "a2-g3",
         src: "/memory/freestyle-adaptive-rules.webp",
-        alt: { zh: "各向异性注意力场规则", en: "Anisotropic attention field rules" },
-        caption: { zh: "各向异性注意力场与可逆推开原语", en: "Anisotropic attention field & reversible displacement" },
+        alt: { zh: "Freestyle 不抢手排布规则", en: "Freestyle non-intrusive layout rules" },
+        caption: { zh: "让 AI 自动避开人正在操作区域的排布规则", en: "Layout rules that keep AI out of the user's active area" },
       },
     ],
     portals: [
@@ -298,28 +315,34 @@ export const CAUSAL_MONUMENTS: readonly CausalMonument[] = [
   },
 
   // =========================================================================
-  // UPPER RECEDING RIDGE: 思想探索 · THOUGHT (Step -1 -> Origin)
+  // PREVIOUS PROJECTS (2026 LATE AUTUMN -> 2023—25) — EXPLICITLY STATING "差在哪"
   // =========================================================================
   {
     id: "t4",
-    code: "T4",
+    code: "2026 深秋",
     track: "thought",
     eraIndex: 3,
     period: { zh: "2026.10 — 12", en: "Oct — Dec 2026" },
-    title: { zh: "子非鱼 · 水盂夜雨", en: "Zifeiyu · Vessel" },
-    shift: { zh: "喝水改判断 · 退去外壳", en: "Alter judgment, shed shell" },
-    note: {
-      zh: "《子非鱼》验证了不写死物种代码而靠痕迹分化的可能；「水盂」准则更定下铁律：拿掉「自己」若不改变判断，它就只是装饰。最终主动剥离浪漫的夜雨声画外壳，直奔内核。",
-      en: "Zifeiyu showed behavior emerging from traces; the Vessel rule declared that if removing 'self' changes no judgment, it is mere ornament—leading to deliberately shedding the night-rain shell.",
+    title: { zh: "子非鱼", en: "Zifeiyu" },
+    shift: {
+      zh: "差在哪：花哨声画外壳，盖过了真正内核",
+      en: "Missing: Pretty visuals distracted from real logic",
+    },
+    whatItDid: {
+      zh: "尝试不写死规则，让虚拟池塘里的生命只靠留下的痕迹演化出不同性格，并用一个硬标准检验设计：拿掉某个模块后如果判断没变，它就只是装饰。",
+      en: "Let virtual creatures develop distinct behaviors purely from environmental traces, establishing a strict test: if removing a feature doesn't change any decision, it's mere decoration.",
+    },
+    whereItFellShort: {
+      zh: "当时花了很多精力做夜雨、池塘等好看的声画外壳，反而遮住了真正决定智能质量的底层内核，于是决定把外壳全部拿掉。",
+      en: "Too much effort went into atmospheric rain and pond visuals that added zero intelligence—prompting the decision to strip the shell away.",
     },
     nx: 0.375,
     ny: 0.265,
-    elevation: 56,
     cover: {
       id: "t4-cover",
       src: "/memory/frames-zifeiyu-day-pond.webp",
-      alt: { zh: "子非鱼昼夜池塘演化实拍", en: "Zifeiyu pond evolution frame" },
-      caption: { zh: "《子非鱼》：五组痕迹参数驱动的生态与心智分化", en: "Zifeiyu: ecological differentiation driven by trace fields" },
+      alt: { zh: "子非鱼池塘演化画面", en: "Zifeiyu pond evolution frame" },
+      caption: { zh: "《子非鱼》：不写死规则、靠环境痕迹自然分化的实验", en: "Zifeiyu: behavior emerging from environmental traces" },
       objectPosition: "center center",
     },
     gallery: [
@@ -327,13 +350,13 @@ export const CAUSAL_MONUMENTS: readonly CausalMonument[] = [
         id: "t4-g1",
         src: "/memory/frames-zifeiyu-day-pond.webp",
         alt: { zh: "子非鱼白昼池塘", en: "Zifeiyu day pond" },
-        caption: { zh: "白昼池塘：不写死物种逻辑的痕迹演化", en: "Day pond: trace-driven evolution" },
+        caption: { zh: "白昼池塘：靠痕迹参数驱动的行为分化", en: "Day pond: trace-driven behavior" },
       },
       {
         id: "t4-g2",
         src: "/memory/shengsheng-night-rain.webp",
-        alt: { zh: "生生夜雨花园", en: "ShengSheng night-rain garden" },
-        caption: { zh: "夜雨花园：曾迷恋的浪漫外壳，后来为内核诚实放下", en: "Night-rain garden: a romantic shell set aside for rigor" },
+        alt: { zh: "夜雨花园外壳", en: "Night-rain garden shell" },
+        caption: { zh: "曾花很多心思做的夜雨氛围，后来为了内核扎实主动放下", en: "Atmospheric rain visuals later set aside to focus on the core" },
       },
     ],
     portals: [
@@ -342,24 +365,30 @@ export const CAUSAL_MONUMENTS: readonly CausalMonument[] = [
   },
   {
     id: "t3",
-    code: "T3",
+    code: "2026 夏秋",
     track: "thought",
     eraIndex: 2,
     period: { zh: "2026.08 — 10", en: "Aug — Oct 2026" },
-    title: { zh: "竹子 · 认知光锥", en: "Zhuzi · Light Cones" },
-    shift: { zh: "受限视角，信息即物质", en: "Bounded light cones" },
-    note: {
-      zh: "拆开上帝视角与角色视角，确立「认知光锥」：角色只能见其所见，一切信息都是世界内部会流动、衰减的物质，历史才能真正从局部互动中涌现。",
-      en: "Splitting omniscient narration from local actor views established cognitive light cones: information is physical matter inside the world, allowing real history to emerge.",
+    title: { zh: "竹子", en: "Zhuzi" },
+    shift: {
+      zh: "差在哪：记下了经历，做决定时却没用上",
+      en: "Missing: Wrote memories, yet ignored them",
+    },
+    whatItDid: {
+      zh: "在历史世界模拟里取消了全知的上帝视角：每个角色只能知道自己亲眼见过、听过的事，让故事从局部信息差里自然长出来。",
+      en: "Removed omniscient AI knowledge in a historical simulation: each character only knew what they personally witnessed.",
+    },
+    whereItFellShort: {
+      zh: "复盘时发现一个扎心漏洞：角色每天写满日记，真正做决定时却根本没去读这些记忆——看起来像在积累经验，其实只是装样子。",
+      en: "Auditing revealed a painful gap: characters wrote detailed diaries every day but never actually read them when making decisions.",
     },
     nx: 0.575,
     ny: 0.235,
-    elevation: 42,
     cover: {
       id: "t3-cover",
       src: "/home/zhuzi-cover.jpg",
-      alt: { zh: "竹子双世界导演场景", en: "Zhuzi dual-world director scene" },
-      caption: { zh: "《竹子》：世界先于叙事运转，命运由受限视角交汇", en: "Zhuzi: the world runs first; fate emerges from local views" },
+      alt: { zh: "竹子历史世界模拟画面", en: "Zhuzi historical simulation scene" },
+      caption: { zh: "《竹子》：取消上帝视角，让每个角色只见其所见", en: "Zhuzi: each character only knows what they witness" },
       objectPosition: "center center",
     },
     gallery: [
@@ -367,53 +396,59 @@ export const CAUSAL_MONUMENTS: readonly CausalMonument[] = [
         id: "t3-g1",
         src: "/home/zhuzi-cover.jpg",
         alt: { zh: "竹子场景封面", en: "Zhuzi cover" },
-        caption: { zh: "《竹子》双世界导演管线入口", en: "Zhuzi dual-world director showcase" },
+        caption: { zh: "《竹子》世界模拟入口", en: "Zhuzi simulation showcase" },
       },
       {
         id: "t3-g2",
         src: "/memory/frames-shengx-zhengguoqu.webp",
-        alt: { zh: "东周双世界历史长卷", en: "Dual-world historical stage" },
-        caption: { zh: "信息在地理与时间中传递的历史模拟剧场", en: "Historical stage where information travels across space" },
+        alt: { zh: "历史模拟剧场", en: "Historical stage" },
+        caption: { zh: "消息在人物与地点间真实传递的历史模拟", en: "Information traveling naturally across people and places" },
       },
     ],
     portals: [
-      { kind: "standalone-work", label: { zh: "访问《竹子》导演站", en: "Visit Zhuzi Director" }, target: "/zhuzi/" },
+      { kind: "standalone-work", label: { zh: "访问《竹子》", en: "Visit Zhuzi" }, target: "/zhuzi/" },
     ],
   },
   {
     id: "t2",
-    code: "T2",
+    code: "2026 春",
     track: "thought",
     eraIndex: 1,
     period: { zh: "2026 春", en: "Spring 2026" },
-    title: { zh: "FroMe · 空间礼仪", en: "FroMe · Etiquette" },
-    shift: { zh: "拒绝聊天框，同室不抢手", en: "Quiet room co-presence" },
-    note: {
-      zh: "当人机开始共享工作空间，问题不再是「多聪明」，而是空间礼仪：何时保持静默、何时在边栏轻声提醒、如何绝不打断人的手势与心流。",
-      en: "Once human and mind share a room, intelligence matters less than etiquette: when to stay silent, when to whisper at the margin, and how never to hijack human focus.",
+    title: { zh: "FroMe", en: "FroMe" },
+    shift: {
+      zh: "差在哪：学会了不打扰，但还没长期经验",
+      en: "Missing: Quiet manners, no lasting memory",
+    },
+    whatItDid: {
+      zh: "开始抛弃一问一答的聊天框，探索人与 AI 同处一室的分寸：平时保持安静，只在边栏轻声留痕，绝不抢人的鼠标和思路。",
+      en: "Moved away from chat boxes to explore shared-room manners: staying quiet by default, leaving calm margin notes, and never hijacking human focus.",
+    },
+    whereItFellShort: {
+      zh: "交互上知道「不打扰」了，但背后的 AI 依然没有长出可靠的长期经验，每次协助还停留在浅层表面。",
+      en: "Got the non-intrusive manners right, but the AI behind the scenes still had no lasting memory or verifiable reasoning.",
     },
     nx: 0.75,
     ny: 0.21,
-    elevation: 30,
     cover: {
       id: "t2-cover",
       src: "/showcase/gridnote-fileyard-shot.png",
-      alt: { zh: "FroMe 与文件庭院空间礼仪", en: "FroMe and file-yard spatial etiquette" },
-      caption: { zh: "把对话流让位给可共处、可留痕的静态文件庭院", en: "Replacing chat streams with a calm shared file yard" },
+      alt: { zh: "FroMe 安静文件工作台", en: "FroMe quiet workspace" },
+      caption: { zh: "抛弃聊天流，尝试让 AI 在静态文件桌面里安静陪伴", en: "Replacing chat streams with a calm shared file workspace" },
       objectPosition: "center top",
     },
     gallery: [
       {
         id: "t2-g1",
         src: "/showcase/gridnote-fileyard-shot.png",
-        alt: { zh: "文件庭院实拍", en: "File yard workspace" },
-        caption: { zh: "文件庭院：人与心智各安其位的早期原型", en: "File yard: early prototype for non-intrusive co-presence" },
+        alt: { zh: "文件桌面原型", en: "File workspace prototype" },
+        caption: { zh: "人与 AI 各安其位、互不打扰的早期原型", en: "Early prototype for non-intrusive co-presence" },
       },
       {
         id: "t2-g2",
         src: "/memory/frames-barragan-study.webp",
-        alt: { zh: "巴拉干光影书房", en: "Barragán sunlit study" },
-        caption: { zh: "巴拉干书房：用建筑光影探索静谧数字空间", en: "Barragán study: architectural calm in digital space" },
+        alt: { zh: "光影书房空间实验", en: "Sunlit study space" },
+        caption: { zh: "用建筑光影寻找安静舒适的数字工作氛围", en: "Exploring architectural calm for digital workspaces" },
       },
     ],
     portals: [
@@ -423,24 +458,30 @@ export const CAUSAL_MONUMENTS: readonly CausalMonument[] = [
   },
   {
     id: "t1",
-    code: "T1",
+    code: "2023—25",
     track: "thought",
     eraIndex: 0,
     period: { zh: "2023 — 2025", en: "2023 — 2025" },
-    title: { zh: "GridNote · Pumai", en: "GridNote · Pumai" },
-    shift: { zh: "无限画布 → 克制单流", en: "Canvas → Single stream" },
-    note: {
-      zh: "从无限画布 PDF 阅读器与白板卡片起步，却在长期使用中发现无边界画布反而稀释了注意力。由此转向单向时间流与有边界的纸面秩序，埋下后来棉纸书案的远源。",
-      en: "Started with infinite-canvas PDF readers and spatial boards, only to find unbounded space diluted attention. Pivoting to a disciplined single stream planted the earliest seed for a bounded desk.",
+    title: { zh: "GridNote", en: "GridNote" },
+    shift: {
+      zh: "差在哪：无限白板太散，东西多就乱了",
+      en: "Missing: Infinite canvas lost focus fast",
+    },
+    whatItDid: {
+      zh: "最早做的无限画布阅读器与卡片白板，想把所有资料和笔记都摊开在一张没有边界的大画布上。",
+      en: "An early infinite-canvas PDF reader and card board aimed at spreading all reading notes across one boundless space.",
+    },
+    whereItFellShort: {
+      zh: "长期用下来发现：没有边界的画布反而让人注意力涣散、越摆越乱，真正好用的桌面必须有克制的边界和主次秩序。",
+      en: "Long-term use showed boundless boards scatter attention and turn messy—a real desk needs calm boundaries and clear hierarchy.",
     },
     nx: 0.905,
     ny: 0.19,
-    elevation: 20,
     cover: {
       id: "t1-cover",
       src: "/showcase/gridnote-workspace-shot.png",
-      alt: { zh: "GridNote 画布与卡片工作台", en: "GridNote canvas workspace" },
-      caption: { zh: "GridNote：从无限白板走向结构化纸面秩序", en: "GridNote: moving from infinite boards to bounded order" },
+      alt: { zh: "GridNote 无限画布工作台", en: "GridNote infinite canvas workspace" },
+      caption: { zh: "GridNote：把资料摊开在无限白板上的早期尝试", en: "GridNote: early attempt at an infinite reading canvas" },
       objectPosition: "center top",
     },
     gallery: [
@@ -448,57 +489,59 @@ export const CAUSAL_MONUMENTS: readonly CausalMonument[] = [
         id: "t1-g1",
         src: "/showcase/gridnote-workspace-shot.png",
         alt: { zh: "GridNote 工作台", en: "GridNote workspace" },
-        caption: { zh: "早期画布与卡片联动的空间实验", en: "Early spatial experiments linking cards on a canvas" },
+        caption: { zh: "早期画布与卡片联动的实验", en: "Early experiments linking cards on a canvas" },
       },
       {
         id: "t1-g2",
         src: "/memory/freestyle-file-paradigm.webp",
-        alt: { zh: "文件范式演进对照", en: "File paradigm evolution" },
-        caption: { zh: "从无限画布回退到持久文件范式的思考记录", en: "Notes on stepping back from infinite canvas to files" },
+        alt: { zh: "从画布回到文件的思考", en: "Stepping back from canvas to files" },
+        caption: { zh: "反思无限画布太散之后，决定回到清晰的文件秩序", en: "Notes on stepping back from infinite canvas to clear files" },
       },
     ],
     portals: [
       { kind: "article", label: { zh: "读《白板第一》", en: "Read: Whiteboard First" }, target: "frome-2026-07-06-23-17" },
     ],
   },
-
-  // =========================================================================
-  // LOWER RECEDING RIDGE: 工程探索 · ENGINEERING (Step -1 -> Origin)
-  // =========================================================================
   {
     id: "e4",
-    code: "E4",
+    code: "2026 深秋",
     track: "engineering",
     eraIndex: 3,
     period: { zh: "2026.10 — 11", en: "Oct — Nov 2026" },
-    title: { zh: "ShengX · 裁判分离", en: "ShengX · Judge Split" },
-    shift: { zh: "修改者≠裁判 · 缓存律", en: "Editor ≠ Judge · Cache" },
-    note: {
-      zh: "拆穿「满屏绿灯却零真实推理」的自欺后，立下三条硬工程纪律：修改者不能当裁判、用双臂盲比验证每次改动、以真实回放确立前缀缓存一等公民定律。",
-      en: "After exposing green-check tests with zero real reasoning, three hard engineering laws locked in: editors cannot judge, blind A/B verifies every change, and prefix cache is first-class.",
+    title: { zh: "ShengX", en: "ShengX" },
+    shift: {
+      zh: "差在哪：干活和验收分开了，但太重了",
+      en: "Missing: Honest tests, but too heavy to use",
+    },
+    whatItDid: {
+      zh: "拆穿了「测试全绿、其实根本没真正思考」的假象，定下硬规矩：写代码的程序绝不能自己给自己判分，每次改动必须用真实记录盲测对比。",
+      en: "Exposed automated tests that passed without real reasoning, enforcing a strict rule: the program writing changes can never grade itself.",
+    },
+    whereItFellShort: {
+      zh: "解决了怎么诚实验证的问题，但它本身还是一套复杂的评测脚手架，还没有收敛成能长期跑在桌面背后的极简内核。",
+      en: "Solved honest verification, but remained a heavy testing harness rather than a minimal engine for everyday work.",
     },
     nx: 0.375,
     ny: 0.695,
-    elevation: 56,
     cover: {
       id: "e4-cover",
       src: "/memory/frames-shengx-dusk-study.webp",
-      alt: { zh: "ShengX 黄昏书房与证伪审计", en: "ShengX dusk study and falsification audit" },
-      caption: { zh: "ShengX：在真实回放与盲比夹具中确立硬工程纪律", en: "ShengX: forging hard engineering rigor via real replays" },
+      alt: { zh: "ShengX 评测与系统排查", en: "ShengX testing and audit" },
+      caption: { zh: "ShengX：把「改代码」和「验收打分」彻底分开的转折点", en: "ShengX: splitting code changes from honest grading" },
       objectPosition: "center center",
     },
     gallery: [
       {
         id: "e4-g1",
         src: "/memory/frames-shengx-dusk-study.webp",
-        alt: { zh: "ShengX 黄昏书房", en: "ShengX dusk study" },
-        caption: { zh: "ShengX 场景与系统自剖转折点", en: "ShengX scene and turning point of self-audit" },
+        alt: { zh: "ShengX 场景", en: "ShengX scene" },
+        caption: { zh: "发现假绿灯并建立独立验收的转折点", en: "Turning point after exposing false-green tests" },
       },
       {
         id: "e4-g2",
         src: "/memory/imago-ferry-evidence.webp",
-        alt: { zh: "回放证据检视", en: "Replay evidence audit" },
-        caption: { zh: "把主观感受变成逐帧核对的实证记录", en: "Turning impressions into frame-by-frame evidence" },
+        alt: { zh: "逐帧核对记录", en: "Frame-by-frame evidence check" },
+        caption: { zh: "用真实回放记录逐条核对改动到底有没有效", en: "Checking every change against real recorded replays" },
       },
     ],
     portals: [
@@ -507,44 +550,50 @@ export const CAUSAL_MONUMENTS: readonly CausalMonument[] = [
   },
   {
     id: "e3",
-    code: "E3",
+    code: "2026 夏秋",
     track: "engineering",
     eraIndex: 2,
     period: { zh: "2026.07 — 10", en: "Jul — Oct 2026" },
-    title: { zh: "人工生命 · wode 泳道", en: "ALife · wode Trace" },
-    shift: { zh: "破假绿灯 → 17/0零孤儿", en: "17/0 zero-orphan trace" },
-    note: {
-      zh: "从可运行的人工生命史演化标本，到 wode 决策因果泳道：每一个角色决定都必须锚定到它实际读过的世界线索，从「写满日记却从未读取」推进到 17 条决定零孤儿。",
-      en: "From runnable ALife evolutionary specimens to wode causal swimlanes: every decision must trace to evidence actually perceived, reaching 17 decisions with zero causal orphans.",
+    title: { zh: "人工生命 · wode", en: "ALife · wode" },
+    shift: {
+      zh: "差在哪：能查清依据了，测试仍自己打分",
+      en: "Missing: Grounded choices, tests self-graded",
+    },
+    whatItDid: {
+      zh: "一边做可交互的人工生命演化展，一边建起严格的决策追查表：要求 AI 的每一个决定都必须指明依据了哪条真实见闻，不允许凭空编造。",
+      en: "Built interactive artificial-life exhibits alongside strict decision tracing: every AI choice had to point to the exact lived evidence behind it.",
+    },
+    whereItFellShort: {
+      zh: "虽然能追查单次决定的依据了，但跑自动测试时依然是系统自己出题、自己判对，很容易造出虚假的高分。",
+      en: "Individual decisions became traceable, yet automated evaluations still graded themselves—leaving room for false green checks.",
     },
     nx: 0.575,
     ny: 0.625,
-    elevation: 42,
     cover: {
       id: "e3-cover",
       src: "/memory/wode-swimlanes.webp",
-      alt: { zh: "wode 零孤儿因果泳道实拍", en: "wode zero-orphan causal swimlanes" },
-      caption: { zh: "wode 因果泳道：拒绝凭空冒出的角色决定", en: "wode swimlanes: banning ungrounded decisions" },
+      alt: { zh: "wode 决策依据追查表", en: "wode decision evidence trace" },
+      caption: { zh: "wode：要求 AI 每一个决定都必须指明真实依据", en: "wode: requiring real evidence for every AI decision" },
       objectPosition: "center top",
     },
     gallery: [
       {
         id: "e3-g1",
         src: "/memory/wode-swimlanes.webp",
-        alt: { zh: "wode 因果泳道", en: "wode swimlanes" },
-        caption: { zh: "17 条决定、0 条孤儿的硬因果泳道", en: "Hard causal swimlanes: 17 decisions, 0 orphans" },
+        alt: { zh: "决策依据追查表", en: "Decision trace table" },
+        caption: { zh: "每一条决定都能追溯到具体见闻来源", en: "Every decision traced back to a concrete observation" },
       },
       {
         id: "e3-g2",
         src: "/alife/assets/cover.png",
         alt: { zh: "人工生命史展览", en: "History of ALife exhibition" },
-        caption: { zh: "人工生命史：规则放进去、结构自己长出来的活标本", en: "History of ALife: runnable evolutionary specimens" },
+        caption: { zh: "人工生命史：把简单规则如何长出复杂生命做成可交互展品", en: "History of ALife: interactive exhibits of emergent life" },
       },
       {
         id: "e3-g3",
         src: "/memory/wode-trace.webp",
-        alt: { zh: "因果追踪链", en: "Causal trace view" },
-        caption: { zh: "逐条核验每项决定的世界内依据", en: "Auditing every decision against diegetic evidence" },
+        alt: { zh: "因果追查详情", en: "Causal trace detail" },
+        caption: { zh: "逐条核查 AI 到底有没有真的读过自己的记录", en: "Auditing whether AI actually read its own notes" },
       },
     ],
     portals: [
@@ -553,44 +602,50 @@ export const CAUSAL_MONUMENTS: readonly CausalMonument[] = [
   },
   {
     id: "e2",
-    code: "E2",
+    code: "2026 春",
     track: "engineering",
     eraIndex: 1,
     period: { zh: "2026.06 — 09", en: "Jun — Sep 2026" },
-    title: { zh: "RingBook · 万卷 · RLM", en: "RingBook · RLM" },
-    shift: { zh: "立体书园与文件切片", en: "3D worlds & file slices" },
-    note: {
-      zh: "一口气造出 RingBook、MuseumBook、诗经长卷、万卷四座 3D 阅读空间，同时落地 RLM 按需局部读取协议——把「全量塞进提示词」扭转为「把文件当环境按需取切片」。",
-      en: "Built four WebGL reading worlds (RingBook, MuseumBook, Shijing, WanJuan) alongside RLM slice-addressed file reading—shifting from full-dump prompts to on-demand file habitats.",
+    title: { zh: "RingBook · 万卷", en: "RingBook · WanJuan" },
+    shift: {
+      zh: "差在哪：3D 空间太重，不适合天天干活",
+      en: "Missing: 3D felt too heavy for daily work",
+    },
+    whatItDid: {
+      zh: "连做了 RingBook、MuseumBook、诗经长卷、万卷四座 3D 阅读空间，同时改掉「把整本书硬塞给 AI」的做法，变成按需翻阅局部章节。",
+      en: "Built four 3D reading worlds (RingBook, MuseumBook, Shijing, WanJuan) while teaching AI to read file sections on demand instead of stuffing whole books into memory.",
+    },
+    whereItFellShort: {
+      zh: "按需读文件的路子走对了，但把工作台做成 3D 立体奇观之后发现视觉负担太重，根本没法让人每天在里面安静写字、思考。",
+      en: "On-demand file reading proved essential, but 3D spatial spectacle was far too visually tiring for everyday reading and thinking.",
     },
     nx: 0.75,
     ny: 0.56,
-    elevation: 30,
     cover: {
       id: "e2-cover",
       src: "/home/ringbook-park.png",
-      alt: { zh: "RingBook 立体阅读公园", en: "RingBook 3D reading park" },
-      caption: { zh: "RingBook：把长篇书籍展开为可漫游的立体空间", en: "RingBook: unfolding long books into navigable 3D space" },
+      alt: { zh: "RingBook 3D 阅读公园", en: "RingBook 3D reading park" },
+      caption: { zh: "RingBook：把长篇书籍展开成可漫游的 3D 公园", en: "RingBook: unfolding books into a 3D reading park" },
       objectPosition: "center center",
     },
     gallery: [
       {
         id: "e2-g1",
         src: "/home/ringbook-park.png",
-        alt: { zh: "RingBook 立体公园", en: "RingBook 3D park" },
-        caption: { zh: "RingBook 立体书园实拍", en: "RingBook 3D reading world" },
+        alt: { zh: "RingBook 3D 公园", en: "RingBook 3D park" },
+        caption: { zh: "RingBook 立体阅读世界", en: "RingBook 3D reading world" },
       },
       {
         id: "e2-g2",
         src: "/memory/rlm-concept.webp",
-        alt: { zh: "RLM 按需局部读取架构", en: "RLM sliced reading architecture" },
-        caption: { zh: "RLM：文件即大脑环境的按需切片协议", en: "RLM: on-demand file slicing as mind environment" },
+        alt: { zh: "按需翻阅文件示意图", en: "On-demand file reading diagram" },
+        caption: { zh: "不再一次性全塞给 AI，而是让它按需翻阅相关片段", en: "Reading only relevant sections on demand" },
       },
       {
         id: "e2-g3",
         src: "/home/shijing-scroll.jpg",
         alt: { zh: "诗经青绿长卷", en: "Shijing Scroll" },
-        caption: { zh: "诗经长卷：空间叙事的视觉极限探索", en: "Shijing Scroll: probing spatial storytelling" },
+        caption: { zh: "诗经长卷：很美，但也让人看清日常工作需要更克制的界面", en: "Shijing Scroll: vivid, yet too heavy for daily writing" },
       },
     ],
     portals: [
@@ -601,38 +656,44 @@ export const CAUSAL_MONUMENTS: readonly CausalMonument[] = [
   },
   {
     id: "e1",
-    code: "E1",
+    code: "2023—25",
     track: "engineering",
     eraIndex: 0,
     period: { zh: "2026.01 — 06", en: "Jan — Jun 2026" },
-    title: { zh: "OpenClaw · 唤醒节律", en: "OpenClaw · Wake" },
-    shift: { zh: "40万字空转 → 缓存解剖", en: "400k burn → Wake cache" },
-    note: {
-      zh: "半小时烧掉四十万字上下文却只换回一句「有事吗」，逼出了工程上的第一次硬解剖：把上下文注入、心跳唤醒阈值与前缀缓存成本全部变成可观测指标。",
-      en: "Burning 400k tokens in 30 minutes for an empty heartbeat forced a hard engineering dissection: making context injection, wake thresholds, and prefix-cache cost observable.",
+    title: { zh: "OpenClaw", en: "OpenClaw" },
+    shift: {
+      zh: "差在哪：空烧40万字，不懂没事别打扰",
+      en: "Missing: Burned 400k words idle, intrusive",
+    },
+    whatItDid: {
+      zh: "早期尝试让 AI 在后台定时自动醒来干活，并为此做了一套拆解每次唤醒开销与记忆注入的监控面板。",
+      en: "An early attempt at a background AI that woke up on a timer, paired with a telemetry panel to inspect memory and token costs.",
+    },
+    whereItFellShort: {
+      zh: "半小时烧掉四十万字额度，最后只弹窗问了一句「有事吗」——既浪费又打扰人，逼出了后来对唤醒时机与按需读文件的全部重做。",
+      en: "It burned 400,000 words in half an hour just to ask 'Need anything?'—both wasteful and intrusive, forcing a total rethink of wake timing and memory.",
     },
     nx: 0.905,
     ny: 0.5,
-    elevation: 20,
     cover: {
       id: "e1-cover",
       src: "/orchestration-gallery/openclaw-dashboard.png",
-      alt: { zh: "OpenClaw 上下文与唤醒监测面板", en: "OpenClaw context and wake telemetry" },
-      caption: { zh: "OpenClaw：把隐形的上下文注入与唤醒成本显形", en: "OpenClaw: surfacing hidden context injection and wake costs" },
+      alt: { zh: "OpenClaw 唤醒与开销监控面板", en: "OpenClaw wake and cost monitor" },
+      caption: { zh: "OpenClaw：拆开后台 AI 到底把额度烧在了哪里", en: "OpenClaw: exposing where background AI wasted tokens" },
       objectPosition: "center top",
     },
     gallery: [
       {
         id: "e1-g1",
         src: "/orchestration-gallery/openclaw-dashboard.png",
-        alt: { zh: "OpenClaw 监测面板", en: "OpenClaw dashboard" },
-        caption: { zh: "上下文注入时间线与会话记录解剖", en: "Context injection timeline and session anatomy" },
+        alt: { zh: "OpenClaw 监控面板", en: "OpenClaw dashboard" },
+        caption: { zh: "记录每次后台唤醒与记忆读取的真实消耗", en: "Tracking real cost of every background wake" },
       },
       {
         id: "e1-g2",
         src: "/memory/factory-dashboard.webp",
-        alt: { zh: "Factory 流水线监控", en: "Factory pipeline monitor" },
-        caption: { zh: "多智能体执行与资源约束的可观测尝试", en: "Observing multi-agent execution under resource budgets" },
+        alt: { zh: "多任务监控尝试", en: "Multi-task monitor" },
+        caption: { zh: "早期在资源预算下管理多任务运行的尝试", en: "Early attempt at managing background tasks within budgets" },
       },
     ],
     portals: [
@@ -642,118 +703,111 @@ export const CAUSAL_MONUMENTS: readonly CausalMonument[] = [
 ];
 
 export const CAUSAL_EDGES: readonly CausalEdge[] = [
-  // Thought ridge progression (Origin -> Present)
   {
     id: "t1-t2",
     from: "t1",
     to: "t2",
-    callout: { zh: "画布失焦→礼仪", en: "Sprawl → Etiquette" },
-    reason: { zh: "平铺画布失焦，转向同室不抢手的空间礼仪", en: "Canvas sprawl forced quiet co-presence etiquette" },
+    callout: { zh: "白板太散→定边界", en: "Messy board → Bounds" },
+    reason: { zh: "无限白板太发散，转向有边界、不打扰人的共处分寸", en: "Boundless boards scattered focus, leading to calm shared-room manners" },
   },
   {
     id: "t2-t3",
     from: "t2",
     to: "t3",
-    callout: { zh: "边界→认知光锥", en: "Bounds → Cones" },
-    reason: { zh: "把人机空间边界推演成世界内受限的认知光锥", en: "Extending spatial boundaries into cognitive light cones" },
+    callout: { zh: "守分寸→只看亲历", en: "Manners → Local view" },
+    reason: { zh: "把不越界的规矩推进一步：每个角色只能知道自己亲眼见过的事", en: "Extending boundaries: each character only knows what they witnessed" },
   },
   {
     id: "t3-t4",
     from: "t3",
     to: "t4",
-    callout: { zh: "光锥→喝水改己", en: "Cones → Vessel" },
-    reason: { zh: "从受限视角进一步追问：理解如何真正改写自我", en: "From local views to asking how understanding alters self" },
+    callout: { zh: "真经历→改判断", en: "Memory → Real impact" },
+    reason: { zh: "从「只看亲历」继续追问：经历怎样才算真正改变了之后的判断", en: "Asking how lived experience actually changes future decisions" },
   },
   {
     id: "t4-a1",
     from: "t4",
     to: "a1",
-    callout: { zh: "退去夜雨→身体", en: "Shed Shell → Body" },
-    reason: { zh: "主动剥离夜雨声画外壳，退骨为极简文件身体", en: "Shedding the night-rain shell to forge a minimal file body" },
+    callout: { zh: "拿掉外壳→做内核", en: "Drop shell → Core" },
+    reason: { zh: "主动拿掉好看的夜雨声画外壳，专心做出最简可靠的底层内核", en: "Stripped away atmospheric visuals to focus on one minimal core engine" },
   },
-
-  // Engineering ridge progression (Origin -> Present)
   {
     id: "e1-e2",
     from: "e1",
     to: "e2",
-    callout: { zh: "缓存→文件切片", en: "Cache → Slices" },
-    reason: { zh: "全量塞上下文成本失控，逼出按需局部切片读取", en: "Unbounded context burn forced slice-addressed file reads" },
+    callout: { zh: "烧额度→按需读", en: "High cost → On-demand" },
+    reason: { zh: "一次性全塞给 AI 太浪费，逼出按需翻阅局部文件的做法", en: "Stuffing everything at once wasted tokens, forcing on-demand file reading" },
   },
   {
     id: "e2-e3",
     from: "e2",
     to: "e3",
-    callout: { zh: "书园→活演化", en: "Worlds → ALife" },
-    reason: { zh: "从静态阅读空间走向可演化、可追踪的活系统", en: "From static reading spaces to traceable living systems" },
+    callout: { zh: "读文件→查依据", en: "Files → Evidence" },
+    reason: { zh: "从静态阅读工具走向能追查每一步决定依据的活系统", en: "Moving from static reading tools to tracing evidence behind every choice" },
   },
   {
     id: "e3-e4",
     from: "e3",
     to: "e4",
-    callout: { zh: "假绿灯→裁判分离", en: "Fake Green → Split" },
-    reason: { zh: "模拟器代考与假绿灯，倒逼修改者与裁判彻底分离", en: "Green-check illusions forced splitting editors from judges" },
+    callout: { zh: "假高分→分开验收", en: "Fake pass → Split judge" },
+    reason: { zh: "发现系统自己给自己打分容易作弊，强制把干活和验收彻底分开", en: "Self-grading tests hid flaws, forcing a strict split from judging" },
   },
-
-  // Cross-ridge causal jumps (Thought <-> Engineering)
   {
     id: "e1-t2",
     from: "e1",
     to: "t2",
-    callout: { zh: "40万字空转→礼仪", en: "400k → Etiquette" },
-    reason: { zh: "半小时烧 40 万字空问，倒逼确立静默与唤醒礼仪", en: "Burning 400k tokens on idle pings forced quiet etiquette" },
+    callout: { zh: "空问打扰→保持安静", en: "Idle ping → Stay quiet" },
+    reason: { zh: "半小时烧 40 万字只问一句「有事吗」，逼出平时保持安静的规矩", en: "Burning 400k words just to ask 'Need anything?' forced quiet manners" },
   },
   {
     id: "t1-e2",
     from: "t1",
     to: "e2",
-    callout: { zh: "画布→3D书园", en: "Canvas → 3D" },
-    reason: { zh: "画布阅读野心先在四座 3D 书园里推向视觉极致", en: "Canvas reading ambition pushed to the limit in 3D worlds" },
+    callout: { zh: "画布→试完3D空间", en: "Canvas → Try 3D" },
+    reason: { zh: "空间阅读的想法先在四座 3D 书园里试到了头", en: "Pushed spatial reading all the way through four 3D worlds" },
   },
   {
     id: "t3-e3",
     from: "t3",
     to: "e3",
-    callout: { zh: "未读日记→17/0", en: "Unread → 17/0" },
-    reason: { zh: "角色写满日记却未读取，催生 17/0 零孤儿因果泳道", en: "Unread actor diaries forced 17/0 zero-orphan swimlanes" },
+    callout: { zh: "日记没读→查依据", en: "Unread notes → Trace" },
+    reason: { zh: "发现角色写满日记却不看，催生了每条决定必须查依据的硬追查", en: "Unread diaries led to requiring real evidence for every decision" },
   },
   {
     id: "t2-a2",
     from: "t2",
     to: "a2",
-    callout: { zh: "礼仪→注意力场", en: "Etiquette → Field" },
-    reason: { zh: "空间礼仪落地为各向异性注意力场与可逆推开", en: "Spatial etiquette materialized as an anisotropic attention field" },
+    callout: { zh: "不打扰→安静桌面", en: "Quiet → Calm desk" },
+    reason: { zh: "同处一室不打断人的分寸，最终落成了不弹窗的 Freestyle 桌面", en: "Shared-room manners became the popup-free Freestyle workspace" },
   },
   {
     id: "e2-a2",
     from: "e2",
     to: "a2",
-    callout: { zh: "奇观退骨→棉纸", en: "3D → Cotton" },
-    reason: { zh: "走过立体奇观，把文件空间沉淀为一张零毛玻璃棉纸", en: "Distilling 3D wonders into one calm cotton-paper desk" },
+    callout: { zh: "放弃3D→回到纸面", en: "Drop 3D → Paper desk" },
+    reason: { zh: "亲手做完 3D 空间才发现看久了太累，干脆回归一张干净的纸面工作台", en: "Building 3D worlds proved they were tiring, leading back to one clean desk" },
   },
   {
     id: "e4-a1",
     from: "e4",
     to: "a1",
-    callout: { zh: "裁判分离→内核", en: "Judge → Kernel" },
-    reason: { zh: "裁判分离、双臂盲比与缓存定律直接长成生生内核", en: "Judge split, blind A/B, and cache law became the kernel" },
+    callout: { zh: "分开验收→可回放内核", en: "Honest judge → Replay" },
+    reason: { zh: "独立验收和真实回放的纪律，直接沉淀成两千多次可复现的生生内核", en: "Independent verification and replay rigor became ShengSheng-Kernel" },
   },
   {
     id: "t4-a2",
     from: "t4",
     to: "a2",
-    callout: { zh: "水盂→无打扰", en: "Vessel → Calm" },
-    reason: { zh: "水盂情境按需披露，汇入棉纸书案的无打扰呈现", en: "Contextual vessel disclosure merged into the calm desk" },
+    callout: { zh: "减去装饰→克制界面", en: "Cut noise → Clean UI" },
+    reason: { zh: "去掉无用装饰的原则，同步沉淀进 Freestyle 干净克制的桌面里", en: "Cutting pointless decoration carried directly into Freestyle's clean UI" },
   },
-
-  // Dual-Core pairing
   {
     id: "a1-a2",
     from: "a1",
     to: "a2",
     bidirectional: true,
-    callout: { zh: "身体 × 书案", en: "Body × Desk" },
-    reason: { zh: "身体（文件内核）与书案（棉纸舞台）实时双核配对", en: "File-kernel body paired live with the cotton-paper stage" },
+    callout: { zh: "内核 + 桌面", en: "Engine + Desk" },
+    reason: { zh: "可靠的底层运行内核与安静的共用桌面，正合拢成最终的 AI 搭档", en: "The reliable core engine and calm shared desk converging into one partner" },
   },
 ];
 
@@ -770,9 +824,7 @@ export function getLensById(id: CausalLensId): CausalLensSpec | null {
 }
 
 /**
- * Full multi-hop transitive DAG traversal:
- * - upstreamNodes / upstreamEdges: every step that led TO `rootId` all the way back to 2023—25
- * - downstreamNodes / downstreamEdges: every step that `rootId` led TO all the way to NOW
+ * Full multi-hop lineage traversal with zero-X-crossing spanning trees on foreground nodes.
  */
 export function traceCausalLineage(rootId: CausalNodeId): {
   upstreamNodes: Set<CausalNodeId>;
@@ -780,7 +832,6 @@ export function traceCausalLineage(rootId: CausalNodeId): {
   upstreamEdges: Set<string>;
   downstreamEdges: Set<string>;
 } {
-  // Zero-crossing curated spanning trees for the two Foreground Present Summit nodes
   if (rootId === "a1") {
     const edges = ["t1-t2", "t2-t3", "t3-t4", "t4-a1", "e1-e2", "e2-e3", "e3-e4", "e4-a1", "t3-e3"];
     const nodes: CausalNodeId[] = ["t1", "t2", "t3", "t4", "e1", "e2", "e3", "e4"];
@@ -807,7 +858,6 @@ export function traceCausalLineage(rootId: CausalNodeId): {
   const upstreamEdges = new Set<string>();
   const downstreamEdges = new Set<string>();
 
-  // Traverse backward (Present -> Past)
   const backQueue: CausalNodeId[] = [rootId];
   const backVisited = new Set<CausalNodeId>([rootId]);
   while (backQueue.length > 0) {
@@ -825,7 +875,6 @@ export function traceCausalLineage(rootId: CausalNodeId): {
     }
   }
 
-  // Traverse forward (Past -> Present)
   const fwdQueue: CausalNodeId[] = [rootId];
   const fwdVisited = new Set<CausalNodeId>([rootId]);
   while (fwdQueue.length > 0) {
@@ -843,7 +892,6 @@ export function traceCausalLineage(rootId: CausalNodeId): {
     }
   }
 
-  // Prevent simultaneous t1->e2 + e1->t2 diagonal X crossing on historical nodes
   const rootTrack = getMonumentById(rootId).track;
   if (
     rootId !== "t1" &&
@@ -858,6 +906,10 @@ export function traceCausalLineage(rootId: CausalNodeId): {
       upstreamEdges.delete("e1-t2");
       downstreamEdges.delete("e1-t2");
     }
+  }
+
+  if (downstreamEdges.has("t4-a2") && downstreamEdges.has("e4-a1")) {
+    downstreamEdges.delete("t4-a2");
   }
 
   return { upstreamNodes, downstreamNodes, upstreamEdges, downstreamEdges };
