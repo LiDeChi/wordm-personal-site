@@ -1,5 +1,5 @@
 /* ============================================================================
- * CausalPanorama — Elevated 3D Architectural Relief Overlook (Default Public /)
+ * CausalPanorama — Retrospective Summit Overlook (Standing at NOW Looking Back)
  * ============================================================================ */
 
 .cp-root {
@@ -8,13 +8,14 @@
   --cp-surface: #fbf9f4;
   --cp-ink: #1e211e;
   --cp-text: #464b46;
-  --cp-muted: #747971;
+  --cp-muted: #72776f;
   --cp-line: rgba(30, 33, 30, 0.12);
-  --cp-line-strong: rgba(30, 33, 30, 0.24);
+  --cp-line-strong: rgba(30, 33, 30, 0.26);
   --cp-vermilion: #c24229;
   --cp-pine: #2d6252;
-  --cp-shadow: 0 22px 46px -22px rgba(24, 22, 18, 0.22), 0 4px 12px -4px rgba(24, 22, 18, 0.08);
-  --cp-shadow-hover: 0 28px 56px -18px rgba(24, 22, 18, 0.32), 0 8px 20px -6px rgba(24, 22, 18, 0.14);
+  --cp-shadow: 0 18px 40px -20px rgba(24, 22, 18, 0.22), 0 4px 12px -4px rgba(24, 22, 18, 0.08);
+  --cp-shadow-core: 0 26px 56px -18px rgba(24, 22, 18, 0.28), 0 6px 18px -6px rgba(24, 22, 18, 0.12);
+  --cp-shadow-hover: 0 30px 62px -16px rgba(24, 22, 18, 0.34), 0 8px 22px -6px rgba(24, 22, 18, 0.16);
 
   position: relative;
   width: 100%;
@@ -22,9 +23,9 @@
   min-height: 0;
   overflow: hidden;
   background: radial-gradient(
-    ellipse 86% 68% at 52% 46%,
+    ellipse 86% 74% at 88% 14%,
     var(--cp-surface) 0%,
-    var(--cp-bg) 56%,
+    var(--cp-bg) 52%,
     var(--cp-bg-deep) 100%
   );
   color: var(--cp-ink);
@@ -37,13 +38,14 @@
   --cp-surface: #191c19;
   --cp-ink: #eceae2;
   --cp-text: #b7b5ad;
-  --cp-muted: #84867e;
+  --cp-muted: #868981;
   --cp-line: rgba(236, 234, 226, 0.12);
   --cp-line-strong: rgba(236, 234, 226, 0.28);
   --cp-vermilion: #df6146;
   --cp-pine: #7ab09c;
-  --cp-shadow: 0 24px 52px -20px rgba(0, 0, 0, 0.72), 0 4px 14px -4px rgba(0, 0, 0, 0.45);
-  --cp-shadow-hover: 0 32px 64px -16px rgba(0, 0, 0, 0.85), 0 8px 24px -6px rgba(0, 0, 0, 0.6);
+  --cp-shadow: 0 20px 44px -18px rgba(0, 0, 0, 0.72), 0 4px 14px -4px rgba(0, 0, 0, 0.45);
+  --cp-shadow-core: 0 28px 64px -18px rgba(0, 0, 0, 0.84), 0 8px 24px -6px rgba(0, 0, 0, 0.56);
+  --cp-shadow-hover: 0 34px 70px -16px rgba(0, 0, 0, 0.9), 0 8px 26px -6px rgba(0, 0, 0, 0.65);
 }
 
 /* Global index.css leak resets */
@@ -71,6 +73,7 @@
   position: relative;
   width: 100%;
   height: 100%;
+  perspective: 1400px;
 }
 
 .cp-canvas {
@@ -82,27 +85,83 @@
   z-index: 1;
 }
 
-/* Ridge Labels */
+/* Top Architectural Datum (Present Summit Left -> 2023 Horizon Right) */
+.cp-era-strip {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 58px;
+  z-index: 6;
+  pointer-events: none;
+}
+
+.cp-era-tick {
+  position: absolute;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 2px 7px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+  opacity: 0.68;
+  transition: opacity 160ms ease, background-color 160ms ease;
+}
+
+.cp-era-tick:hover,
+.cp-era-tick.is-focused {
+  opacity: 1;
+  background: color-mix(in srgb, var(--cp-surface) 82%, transparent);
+}
+
+.cp-era-tick.is-present {
+  opacity: 1;
+}
+
+.cp-era-step {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--cp-ink);
+  white-space: nowrap;
+}
+
+.cp-era-tick.is-present .cp-era-step,
+.cp-era-tick.is-focused .cp-era-step {
+  color: var(--cp-vermilion);
+}
+
+.cp-era-period {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: var(--cp-muted);
+  white-space: nowrap;
+}
+
+/* Receding Ridge Axis Labels */
 .cp-ridge-label {
   position: absolute;
-  left: 26px;
   z-index: 4;
   display: inline-flex;
   align-items: center;
   gap: 7px;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 10.5px;
+  font-size: 10px;
   letter-spacing: 0.14em;
   color: var(--cp-muted);
   pointer-events: none;
 }
 
 .cp-ridge-label.is-thought {
-  top: 98px;
+  top: 90px;
 }
 
 .cp-ridge-label.is-engineering {
-  bottom: 70px;
+  bottom: 72px;
 }
 
 .cp-dot {
@@ -121,144 +180,131 @@
   background: var(--cp-pine);
 }
 
-.cp-dot.is-core {
-  background: var(--cp-vermilion);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--cp-vermilion) 28%, transparent);
-}
-
-/* Top Architectural Era Datum Line (keeps central 3D valley 100% open) */
-.cp-era-strip {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 66px;
-  z-index: 3;
-  pointer-events: none;
-}
-
-.cp-era-tick {
-  position: absolute;
-  transform: translateX(-50%);
-  display: inline-flex;
-  align-items: baseline;
-  gap: 6px;
-  opacity: 0.72;
-}
-
-.cp-era-tick.is-core {
-  opacity: 0.95;
-}
-
-.cp-era-period {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 10px;
-  letter-spacing: 0.1em;
-  color: var(--cp-muted);
-  white-space: nowrap;
-}
-
-.cp-era-name {
-  font-size: 11px;
-  color: var(--cp-ink);
-  letter-spacing: 0.06em;
-  white-space: nowrap;
-}
-
-/* Arc Causal Callout Pills */
+/* Arc Causal Callout Pills (Bridge at rest + max 3 active trace callouts) */
 .cp-arc-callout {
   position: absolute;
   transform: translate(-50%, -50%);
-  z-index: 6;
-  padding: 2px 8px;
+  z-index: 22;
+  padding: 2px 9px;
   border-radius: 999px;
-  border: 1px solid var(--cp-line);
-  background: color-mix(in srgb, var(--cp-surface) 94%, transparent);
-  color: var(--cp-text);
+  border: 1px solid var(--cp-vermilion);
+  background: var(--cp-surface);
+  color: var(--cp-ink);
   font-size: 10.5px;
   line-height: 1.35;
   white-space: nowrap;
   pointer-events: none;
-  box-shadow: 0 4px 12px -4px rgba(0, 0, 0, 0.12);
-  transition: opacity 180ms ease, border-color 180ms ease;
+  box-shadow: 0 6px 16px -6px rgba(0, 0, 0, 0.18);
 }
 
-.cp-arc-callout.is-active {
-  z-index: 22;
-  border-color: var(--cp-vermilion);
-  background: var(--cp-surface);
-  color: var(--cp-ink);
+.cp-arc-callout.is-bridge {
+  z-index: 12;
+  border-color: color-mix(in srgb, var(--cp-vermilion) 52%, var(--cp-line));
+  font-weight: 500;
+  letter-spacing: 0.06em;
 }
 
-.cp-arc-callout.is-dimmed {
-  opacity: 0.16;
-}
-
-.cp-lineage-reason {
-  color: var(--cp-text);
-  font-size: 11.5px;
-  max-width: 360px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-/* Elevated Monument Plaques */
+/* Foreshortened 3D Terrace Monument Plaques */
 .cp-monument {
   position: absolute;
   transform: translate(-50%, -50%);
   z-index: 10;
   display: flex;
   flex-direction: column;
-  padding: 6px 6px 9px;
-  border-radius: 9px;
+  padding: 5px 5px 7px;
+  border-radius: 8px;
   border: 1px solid var(--cp-line);
   background: var(--cp-surface);
   color: var(--cp-ink);
   text-align: left;
   box-shadow: var(--cp-shadow);
   cursor: pointer;
+  transform-style: preserve-3d;
   transition:
     opacity 200ms ease,
     border-color 180ms ease,
     box-shadow 220ms ease,
-    translate 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Receding canyon walls subtly angle toward the foreground viewer */
+.cp-monument:not(.is-core) {
+  transform: translate(-50%, -50%) rotateY(-4deg);
 }
 
 .cp-monument.is-thought {
-  border-top: 2px solid color-mix(in srgb, var(--cp-vermilion) 65%, transparent);
+  border-top: 2px solid color-mix(in srgb, var(--cp-vermilion) 68%, transparent);
 }
 
 .cp-monument.is-engineering {
-  border-top: 2px solid color-mix(in srgb, var(--cp-pine) 72%, transparent);
+  border-top: 2px solid color-mix(in srgb, var(--cp-pine) 74%, transparent);
 }
 
+/* Commanding Foreground Present Summit Plaques (a1 & a2) */
 .cp-monument.is-core {
-  padding: 8px 8px 11px;
+  z-index: 16;
+  padding: 9px 10px 10px;
+  border-radius: 11px;
   border-color: var(--cp-line-strong);
-  border-top: 2.5px solid var(--cp-vermilion);
+  border-top: 3px solid var(--cp-vermilion);
+  box-shadow: var(--cp-shadow-core);
 }
 
 .cp-monument:hover,
 .cp-monument:focus-visible,
 .cp-monument.is-hovered {
-  z-index: 20;
-  border-color: var(--cp-line-strong);
+  z-index: 26;
+  border-color: var(--cp-vermilion);
   box-shadow: var(--cp-shadow-hover);
-  translate: 0 -5px;
+  transform: translate(-50%, calc(-50% - 5px)) rotateY(0deg);
   outline: none;
 }
 
-.cp-monument.is-linked {
-  z-index: 16;
+.cp-monument.is-linked,
+.cp-monument.is-era-focus {
+  z-index: 20;
   border-color: var(--cp-line-strong);
 }
 
-.cp-monument.is-dimmed {
-  opacity: 0.26;
+.cp-vantage-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 9.5px;
+  letter-spacing: 0.1em;
+  color: var(--cp-vermilion);
+  margin-bottom: 5px;
+  white-space: nowrap;
+}
+
+.cp-vantage-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--cp-vermilion);
+  flex: none;
+}
+
+.cp-step-badge {
+  position: absolute;
+  top: -9px;
+  right: 8px;
+  z-index: 5;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--cp-ink);
+  color: var(--cp-surface);
+  font-family: ui-monospace, monospace;
+  font-size: 9.5px;
+  letter-spacing: 0.06em;
+  pointer-events: none;
 }
 
 .cp-monument-visual {
   width: 100%;
-  aspect-ratio: 16 / 10;
+  flex: 1 1 auto;
+  min-height: 0;
   overflow: hidden;
   border-radius: 5px;
   background: var(--cp-bg-deep);
@@ -266,7 +312,7 @@
 }
 
 .cp-monument.is-core .cp-monument-visual {
-  padding: 4px;
+  padding: 3px;
   background: #e1d9cb;
 }
 
@@ -285,16 +331,17 @@
 .cp-monument-body {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  padding: 7px 4px 0;
+  gap: 1px;
+  padding: 5px 3px 0;
+  flex: none;
 }
 
 .cp-monument-body h2 {
   margin: 0;
   font-family: var(--font-bear-heading);
   font-weight: 400;
-  font-size: 13.5px;
-  line-height: 1.25;
+  font-size: 13px;
+  line-height: 1.24;
   color: var(--cp-ink);
   white-space: nowrap;
   overflow: hidden;
@@ -302,31 +349,85 @@
 }
 
 .cp-monument.is-core .cp-monument-body h2 {
-  font-size: 15px;
+  font-size: 15.5px;
+}
+
+.cp-monument.is-era-1 .cp-monument-body h2,
+.cp-monument.is-era-0 .cp-monument-body h2 {
+  font-size: 11.5px;
 }
 
 .cp-monument-body p {
   margin: 0;
-  font-size: 11px;
-  line-height: 1.35;
+  font-size: 10.5px;
+  line-height: 1.3;
   color: var(--cp-muted);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-/* Bottom 1-Line Causal Lineage Bar */
+.cp-monument.is-core .cp-monument-body p {
+  font-size: 11.5px;
+}
+
+.cp-monument.is-era-1 .cp-monument-body p,
+.cp-monument.is-era-0 .cp-monument-body p {
+  font-size: 10px;
+}
+
+/* Built-In Retrospective Trait Lenses (↩ 溯源棱镜) on Present Summit Cards */
+.cp-lens-row {
+  display: flex;
+  gap: 5px;
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--cp-line);
+  flex: none;
+}
+
+.cp-lens-chip {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 3px 6px;
+  border-radius: 6px;
+  border: 1px solid var(--cp-line);
+  background: var(--cp-bg);
+  color: var(--cp-text);
+  font-size: 10.5px;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease;
+}
+
+.cp-lens-chip:hover,
+.cp-lens-chip.is-active {
+  border-color: var(--cp-vermilion);
+  background: color-mix(in srgb, var(--cp-vermilion) 10%, var(--cp-surface));
+  color: var(--cp-ink);
+}
+
+.cp-lens-chip.is-pinned {
+  background: var(--cp-vermilion);
+  border-color: var(--cp-vermilion);
+  color: #fbf9f4;
+}
+
+/* Bottom Retrospective Narration & Era Scrubber Bar */
 .cp-lineage-bar {
   position: absolute;
   left: 50%;
-  bottom: 16px;
+  bottom: 14px;
   transform: translateX(-50%);
   z-index: 30;
   max-width: calc(100vw - 140px);
-  padding: 8px 18px;
+  padding: 7px 16px;
   border-radius: 999px;
   border: 1px solid var(--cp-line);
-  background: color-mix(in srgb, var(--cp-surface) 92%, transparent);
+  background: color-mix(in srgb, var(--cp-surface) 95%, transparent);
   box-shadow: 0 8px 24px -12px rgba(0, 0, 0, 0.16);
   font-size: 12px;
   white-space: nowrap;
@@ -334,22 +435,73 @@
   text-overflow: ellipsis;
 }
 
-.cp-lineage-idle,
-.cp-lineage-active {
+.cp-lineage-active,
+.cp-scrubber {
   display: inline-flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
 }
 
-.cp-legend-item {
+.cp-scrubber-steps {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 3px;
+}
+
+.cp-scrubber-btn {
+  padding: 3px 9px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--cp-muted);
+  font-size: 11px;
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.cp-scrubber-btn:hover {
   color: var(--cp-ink);
 }
 
-.cp-idle-sep,
-.cp-idle-hint {
+.cp-scrubber-btn.is-active {
+  background: var(--cp-ink);
+  color: var(--cp-surface);
+}
+
+.cp-scrubber-note,
+.cp-lineage-reason {
+  color: var(--cp-text);
+  font-size: 11.5px;
+  max-width: 560px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cp-lineage-tag {
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--cp-vermilion);
+  color: #fbf9f4;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+}
+
+.cp-bar-reset {
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--cp-line-strong);
+  background: var(--cp-bg);
+  color: var(--cp-ink);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.cp-bar-reset:hover {
+  border-color: var(--cp-vermilion);
+  color: var(--cp-vermilion);
+}
+
+.cp-idle-sep {
   color: var(--cp-muted);
 }
 
@@ -379,7 +531,7 @@
 }
 
 /* ============================================================================
- * Visual-First Causal Curatorial Drawer
+ * Visual-First Retrospective Curatorial Drawer
  * ============================================================================ */
 .cp-drawer-backdrop {
   position: fixed;
@@ -450,7 +602,7 @@
 
 .cp-drawer-body {
   display: grid;
-  grid-template-columns: minmax(0, 1.4fr) minmax(300px, 1fr);
+  grid-template-columns: minmax(0, 1.35fr) minmax(320px, 1fr);
   gap: 28px;
   padding: 24px;
   overflow-y: auto;
@@ -540,7 +692,7 @@
 .cp-drawer-info {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 16px;
 }
 
 .cp-info-block {
@@ -554,6 +706,40 @@
   font-size: 11px;
   letter-spacing: 0.1em;
   color: var(--cp-muted);
+}
+
+.cp-path-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.cp-path-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cp-path-pill {
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--cp-line);
+  background: var(--cp-bg);
+  color: var(--cp-text);
+  font-size: 11.5px;
+  cursor: pointer;
+}
+
+.cp-path-pill.is-current {
+  background: var(--cp-vermilion);
+  border-color: var(--cp-vermilion);
+  color: #fbf9f4;
+}
+
+.cp-path-sep {
+  color: var(--cp-muted);
+  font-size: 11px;
 }
 
 .cp-info-shift {
@@ -636,16 +822,46 @@
 }
 
 /* ============================================================================
- * Mobile Causal Timeline (<= 860px)
+ * Mobile Retrospective Flow (<= 860px): PRESENT AT TOP -> Look Back to 2023
  * ============================================================================ */
 .cp-mobile-flow {
   height: 100%;
   overflow-y: auto;
-  padding: 70px 14px 116px;
+  padding: 68px 14px 118px;
   display: flex;
   flex-direction: column;
   gap: 10px;
   user-select: text;
+}
+
+.cp-mobile-vantage-head {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-bottom: 4px;
+}
+
+.cp-mobile-lens-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.cp-mobile-lens-bar .cp-lens-chip {
+  flex: 0 1 auto;
+  padding: 5px 10px;
+  font-size: 11px;
+}
+
+.cp-mobile-lens-summary {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--cp-text);
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid color-mix(in srgb, var(--cp-vermilion) 32%, var(--cp-line));
+  background: var(--cp-surface);
 }
 
 .cp-mobile-connector {
@@ -658,7 +874,7 @@
 }
 
 .cp-mobile-arrow {
-  font-size: 16px;
+  font-size: 15px;
   line-height: 1;
 }
 
@@ -701,6 +917,11 @@
   color: var(--cp-ink);
   text-align: left;
   box-shadow: var(--cp-shadow);
+  transition: opacity 180ms ease;
+}
+
+.cp-mobile-card.is-dimmed {
+  opacity: 0.24;
 }
 
 .cp-mobile-card.is-thought {
@@ -713,6 +934,11 @@
 
 .cp-mobile-card.is-core {
   border-top: 2.5px solid var(--cp-vermilion);
+}
+
+.cp-mobile-card .cp-monument-visual {
+  aspect-ratio: 16 / 10;
+  flex: none;
 }
 
 .cp-mobile-track {
