@@ -5,6 +5,7 @@ import { LoginPage, type AccountTier } from "./components/LoginPage";
 import { AdminPage } from "./components/AdminPage";
 import { FountHomePage } from "./components/FountHomePage";
 import { PersonalProjectsPage } from "./components/PersonalProjectsPage";
+import { PrivateVault } from "./components/PrivateVault";
 import type { SiteTab } from "./lib/site-shell";
 import { OneAgentProductPage } from "./components/OneAgentProductPage";
 import { ProjectDetailModal } from "./components/ProjectDetailModal";
@@ -109,7 +110,7 @@ import {
 } from "./lib/projects";
 import type { PortfolioProject, ProjectsSnapshot } from "./types";
 
-type RootView = "home" | "projects" | "blog" | "login" | "about";
+type RootView = "home" | "projects" | "blog" | "login" | "about" | "vault";
 type UnlockStorageMode = "remote" | "local" | "loading" | "idle";
 type ThemeMode = "day" | "night";
 const BLOG_INITIAL_RENDER_COUNT = 18;
@@ -828,22 +829,29 @@ function defaultSelection(
   return selectionPool.slice(0, 9).map((project) => project.slug);
 }
 
-function toRootView(raw: string | null, pathname: string): RootView {
+function toRootView(params: URLSearchParams, pathname: string): RootView {
+  const raw = params.get("view");
+  const projectLink = ["share", "project", "unlock", "checkout_slug"].some(key => params.get(key));
+  const articleLink = normalizeBlogArticleId(params.get("article")) || params.get("share");
+  if (parseShowSlugs(params.get("show")).length) return "projects";
   if (pathname === "/projects" || pathname === "/projects/") {
-    return "projects";
+    return projectLink ? "projects" : "home";
   }
   if (pathname === "/blog" || pathname === "/blog/") {
-    return "blog";
+    return articleLink ? "blog" : "home";
   }
   if (pathname === "/login" || pathname === "/login/") {
     return "login";
   }
+  if (pathname === "/vault" || pathname === "/vault/") {
+    return import.meta.env.DEV ? "vault" : "home";
+  }
 
   if (raw === "projects" || raw === "portfolio") {
-    return "projects";
+    return projectLink ? "projects" : "home";
   }
   if (raw === "blog") {
-    return "blog";
+    return articleLink ? "blog" : "home";
   }
   if (raw === "login") {
     return "login";
@@ -851,8 +859,10 @@ function toRootView(raw: string | null, pathname: string): RootView {
   if (raw === "about") {
     return "about";
   }
+  if (raw === "vault") {
+    return import.meta.env.DEV ? "vault" : "home";
+  }
 
-  // The root and retired section routes open the two-card entrance.
   return "home";
 }
 
@@ -914,6 +924,8 @@ function relativeRootHref(view: RootView, lang: Lang) {
     url.pathname = "/projects";
   } else if (view === "blog") {
     url.pathname = "/blog";
+  } else if (view === "vault") {
+    url.pathname = "/vault";
   } else if (view === "login") {
     url.searchParams.set("view", "login");
   } else if (view === "about") {
@@ -1024,9 +1036,7 @@ function App() {
   const initialShowSlugs = parseShowSlugs(params.get("show"));
   /** URL 上明确给了 ?show= 子集（分享、演示链接）：项目页只铺这一组，不铺全量。 */
   const hasExplicitShowSelection = initialShowSlugs.length > 0;
-  const initialRootView = initialShowSlugs.length
-    ? "projects"
-    : toRootView(params.get("view"), window.location.pathname);
+  const initialRootView = toRootView(params, window.location.pathname);
   // Legacy /minds deep link lands on the machine-minds direction.
   const initialBlogArticleId =
     normalizeBlogArticleId(params.get("article")) ??
@@ -1246,14 +1256,19 @@ function App() {
       return;
     }
 
+    if (rootView === "vault") {
+      document.title = lang === "zh" ? "私人全量档案金库 | wordm.us" : "Private Archive Vault | wordm.us";
+      return;
+    }
+
     if (rootView === "login") {
       return;
     }
 
     document.title =
       lang === "zh"
-        ? "会产生历史的数字世界 | wordm.us"
-        : "Digital Worlds That Make History | wordm.us";
+        ? "最后，是它自己走进来 · 生生的来路 | wordm.us"
+        : "Then the machine steps inside · The making of ShengSheng | wordm.us";
   }, [lang, rootView]);
 
   useEffect(() => {
@@ -1272,7 +1287,9 @@ function App() {
         ? "/projects"
         : rootView === "blog"
           ? "/blog"
-          : "/";
+          : rootView === "vault"
+            ? "/vault"
+            : "/";
 
     if (rootView === "login") {
       next.searchParams.set("view", "login");
@@ -1282,9 +1299,12 @@ function App() {
       next.searchParams.delete("view");
     }
 
-    // 关注方向现在是一页，旧的 area / mode 参数不再有意义。
     next.searchParams.delete("area");
-    next.searchParams.delete("mode");
+    if (rootView !== "home") {
+      next.searchParams.delete("mode");
+      next.searchParams.delete("node");
+      next.searchParams.delete("stratum");
+    }
 
     next.searchParams.set("lang", lang);
 
@@ -1298,6 +1318,10 @@ function App() {
       next.searchParams.set("article", activeBlogArticleId);
     } else {
       next.searchParams.delete("article");
+    }
+
+    if (rootView !== "home") {
+      next.searchParams.delete("box");
     }
 
     if (unlockTargetSlug && rootView !== "login") {
@@ -1319,7 +1343,7 @@ function App() {
       next.searchParams.delete("returnTo");
     }
 
-    window.history.replaceState({}, "", next);
+    window.history.replaceState(window.history.state, "", next);
   }, [
     rootView,
     lang,
@@ -1334,7 +1358,8 @@ function App() {
   useEffect(() => {
     const restoreRoute = () => {
       const params = new URLSearchParams(window.location.search);
-      setRootView(toRootView(params.get("view"), window.location.pathname));
+      setRootView(toRootView(params, window.location.pathname));
+      setActiveBlogArticleId(normalizeBlogArticleId(params.get("article")));
       setLang(resolveInitialLang(window.location));
       setSelectedProjectSlug(normalizeSlug(params.get("project")));
     };
@@ -3143,7 +3168,7 @@ function App() {
     setSelectedProjectSlug(visibleProjects[nextIndex]?.slug ?? null);
   }
 
-  function switchRootView(nextRootView: "home" | SiteTab) {
+  function switchRootView(nextRootView: "home" | SiteTab | "vault") {
     if (nextRootView === "blog" && !IN_SITE_BLOG_ENABLED) {
       window.location.assign(ARTICLES_SITE_URL);
       return;
@@ -3152,7 +3177,7 @@ function App() {
     if (nextRootView !== rootView) {
       const next = new URL(relativeRootHref(nextRootView, lang), window.location.origin);
       if (shareToken) next.searchParams.set("share", shareToken);
-      window.history.pushState({}, "", next);
+      window.history.pushState({ fromJourney: rootView === "home" && nextRootView === "blog" }, "", next);
       setRootView(nextRootView);
     }
 
@@ -3513,6 +3538,32 @@ function App() {
     );
   }
 
+  if (import.meta.env.DEV && rootView === "vault") {
+    const vaultReturnHref = relativeRootHref("vault", lang);
+    return (
+      <PrivateVault
+        lang={lang}
+        themeMode={themeMode}
+        onThemeToggle={() =>
+          setThemeMode((current) => (current === "night" ? "day" : "night"))
+        }
+        onLangChange={setLang}
+        authEnabled={authEnabled}
+        authLoading={authLoading}
+        authBusy={authBusy}
+        authRole={authRole}
+        userEmail={authUser?.email ?? null}
+        statusMessage={authStatusMessage}
+        projects={projects}
+        articles={blogArticles}
+        onLogin={handleAuthLogin}
+        onGoogleLogin={() => handleGoogleLogin(vaultReturnHref)}
+        onLogout={handleLogout}
+        onReturnPublic={() => switchRootView("home")}
+      />
+    );
+  }
+
   if (rootView === "login") {
     return (
       <LoginPage
@@ -3638,13 +3689,9 @@ function App() {
     );
   }
 
-  const deskSurface = rootView === "home"
-    ? "home"
-    : rootView === "projects" && !showsProjectCatalog
-      ? "projects"
-      : rootView === "blog"
-        ? "articles"
-        : null;
+  const deskSurface = rootView === "blog" ? "article"
+    : rootView === "home" || (rootView === "projects" && !showsProjectCatalog) ? "gallery"
+    : null;
 
   if (deskSurface) {
     return (
@@ -3660,18 +3707,23 @@ function App() {
           }
         >
           <PersonalProjectsPage
-            articles={blogArticles}
-            surface={deskSurface}
-            onArticleOpen={setActiveBlogArticleId}
-            onSurfaceChange={(surface) =>
-              switchRootView(surface === "articles" ? "blog" : surface)
-            }
+            article={deskSurface === "article" ? activeBlogArticle : null}
+            onArticleOpen={(id) => {
+              setActiveBlogArticleId(id);
+              switchRootView("blog");
+            }}
+            onReturn={() => {
+              if (window.history.state?.fromJourney) window.history.back();
+              else switchRootView("home");
+            }}
             lang={lang}
             themeMode={themeMode}
             onThemeToggle={() =>
               setThemeMode((current) => (current === "night" ? "day" : "night"))
             }
             onLangChange={setLang}
+            isAdmin={authRole === "admin"}
+            onOpenVault={import.meta.env.DEV ? () => switchRootView("vault") : undefined}
           />
         </FountHomePage>
         {projectDetailModal}
@@ -3691,23 +3743,6 @@ function App() {
           setThemeMode((current) => (current === "night" ? "day" : "night"))
         }
       >
-        {rootView === "projects" ? (
-          <PersonalProjectsPage
-            articles={blogArticles}
-            surface="projects"
-            onArticleOpen={setActiveBlogArticleId}
-            onSurfaceChange={(surface) =>
-              switchRootView(surface === "articles" ? "blog" : surface)
-            }
-            lang={lang}
-            themeMode={themeMode}
-            onThemeToggle={() =>
-              setThemeMode((current) => (current === "night" ? "day" : "night"))
-            }
-            onLangChange={setLang}
-          />
-        ) : null}
-
         {rootView === "projects" && showsProjectCatalog ? (
           <section
             className="fount-body-section projects-archive-section"

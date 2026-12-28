@@ -9,7 +9,7 @@ import { withSiteParams } from "../lib/lang-url";
  * 「人工的生命」最小的图形 —— 规则放进去、结构自己长出来，正好是这个标题在做的事。
  * 上面那格用强调色，其余跟文字同色；深浅两套主题都不用改这份标记。
  */
-function SiteLifeMark() {
+export function SiteLifeMark() {
   return (
     <svg className="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
       <rect className="is-seed" x="9" y="1.5" width="6" height="6" rx="1.2" />

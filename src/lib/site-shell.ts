@@ -3,7 +3,7 @@ import type { Lang } from "../i18n/lang";
 import { withSiteParams } from "./lang-url";
 
 /**
- * 站点外壳 / personal site shell — the two public entries.
+ * 站点外壳 / personal site shell.
  *
  * Kept out of `FountHomePage.tsx` so the component file stays fast-refresh
  * friendly.
@@ -11,22 +11,17 @@ import { withSiteParams } from "./lang-url";
 
 export type SiteTab = "projects" | "blog";
 
-export const SITE_TABS: SiteTab[] = ["projects", "blog"];
-
 export const CONTACT_EMAIL = "parsonjian@gmail.com";
 
 type SiteShellCopy = {
   /** 顶栏 / 页脚显示的站点标题（衬线体），不再是域名。 */
   brand: string;
-  nav: Record<SiteTab, string>;
-  navAria: string;
   langAria: string;
   themeToDayAria: string;
   themeToNightAria: string;
   railAria: string;
   socialAria: string;
   footerNavAria: string;
-  footerSections: string;
   footerNote: string;
   footerAbout: string;
   footerContact: string;
@@ -35,30 +30,24 @@ type SiteShellCopy = {
 export const SHELL_COPY: Record<Lang, SiteShellCopy> = {
   zh: {
     brand: "会产生历史的数字世界",
-    nav: { projects: "个人项目", blog: "博客" },
-    navAria: "主导航",
     langAria: "语言",
     themeToDayAria: "切换到白天模式",
     themeToNightAria: "切换到黑夜模式",
     railAria: "侧边栏",
     socialAria: "社交媒体",
     footerNavAria: "页脚导航",
-    footerSections: "栏目",
     footerNote: "构建能持续演化、留下后果的数字世界。",
     footerAbout: "关于",
     footerContact: "一起聊聊",
   },
   en: {
     brand: "Digital Worlds That Make History",
-    nav: { projects: "Projects", blog: "Writing" },
-    navAria: "Main navigation",
     langAria: "Language",
     themeToDayAria: "Switch to light mode",
     themeToNightAria: "Switch to dark mode",
     railAria: "Side rail",
     socialAria: "Social channels",
     footerNavAria: "Footer navigation",
-    footerSections: "Sections",
     footerNote:
       "Building digital worlds that evolve and retain the consequences of our actions.",
     footerAbout: "About",
