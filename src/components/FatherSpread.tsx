@@ -61,11 +61,11 @@ function writeProjectCard(key: string | null) {
 
 function readInitialFocalEra(): 0 | 1 | 2 | 3 | 4 {
   const stratum = new URLSearchParams(window.location.search).get("stratum");
-  if (stratum === "origins") return 0;
   if (stratum === "space-files") return 1;
   if (stratum === "perspective") return 2;
   if (stratum === "falsification") return 3;
-  return 4;
+  if (stratum === "convergence") return 4;
+  return 0;
 }
 
 function readRequestedNodeId(): CausalNodeId | null {
@@ -538,7 +538,7 @@ export function FatherSpread({
               <strong className="father-brand-name">{lang === "zh" ? "简永杰" : "Jian Yongjie"}</strong>
               <span className="father-brand-sub">
                 {surface === "home"
-                  ? (lang === "zh" ? "生生自述" : "ShengSheng in its own words")
+                  ? (lang === "zh" ? "生生的来路" : "The making of ShengSheng")
                   : (lang === "zh" ? "思想与工程探索" : "Thought & Engineering")}
               </span>
             </span>
