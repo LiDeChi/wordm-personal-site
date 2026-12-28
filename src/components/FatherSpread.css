@@ -642,10 +642,13 @@ body:has(.father-spread) .site-ai-chat { display: none; }
     padding-right: 8px;
     opacity: 0;
     visibility: hidden;
-    pointer-events: none;
-    transition: opacity 140ms ease;
+    transition: opacity 140ms ease, visibility 0s 140ms;
 }
-.father-side.is-social-open .father-social { opacity: 1; visibility: visible; pointer-events: auto; }
+@media (hover: hover) {
+    .father-side:has(.father-social-trigger:is(:hover, :focus-visible)) .father-social,
+    .father-social:is(:hover, :focus-within) { opacity: 1; visibility: visible; transition-delay: 0s; }
+}
+.father-side.is-social-open .father-social { opacity: 1; visibility: visible; transition-delay: 0s; }
 .father-spread .father-social .fount-social-links {
     display: flex;
     flex-direction: column;

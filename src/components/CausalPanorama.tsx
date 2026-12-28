@@ -1,15 +1,10 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   CAUSAL_EDGES,
-  CAUSAL_ERAS_RETROSPECTIVE,
   CAUSAL_LENSES,
-  CAUSAL_MONUMENTS,
+  CAUSAL_MONUMENTS as works,
   FINAL_VISION,
-  getLensById,
   getMonumentById,
-  traceCausalLineage,
-  type CausalEdge,
-  type CausalLensId,
   type CausalMonument,
   type CausalNodeId,
 } from "../data/causalLandscape";
@@ -29,1259 +24,321 @@ interface CausalPanoramaProps {
   onOpenArticle: (articleId: string) => void;
 }
 
-interface ProjectedNode {
-  monument: CausalMonument;
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-  depthRatio: number; // 1.0 = foreground Present, 0.0 = distant 2023 Origin
-  restAlpha: number;
+function Arrow({ back = false }: { back?: boolean }) {
+  return (
+    <svg width="25" height="20" viewBox="0 0 25 20" fill="none" stroke="currentColor"
+      strokeWidth="1.4" aria-hidden="true" style={{ transform: back ? "rotate(180deg)" : undefined }}>
+      <path d="M2 10h20m-7-7 7 7-7 7" />
+    </svg>
+  );
 }
 
-interface StageBounds {
-  safeLeft: number;
-  safeRight: number;
-  safeTop: number;
-  safeBottom: number;
-  safeW: number;
-  safeH: number;
-  isCompact: boolean;
+function RelatedWorks({ lang, onSelectNode }: Pick<CausalPanoramaProps, "lang" | "onSelectNode">) {
+  return (
+    <div className="cp-routes">
+      {CAUSAL_LENSES.map(({ question, nodes }) => (
+        <section key={question.en}>
+          <h3>{question[lang]}</h3>
+          <div>
+            {nodes.map((id, index) => (
+              <span key={id}>
+                {index > 0 && <span aria-hidden="true">←</span>}
+                <button type="button" onClick={() => onSelectNode(id)}>{getMonumentById(id).title[lang]}</button>
+              </span>
+            ))}
+          </div>
+        </section>
+      ))}
+    </div>
+  );
 }
 
-const TERRACE_SIZES_DESKTOP: Record<number, { w: number; h: number; alpha: number }> = {
-  4: { w: 276, h: 204, alpha: 1.0 },
-  3: { w: 206, h: 164, alpha: 0.95 },
-  2: { w: 180, h: 148, alpha: 0.9 },
-  1: { w: 162, h: 136, alpha: 0.84 },
-  0: { w: 148, h: 126, alpha: 0.78 },
-};
-
-const TERRACE_SIZES_COMPACT: Record<number, { w: number; h: number; alpha: number }> = {
-  4: { w: 248, h: 188, alpha: 1.0 },
-  3: { w: 186, h: 152, alpha: 0.95 },
-  2: { w: 164, h: 138, alpha: 0.9 },
-  1: { w: 148, h: 126, alpha: 0.84 },
-  0: { w: 136, h: 118, alpha: 0.78 },
-};
-
-const ERA_STEP_BADGE: Record<number, Record<Lang, string>> = {
-  4: { zh: "2026.12", en: "Dec 2026" },
-  3: { zh: "深秋", en: "Late Aut" },
-  2: { zh: "夏秋", en: "Sum 2026" },
-  1: { zh: "春", en: "Spr 2026" },
-  0: { zh: "2023", en: "2023" },
-};
-
-function clamp(v: number, min: number, max: number) {
-  return Math.min(max, Math.max(min, v));
-}
-
-function getStageBounds(width: number, height: number): StageBounds {
-  const safeLeft = Math.max(24, width * 0.022);
-  const safeRight = width - 76;
-  const safeTop = 64;
-  const safeBottom = height - 72;
-  const safeW = Math.max(640, safeRight - safeLeft);
-  const safeH = Math.max(460, safeBottom - safeTop);
-  const isCompact = width < 1360 || height < 840;
-  return { safeLeft, safeRight, safeTop, safeBottom, safeW, safeH, isCompact };
-}
-
-function quadBezierPoint(
-  p0x: number,
-  p0y: number,
-  cpx: number,
-  cpy: number,
-  p1x: number,
-  p1y: number,
-  t: number,
-) {
-  const mt = 1 - t;
-  return {
-    x: mt * mt * p0x + 2 * mt * t * cpx + t * t * p1x,
-    y: mt * mt * p0y + 2 * mt * t * cpy + t * t * p1y,
-  };
-}
-
-function quadBezierTangent(
-  p0x: number,
-  p0y: number,
-  cpx: number,
-  cpy: number,
-  p1x: number,
-  p1y: number,
-  t: number,
-) {
-  return {
-    dx: 2 * (1 - t) * (cpx - p0x) + 2 * t * (p1x - cpx),
-    dy: 2 * (1 - t) * (cpy - p0y) + 2 * t * (p1y - cpy),
-  };
-}
-
-function computeLayout(
-  width: number,
-  height: number,
-  parallaxX: number,
-  parallaxY: number,
-  focalEra: number,
-): Map<CausalNodeId, ProjectedNode> {
-  const bounds = getStageBounds(width, height);
-  const sizeTable = bounds.isCompact ? TERRACE_SIZES_COMPACT : TERRACE_SIZES_DESKTOP;
-
-  const map = new Map<CausalNodeId, ProjectedNode>();
-  for (const m of CAUSAL_MONUMENTS) {
-    const spec = sizeTable[m.eraIndex];
-    const depthRatio = m.eraIndex / 4; // 1.0 = foreground, 0.0 = horizon
-    // Foreground moves slightly more with cursor than distant horizon for true 3D parallax
-    const parallaxScale = 0.28 + depthRatio * 0.92;
-    const isFocusedEra = m.eraIndex === focalEra && focalEra !== 4;
-    const liftY = isFocusedEra ? -8 : 0;
-
-    const x = bounds.safeLeft + m.nx * bounds.safeW - parallaxX * 14 * parallaxScale;
-    const y = bounds.safeTop + m.ny * bounds.safeH - parallaxY * 9 * parallaxScale + liftY;
-
-    map.set(m.id, {
-      monument: m,
-      x,
-      y,
-      width: spec.w,
-      height: spec.h,
-      depthRatio,
-      restAlpha: spec.alpha,
-    });
-  }
-  return map;
-}
-
-function edgeControlPoint(a: ProjectedNode, b: ProjectedNode) {
-  const mx = (a.x + b.x) * 0.5;
-  const my = (a.y + b.y) * 0.5;
-  const dx = b.x - a.x;
-  const dy = b.y - a.y;
-
-  // Dual-core vertical bridge (a1 <-> a2)
-  if (Math.abs(dx) < 35) {
-    return { x: mx, y: my };
-  }
-  // Long multi-terrace arcs bow cleanly through the open central valley
-  if (Math.abs(dx) > 420) {
-    const valleyBias = a.monument.track === "engineering" || b.monument.track === "core" ? -26 : 26;
-    return { x: mx, y: my + valleyBias };
-  }
-  // Same-ridge receding arcs bow subtly outward along the canyon walls
-  if (a.monument.track === b.monument.track) {
-    const bow = a.monument.track === "thought" ? -28 : 28;
-    return { x: mx, y: my + bow };
-  }
-  return {
-    x: mx + dy * 0.05,
-    y: my - dx * 0.05,
-  };
-}
-
-function drawRetrospectiveRelief(
-  canvas: HTMLCanvasElement,
-  nodes: Map<CausalNodeId, ProjectedNode>,
-  activeEdges: Set<string>,
-  hasTrace: boolean,
-  focalEra: number,
-  parallaxX: number,
-  parallaxY: number,
-) {
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return;
-
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const w = canvas.clientWidth;
-  const h = canvas.clientHeight;
-  if (!w || !h) return;
-
-  const targetW = Math.round(w * dpr);
-  const targetH = Math.round(h * dpr);
-  if (canvas.width !== targetW || canvas.height !== targetH) {
-    canvas.width = targetW;
-    canvas.height = targetH;
-  }
-
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ctx.clearRect(0, 0, w, h);
-
-  const bounds = getStageBounds(w, h);
-  const isNight = document.documentElement.getAttribute("data-theme") === "night";
-  const inkRgb = isNight ? "236, 234, 226" : "30, 33, 30";
-  const vermilionRgb = isNight ? "223, 97, 70" : "194, 66, 41";
-  const pineRgb = isNight ? "122, 176, 156" : "45, 98, 82";
-
-  // Single Vanishing Point at upper-right distant horizon for atmospheric light only
-  const vpX = bounds.safeLeft + bounds.safeW * 1.24 - parallaxX * 34;
-  const vpY = bounds.safeTop + bounds.safeH * 0.11 - parallaxY * 20;
-
-  ctx.save();
-
-  // 1. Warm Radial Atmospheric Horizon Mist around VP
-  const mist = ctx.createRadialGradient(vpX, vpY, 12, vpX, vpY, bounds.safeW * 0.62);
-  if (isNight) {
-    mist.addColorStop(0, "rgba(218, 178, 122, 0.08)");
-    mist.addColorStop(0.5, "rgba(122, 176, 156, 0.025)");
-    mist.addColorStop(1, "rgba(17, 19, 17, 0)");
-  } else {
-    mist.addColorStop(0, "rgba(255, 252, 244, 0.78)");
-    mist.addColorStop(0.55, "rgba(243, 239, 231, 0.2)");
-    mist.addColorStop(1, "rgba(243, 239, 231, 0)");
-  }
-  ctx.fillStyle = mist;
-  ctx.fillRect(0, 0, w, h);
-
-  // 2. Pure Stepped Architectural Paper/Stone Terrace Planes (Back Era 1 -> Front Era 4)
-  // Step edges sit cleanly IN THE OPEN GAPS between columns — ZERO wireframes, ZERO gridlines!
-  const plinthLeft = bounds.safeLeft - 8;
-  const slabs: ReadonlyArray<{
-    era: number;
-    rightNx: number;
-    topPad: number;
-    botPad: number;
-    dayFill: string;
-    nightFill: string;
-    shadowW: number;
-    dayShadow: number;
-    nightShadow: number;
-    bevelAlpha: number;
-  }> = [
-    {
-      era: 1,
-      rightNx: 0.832,
-      topPad: 44,
-      botPad: 68,
-      dayFill: "rgba(246, 241, 232, 0.62)",
-      nightFill: "rgba(23, 26, 23, 0.72)",
-      shadowW: 22,
-      dayShadow: 0.055,
-      nightShadow: 0.22,
-      bevelAlpha: 0.06,
-    },
-    {
-      era: 2,
-      rightNx: 0.668,
-      topPad: 34,
-      botPad: 46,
-      dayFill: "rgba(249, 245, 237, 0.72)",
-      nightFill: "rgba(26, 29, 26, 0.78)",
-      shadowW: 26,
-      dayShadow: 0.065,
-      nightShadow: 0.25,
-      bevelAlpha: 0.07,
-    },
-    {
-      era: 3,
-      rightNx: 0.478,
-      topPad: 24,
-      botPad: 24,
-      dayFill: "rgba(252, 249, 243, 0.82)",
-      nightFill: "rgba(29, 33, 29, 0.84)",
-      shadowW: 32,
-      dayShadow: 0.08,
-      nightShadow: 0.28,
-      bevelAlpha: 0.085,
-    },
-    {
-      era: 4,
-      rightNx: 0.258,
-      topPad: 14,
-      botPad: 4,
-      dayFill: "rgba(255, 253, 249, 0.94)",
-      nightFill: "rgba(34, 38, 34, 0.92)",
-      shadowW: 42,
-      dayShadow: 0.11,
-      nightShadow: 0.36,
-      bevelAlpha: 0.14,
-    },
+function WorkDetail({ work, lang, onSelectNode, onOpenProject, onOpenArticle }: CausalPanoramaProps & { work: CausalMonument }) {
+  const [index, setIndex] = useState(0);
+  const [zoomHost, setZoomHost] = useState<HTMLDialogElement | null>(null);
+  const zoomButton = useRef<HTMLButtonElement>(null);
+  const frame = work.gallery[index];
+  const zh = lang === "zh";
+  const groups = [
+    { title: zh ? "一起在做" : "Alongside this", links: CAUSAL_EDGES.filter(e => e.bidirectional && (e.from === work.id || e.to === work.id)) },
+    { title: zh ? "从哪里来" : "What led here", links: CAUSAL_EDGES.filter(e => !e.bidirectional && e.to === work.id) },
+    { title: zh ? "后来做了什么" : "What came next", links: CAUSAL_EDGES.filter(e => !e.bidirectional && e.from === work.id) },
   ];
 
-  for (const slab of slabs) {
-    const depthRatio = slab.era / 4;
-    const rightX = bounds.safeLeft + slab.rightNx * bounds.safeW - parallaxX * (4 + depthRatio * 7);
-    const topY = bounds.safeTop + slab.topPad;
-    const botY = bounds.safeBottom - slab.botPad;
-    const slabH = Math.max(120, botY - topY);
-    const isFocused = focalEra === slab.era;
-
-    // Soft cast shadow falling off the terrace cliff onto the deeper terrace to its right
-    const shGrad = ctx.createLinearGradient(rightX, 0, rightX + slab.shadowW, 0);
-    shGrad.addColorStop(
-      0,
-      `rgba(${isNight ? "0, 0, 0" : "30, 26, 20"}, ${isNight ? slab.nightShadow : slab.dayShadow})`,
-    );
-    shGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
-    ctx.fillStyle = shGrad;
-    ctx.fillRect(rightX, topY + 8, slab.shadowW, slabH - 16);
-
-    // Tonal terrace plane slab
-    ctx.fillStyle = isNight ? slab.nightFill : slab.dayFill;
-    ctx.beginPath();
-    ctx.roundRect(plinthLeft, topY, rightX - plinthLeft, slabH, [14, 14, 14, 14]);
-    ctx.fill();
-
-    // Subtle architectural right bevel rim (warms gently in vermilion when this terrace is focused)
-    ctx.strokeStyle = isFocused
-      ? `rgba(${vermilionRgb}, ${isNight ? 0.42 : 0.34})`
-      : `rgba(${inkRgb}, ${slab.bevelAlpha})`;
-    ctx.lineWidth = isFocused ? 1.4 : 1;
-    ctx.beginPath();
-    ctx.moveTo(rightX, topY + 12);
-    ctx.lineTo(rightX, botY - 12);
-    ctx.stroke();
-  }
-
-  // 3. Quiet 1px vertical coupling hairline between Present Dual Core (a1 <-> a2), NO arrowheads
-  const a1 = nodes.get("a1");
-  const a2 = nodes.get("a2");
-  if (a1 && a2) {
-    const bridgeAlpha = hasTrace && !activeEdges.has("a1-a2") ? 0.14 : 0.34;
-    ctx.strokeStyle = `rgba(${vermilionRgb}, ${bridgeAlpha})`;
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(a1.x, a1.y + a1.height * 0.5);
-    ctx.lineTo(a2.x, a2.y - a2.height * 0.5);
-    ctx.stroke();
-  }
-
-  // 4. On-Demand Causal Threads ONLY (ZERO spiderweb wires at rest!)
-  // - When hasTrace === true: draw ONLY activeEdges (zero ghost lines!)
-  // - When !hasTrace && focalEra !== 4: draw ONLY direct causal bridges entering/leaving focalEra
-  const edgesToDraw = hasTrace
-    ? CAUSAL_EDGES.filter((e) => !e.bidirectional && activeEdges.has(e.id))
-    : focalEra !== 4
-      ? CAUSAL_EDGES.filter((e) => {
-          if (e.bidirectional) return false;
-          const a = nodes.get(e.from);
-          const b = nodes.get(e.to);
-          return Boolean(a && b && (a.monument.eraIndex === focalEra || b.monument.eraIndex === focalEra));
-        })
-      : [];
-
-  for (const edge of edgesToDraw) {
-    const a = nodes.get(edge.from);
-    const b = nodes.get(edge.to);
-    if (!a || !b) continue;
-
-    const cp = edgeControlPoint(a, b);
-    const isCross = a.monument.track !== b.monument.track;
-    const rgb =
-      a.monument.track === "core" || b.monument.track === "core"
-        ? vermilionRgb
-        : a.monument.track === "thought" && !isCross
-          ? vermilionRgb
-          : a.monument.track === "engineering" && !isCross
-            ? pineRgb
-            : isNight
-              ? "218, 178, 122"
-              : "152, 88, 44";
-
-    const coreAlpha = hasTrace ? 0.86 : 0.62;
-
-    // Soft luminous under-stroke
-    ctx.strokeStyle = `rgba(${rgb}, ${(hasTrace ? 0.13 : 0.08).toFixed(3)})`;
-    ctx.lineWidth = hasTrace ? 6 : 4.5;
-    ctx.lineCap = "round";
-    ctx.beginPath();
-    ctx.moveTo(a.x, a.y);
-    ctx.quadraticCurveTo(cp.x, cp.y, b.x, b.y);
-    ctx.stroke();
-
-    // Crisp 1.8px core causal thread
-    ctx.strokeStyle = `rgba(${rgb}, ${coreAlpha.toFixed(3)})`;
-    ctx.lineWidth = hasTrace ? 1.8 : 1.4;
-    ctx.beginPath();
-    ctx.moveTo(a.x, a.y);
-    ctx.quadraticCurveTo(cp.x, cp.y, b.x, b.y);
-    ctx.stroke();
-
-    // Refined small open directional chevron mid-span (cleanly outside card borders)
-    const dist = Math.hypot(b.x - a.x, b.y - a.y);
-    const targetPad = Math.max(b.width, b.height) * 0.54 + 10;
-    const arrowT = clamp(1 - targetPad / Math.max(dist, 1), 0.52, 0.78);
-    const pt = quadBezierPoint(a.x, a.y, cp.x, cp.y, b.x, b.y, arrowT);
-    const tan = quadBezierTangent(a.x, a.y, cp.x, cp.y, b.x, b.y, arrowT);
-    const angle = Math.atan2(tan.dy, tan.dx);
-    const headLen = 6.5;
-
-    ctx.strokeStyle = `rgba(${rgb}, ${Math.min(1, coreAlpha + 0.1).toFixed(3)})`;
-    ctx.lineWidth = 1.6;
-    ctx.beginPath();
-    ctx.moveTo(pt.x - headLen * Math.cos(angle - 0.52), pt.y - headLen * Math.sin(angle - 0.52));
-    ctx.lineTo(pt.x, pt.y);
-    ctx.lineTo(pt.x - headLen * Math.cos(angle + 0.52), pt.y - headLen * Math.sin(angle + 0.52));
-    ctx.stroke();
-  }
-
-  ctx.restore();
-}
-
-export function CausalPanorama({
-  lang,
-  activeNodeId,
-  initialFocalEra = 4,
-  onSelectNode,
-  onOpenProject,
-  onOpenArticle,
-}: CausalPanoramaProps) {
-  const stageRef = useRef<HTMLDivElement>(null);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const lastDrawKeyRef = useRef("");
-  const parallaxTargetRef = useRef({ x: 0, y: 0 });
-  const parallaxCurrentRef = useRef({ x: 0, y: 0 });
-  const rafRef = useRef<number | null>(null);
-  const wheelAccumRef = useRef(0);
-  const lastWheelStepRef = useRef(0);
-
-  const [size, setSize] = useState(() => ({
-    w: typeof window !== "undefined" ? window.innerWidth : 1440,
-    h: typeof window !== "undefined" ? window.innerHeight : 900,
-  }));
-  const [parallax, setParallax] = useState({ x: 0, y: 0 });
-  const [hoveredId, setHoveredId] = useState<CausalNodeId | null>(null);
-  const [hoveredLensId, setHoveredLensId] = useState<CausalLensId | null>(null);
-  const [pinnedLensId, setPinnedLensId] = useState<CausalLensId | null>(null);
-  const [focalEra, setFocalEra] = useState<0 | 1 | 2 | 3 | 4>(initialFocalEra);
-  const [galleryIndex, setGalleryIndex] = useState(0);
-  const [lightboxOpen, setLightboxOpen] = useState(false);
-
-  const isMobile = size.w <= 860;
-  const activeLensId = hoveredLensId ?? pinnedLensId;
-  const activeLens = useMemo(() => (activeLensId ? getLensById(activeLensId) : null), [activeLensId]);
-
-  useEffect(() => {
-    const onResize = () => setSize({ w: window.innerWidth, h: window.innerHeight });
-    window.addEventListener("resize", onResize, { passive: true });
-    return () => window.removeEventListener("resize", onResize);
-  }, []);
-
-  // Compute full multi-hop transitive lineage (NEVER 1-hop blackout!)
-  const { activeNodes, activeEdges, hasTrace, upstreamList, downstreamList } = useMemo(() => {
-    const nodes = new Set<CausalNodeId>();
-    const edges = new Set<string>();
-    const upList: CausalMonument[] = [];
-    const downList: CausalMonument[] = [];
-
-    if (activeLens) {
-      for (const n of activeLens.nodes) nodes.add(n);
-      for (const e of activeLens.edges) edges.add(e);
-      return { activeNodes: nodes, activeEdges: edges, hasTrace: true, upstreamList: upList, downstreamList: downList };
-    }
-
-    if (hoveredId) {
-      const trace = traceCausalLineage(hoveredId);
-      nodes.add(hoveredId);
-      for (const n of trace.upstreamNodes) nodes.add(n);
-      for (const n of trace.downstreamNodes) nodes.add(n);
-      for (const e of trace.upstreamEdges) edges.add(e);
-      for (const e of trace.downstreamEdges) edges.add(e);
-
-      const sortedUp = Array.from(trace.upstreamNodes)
-        .map(getMonumentById)
-        .sort((a, b) => a.eraIndex - b.eraIndex);
-      const sortedDown = Array.from(trace.downstreamNodes)
-        .map(getMonumentById)
-        .sort((a, b) => a.eraIndex - b.eraIndex);
-
-      return {
-        activeNodes: nodes,
-        activeEdges: edges,
-        hasTrace: true,
-        upstreamList: sortedUp,
-        downstreamList: sortedDown,
-      };
-    }
-
-    return { activeNodes: nodes, activeEdges: edges, hasTrace: false, upstreamList: upList, downstreamList: downList };
-  }, [activeLens, hoveredId]);
-
-  const projectedNodes = useMemo(
-    () => computeLayout(size.w, size.h, parallax.x, parallax.y, focalEra),
-    [focalEra, parallax.x, parallax.y, size.h, size.w],
-  );
-
-  // Smooth zero-idle parallax loop
-  useEffect(() => {
-    if (isMobile) return;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let running = true;
-
-    const tick = () => {
-      if (!running) return;
-      const dx = parallaxTargetRef.current.x - parallaxCurrentRef.current.x;
-      const dy = parallaxTargetRef.current.y - parallaxCurrentRef.current.y;
-      if (Math.abs(dx) > 0.002 || Math.abs(dy) > 0.002) {
-        parallaxCurrentRef.current.x += dx * (reduced ? 1 : 0.12);
-        parallaxCurrentRef.current.y += dy * (reduced ? 1 : 0.12);
-        setParallax({ x: parallaxCurrentRef.current.x, y: parallaxCurrentRef.current.y });
-      }
-      rafRef.current = window.requestAnimationFrame(tick);
-    };
-
-    rafRef.current = window.requestAnimationFrame(tick);
-    return () => {
-      running = false;
-      if (rafRef.current !== null) window.cancelAnimationFrame(rafRef.current);
-    };
-  }, [isMobile]);
-
-  // Redraw canvas ONLY when geometry, trace state, focalEra, viewport, or theme changes
-  useEffect(() => {
-    if (isMobile || !canvasRef.current) return;
-    const isNight = document.documentElement.getAttribute("data-theme") === "night";
-    const key = `${size.w}x${size.h}|${parallax.x.toFixed(3)}|${parallax.y.toFixed(3)}|${hoveredId ?? ""}|${activeLensId ?? ""}|${focalEra}|${isNight ? 1 : 0}`;
-    if (key === lastDrawKeyRef.current) return;
-    lastDrawKeyRef.current = key;
-    drawRetrospectiveRelief(
-      canvasRef.current,
-      projectedNodes,
-      activeEdges,
-      hasTrace,
-      focalEra,
-      parallax.x,
-      parallax.y,
-    );
-  }, [activeEdges, activeLensId, focalEra, hasTrace, hoveredId, isMobile, parallax.x, parallax.y, projectedNodes, size.h, size.w]);
-
-  // Repaint instantaneously on theme toggle
-  useEffect(() => {
-    if (isMobile) return;
-    const obs = new MutationObserver(() => {
-      lastDrawKeyRef.current = "";
-      if (canvasRef.current) {
-        drawRetrospectiveRelief(
-          canvasRef.current,
-          projectedNodes,
-          activeEdges,
-          hasTrace,
-          focalEra,
-          parallax.x,
-          parallax.y,
-        );
-      }
-    });
-    obs.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-    return () => obs.disconnect();
-  }, [activeEdges, focalEra, hasTrace, isMobile, parallax.x, parallax.y, projectedNodes]);
-
-  const activeMonument = useMemo(
-    () => (activeNodeId ? getMonumentById(activeNodeId) : null),
-    [activeNodeId],
-  );
-
-  // Wheel & Arrow keys step focalEra back into the past and forward to NOW (keeping all 10 visible!)
-  useEffect(() => {
-    if (isMobile || activeMonument) return;
-    const onWheel = (event: WheelEvent) => {
-      if (event.ctrlKey) return;
-      const now = performance.now();
-      const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
-      wheelAccumRef.current += delta;
-      if (Math.abs(wheelAccumRef.current) < 70 || now - lastWheelStepRef.current < 260) return;
-      // Scrolling down / right looks further BACK into the past (era 4 -> 3 -> 2 -> 1 -> 0)
-      const dir = wheelAccumRef.current > 0 ? -1 : 1;
-      wheelAccumRef.current = 0;
-      lastWheelStepRef.current = now;
-      setFocalEra((curr) => clamp(curr + dir, 0, 4) as 0 | 1 | 2 | 3 | 4);
-    };
-    const onKey = (event: KeyboardEvent) => {
-      const target = event.target as HTMLElement | null;
-      if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA")) return;
-      if (event.key === "Escape" && pinnedLensId) {
-        setPinnedLensId(null);
-        return;
-      }
-      if (event.key === "ArrowRight") {
-        event.preventDefault();
-        setFocalEra((curr) => clamp(curr - 1, 0, 4) as 0 | 1 | 2 | 3 | 4);
-      } else if (event.key === "ArrowLeft") {
-        event.preventDefault();
-        setFocalEra((curr) => clamp(curr + 1, 0, 4) as 0 | 1 | 2 | 3 | 4);
-      }
-    };
-    const el = stageRef.current;
-    el?.addEventListener("wheel", onWheel, { passive: true });
-    window.addEventListener("keydown", onKey);
-    return () => {
-      el?.removeEventListener("wheel", onWheel);
-      window.removeEventListener("keydown", onKey);
-    };
-  }, [activeMonument, isMobile, pinnedLensId]);
-
-  // Escape closes drawer
-  useEffect(() => {
-    if (!activeMonument || lightboxOpen) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        onSelectNode(null);
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [activeMonument, lightboxOpen, onSelectNode]);
-
-  const { activeIncoming, activeOutgoing, pairedCounterpart, drawerLineagePath } = useMemo(() => {
-    if (!activeMonument) {
-      return {
-        activeIncoming: [] as CausalEdge[],
-        activeOutgoing: [] as CausalEdge[],
-        pairedCounterpart: null as { edge: CausalEdge; peer: CausalMonument } | null,
-        drawerLineagePath: [] as CausalMonument[],
-      };
-    }
-    const inc = CAUSAL_EDGES.filter((e) => !e.bidirectional && e.to === activeMonument.id);
-    const out = CAUSAL_EDGES.filter((e) => !e.bidirectional && e.from === activeMonument.id);
-    const pairEdge = CAUSAL_EDGES.find(
-      (e) => e.bidirectional && (e.from === activeMonument.id || e.to === activeMonument.id),
-    );
-    const pair = pairEdge
-      ? {
-          edge: pairEdge,
-          peer: getMonumentById(pairEdge.from === activeMonument.id ? pairEdge.to : pairEdge.from),
-        }
-      : null;
-
-    if (activeLens && activeLens.owner === activeMonument.id) {
-      return {
-        activeIncoming: inc,
-        activeOutgoing: out,
-        pairedCounterpart: pair,
-        drawerLineagePath: activeLens.nodes.map(getMonumentById),
-      };
-    }
-
-    if (activeMonument.id === "a1") {
-      return {
-        activeIncoming: inc,
-        activeOutgoing: out,
-        pairedCounterpart: pair,
-        drawerLineagePath: (["a1", "e4", "e3", "e2", "e1"] as CausalNodeId[]).map(getMonumentById),
-      };
-    }
-
-    const trace = traceCausalLineage(activeMonument.id);
-    const pathNodes = new Map<number, CausalMonument>();
-    pathNodes.set(activeMonument.eraIndex, activeMonument);
-    for (const id of trace.upstreamNodes) {
-      const m = getMonumentById(id);
-      if (!pathNodes.has(m.eraIndex)) pathNodes.set(m.eraIndex, m);
-    }
-    for (const id of trace.downstreamNodes) {
-      const m = getMonumentById(id);
-      if (!pathNodes.has(m.eraIndex)) pathNodes.set(m.eraIndex, m);
-    }
-    const ordered = Array.from(pathNodes.values()).sort((a, b) => b.eraIndex - a.eraIndex);
-    return {
-      activeIncoming: inc,
-      activeOutgoing: out,
-      pairedCounterpart: pair,
-      drawerLineagePath: ordered,
-    };
-  }, [activeLens, activeMonument]);
-
-  const handlePointerMove = useCallback(
-    (event: React.PointerEvent<HTMLDivElement>) => {
-      if (isMobile || activeMonument || event.pointerType === "touch") return;
-      const rect = event.currentTarget.getBoundingClientRect();
-      parallaxTargetRef.current = {
-        x: (event.clientX - rect.left) / rect.width - 0.5,
-        y: (event.clientY - rect.top) / rect.height - 0.5,
-      };
-    },
-    [activeMonument, isMobile],
-  );
-
-  const handlePointerLeave = useCallback(() => {
-    parallaxTargetRef.current = { x: 0, y: 0 };
-  }, []);
-
-  const openPortal = useCallback(
-    (portal: CausalMonument["portals"][number]) => {
-      if (portal.kind === "project-card") onOpenProject(portal.target);
-      else if (portal.kind === "article") onOpenArticle(portal.target);
-      else window.location.assign(withSiteParams(portal.target, { lang }));
-    },
-    [lang, onOpenArticle, onOpenProject],
-  );
-
-  const selectMonument = useCallback(
-    (id: CausalNodeId) => {
-      setGalleryIndex(0);
-      onSelectNode(id);
-    },
-    [onSelectNode],
-  );
-
-  // At rest: ONLY show the Dual-Core Coupling Bridge (身体 × 书案).
-  // During an active trace: show up to 3 collision-free callouts along the illuminated edges.
-  const visibleCallouts = useMemo(() => {
-    const items: Array<{ id: string; x: number; y: number; text: string; isBridge: boolean }> = [];
-    const placedRects: Array<{ left: number; right: number; top: number; bottom: number }> = [];
-
-    const overlaps = (cx: number, cy: number, halfW: number, halfH: number) => {
-      for (const node of projectedNodes.values()) {
-        const pad = 8;
-        if (
-          cx + halfW > node.x - node.width * 0.5 - pad &&
-          cx - halfW < node.x + node.width * 0.5 + pad &&
-          cy + halfH > node.y - node.height * 0.5 - pad &&
-          cy - halfH < node.y + node.height * 0.5 + pad
-        ) {
-          return true;
-        }
-      }
-      for (const r of placedRects) {
-        if (cx + halfW > r.left - 8 && cx - halfW < r.right + 8 && cy + halfH > r.top - 6 && cy - halfH < r.bottom + 6) {
-          return true;
-        }
-      }
-      return false;
-    };
-
-    // Always place the coupling pill between a1 and a2
-    const a1 = projectedNodes.get("a1");
-    const a2 = projectedNodes.get("a2");
-    if (a1 && a2) {
-      const bx = (a1.x + a2.x) * 0.5;
-      const by = (a1.y + a1.height * 0.5 + (a2.y - a2.height * 0.5)) * 0.5;
-      const text = lang === "zh" ? "内核 + 桌面" : "Engine + Desk";
-      items.push({ id: "a1-a2", x: bx, y: by, text, isBridge: true });
-      placedRects.push({ left: bx - 48, right: bx + 48, top: by - 14, bottom: by + 14 });
-    }
-
-    if (!hasTrace) return items;
-
-    let added = 0;
-    for (const edge of CAUSAL_EDGES) {
-      if (added >= 3) break;
-      if (edge.bidirectional || !edge.callout || !activeEdges.has(edge.id)) continue;
-      const a = projectedNodes.get(edge.from);
-      const b = projectedNodes.get(edge.to);
-      if (!a || !b) continue;
-      const cp = edgeControlPoint(a, b);
-      const text = edge.callout[lang];
-      const halfW = Math.max(40, text.length * (lang === "zh" ? 6.2 : 3.7) + 12);
-      const halfH = 13;
-
-      for (const t of [0.5, 0.42, 0.58, 0.35, 0.65]) {
-        const pt = quadBezierPoint(a.x, a.y, cp.x, cp.y, b.x, b.y, t);
-        if (!overlaps(pt.x, pt.y, halfW, halfH)) {
-          placedRects.push({ left: pt.x - halfW, right: pt.x + halfW, top: pt.y - halfH, bottom: pt.y + halfH });
-          items.push({ id: edge.id, x: pt.x, y: pt.y, text, isBridge: false });
-          added += 1;
-          break;
-        }
-      }
-    }
-    return items;
-  }, [activeEdges, hasTrace, lang, projectedNodes]);
-
-  const bounds = useMemo(() => getStageBounds(size.w, size.h), [size.h, size.w]);
-  const currentEraSpec = useMemo(
-    () => CAUSAL_ERAS_RETROSPECTIVE.find((e) => e.index === focalEra) ?? CAUSAL_ERAS_RETROSPECTIVE[0],
-    [focalEra],
-  );
-  const hoveredMonument = hoveredId ? getMonumentById(hoveredId) : null;
-
   return (
-    <section
-      className="cp-root"
-      ref={stageRef}
-      aria-label={lang === "zh" ? "立足此刻回望过去的空间脉络" : "Retrospective summit overlook from present to past"}
-      onPointerMove={handlePointerMove}
-      onPointerLeave={handlePointerLeave}
-    >
-      {!isMobile ? (
-        <div className="cp-stage" aria-hidden={Boolean(activeMonument)}>
-          <canvas ref={canvasRef} className="cp-canvas" aria-hidden="true" />
-
-          {/* Top Clean Dates Only (Zero Meta Website-Design Copy) */}
-          <div className="cp-era-strip" aria-hidden="true">
-            {CAUSAL_ERAS_RETROSPECTIVE.map((era) => {
-              const isPresent = era.index === 4;
-              const isFocused = era.index === focalEra;
-              const depthRatio = era.index / 4;
-              const parallaxScale = 0.28 + depthRatio * 0.92;
-              const tickX = bounds.safeLeft + era.nx * bounds.safeW - parallax.x * 14 * parallaxScale;
-              return (
-                <button
-                  key={era.index}
-                  type="button"
-                  className={`cp-era-tick${isPresent ? " is-present" : ""}${isFocused ? " is-focused" : ""}`}
-                  style={{ left: `${tickX.toFixed(1)}px` }}
-                  onClick={() => setFocalEra(era.index)}
-                >
-                  <span className="cp-era-period">{era.period[lang]}</span>
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Envisioned Final Vision Plaque anchored atop the foreground terrace */}
-          <aside
-            className="cp-vision-card"
-            style={{
-              left: `${(bounds.safeLeft + 0.135 * bounds.safeW - parallax.x * 16.8).toFixed(1)}px`,
-              top: `${(bounds.safeTop + 24 - parallax.y * 10.8).toFixed(1)}px`,
-              width: `${bounds.isCompact ? 248 : 276}px`,
-            }}
-            aria-label={FINAL_VISION.label[lang]}
-          >
-            <span className="cp-vision-label">
-              <span className="cp-vantage-dot" aria-hidden="true" />
-              {FINAL_VISION.label[lang]}
-            </span>
-            <p className="cp-vision-text">{FINAL_VISION.statement[lang]}</p>
-          </aside>
-
-          {/* Active Callout Pills (At rest: ONLY the Dual-Core Bridge) */}
-          {visibleCallouts.map((c) => (
-            <div
-              key={c.id}
-              className={`cp-arc-callout${c.isBridge ? " is-bridge" : " is-active"}`}
-              style={{ left: `${c.x.toFixed(1)}px`, top: `${c.y.toFixed(1)}px` }}
-              aria-hidden="true"
-            >
-              {c.text}
-            </div>
-          ))}
-
-          {/* 10 Foreshortened 3D Terrace Monuments (Present Summit Foreground -> 2023 Horizon) */}
-          {CAUSAL_MONUMENTS.map((m) => {
-            const proj = projectedNodes.get(m.id);
-            if (!proj) return null;
-            const isCore = m.track === "core";
-            const isHovered = hoveredId === m.id;
-            const isLit = hasTrace && activeNodes.has(m.id);
-            const isDimmed = hasTrace && !isLit;
-            const isEraFocused = !hasTrace && m.eraIndex === focalEra && focalEra !== 4;
-            const nodeLenses = isCore ? CAUSAL_LENSES.filter((l) => l.owner === m.id) : [];
-
-            return (
-              <div
-                key={m.id}
-                role="button"
-                tabIndex={0}
-                className={`cp-monument is-${m.track} is-era-${m.eraIndex}${isHovered ? " is-hovered" : ""}${isLit && !isHovered ? " is-linked" : ""}${isDimmed ? " is-dimmed" : ""}${isEraFocused ? " is-era-focus" : ""}`}
-                style={{
-                  left: `${proj.x.toFixed(1)}px`,
-                  top: `${proj.y.toFixed(1)}px`,
-                  width: `${proj.width}px`,
-                  height: `${proj.height}px`,
-                  opacity: isDimmed ? 0.2 : isLit || isHovered || isEraFocused ? 1 : proj.restAlpha,
-                }}
-                onMouseEnter={() => setHoveredId(m.id)}
-                onMouseLeave={() => setHoveredId((curr) => (curr === m.id ? null : curr))}
-                onFocus={() => setHoveredId(m.id)}
-                onBlur={() => setHoveredId((curr) => (curr === m.id ? null : curr))}
-                onClick={() => selectMonument(m.id)}
-                onKeyDown={(event) => {
-                  if (event.key === "Enter" || event.key === " ") {
-                    event.preventDefault();
-                    selectMonument(m.id);
-                  }
-                }}
-              >
-                {isLit ? (
-                  <span className="cp-step-badge" aria-hidden="true">
-                    {ERA_STEP_BADGE[m.eraIndex][lang]}
-                  </span>
-                ) : null}
-
-                <div className="cp-monument-visual">
-                  <img
-                    src={m.cover.src}
-                    alt={m.cover.alt[lang]}
-                    style={{ objectPosition: m.cover.objectPosition ?? "center center" }}
-                  />
-                </div>
-
-                <div className="cp-monument-body">
-                  <h2>{m.title[lang]}</h2>
-                  <p>{m.shift[lang]}</p>
-                </div>
-
-                {nodeLenses.length > 0 ? (
-                  <div
-                    className="cp-lens-row"
-                    onClick={(event) => event.stopPropagation()}
-                    onMouseEnter={() => setHoveredId(null)}
-                  >
-                    {nodeLenses.map((lens) => {
-                      const isPinned = pinnedLensId === lens.id;
-                      const isActive = activeLensId === lens.id;
-                      return (
-                        <button
-                          key={lens.id}
-                          type="button"
-                          className={`cp-lens-chip${isActive ? " is-active" : ""}${isPinned ? " is-pinned" : ""}`}
-                          aria-pressed={isPinned}
-                          onMouseEnter={() => setHoveredLensId(lens.id)}
-                          onMouseLeave={() => setHoveredLensId((curr) => (curr === lens.id ? null : curr))}
-                          onClick={(event) => {
-                            event.stopPropagation();
-                            setPinnedLensId((curr) => (curr === lens.id ? null : lens.id));
-                          }}
-                        >
-                          {lens.label[lang]}
-                        </button>
-                      );
-                    })}
-                  </div>
-                ) : null}
-              </div>
-            );
-          })}
-
-          {/* Bottom Narration & Date Scrubber */}
-          <div className="cp-lineage-bar" aria-live="polite">
-            {activeLens ? (
-              <div className="cp-lineage-active">
-                <span className="cp-lineage-tag">{lang === "zh" ? "演进" : "PATH"}</span>
-                <span className="cp-lineage-reason">{activeLens.summary[lang]}</span>
-                {pinnedLensId ? (
-                  <button
-                    type="button"
-                    className="cp-bar-reset"
-                    onClick={() => setPinnedLensId(null)}
-                  >
-                    {lang === "zh" ? "清除" : "Clear"}
-                  </button>
-                ) : null}
-              </div>
-            ) : hoveredMonument ? (
-              <div className="cp-lineage-active">
-                <strong className="cp-lineage-current">{hoveredMonument.title[lang]}</strong>
-                <span className="cp-idle-sep" aria-hidden="true">·</span>
-                <span className="cp-lineage-reason">{hoveredMonument.shift[lang]}</span>
-                {upstreamList.length > 0 ? (
-                  <>
-                    <span className="cp-idle-sep" aria-hidden="true">|</span>
-                    <span className="cp-lineage-group">
-                      <small>{lang === "zh" ? "承接" : "FROM"}</small>
-                      <span>{upstreamList.map((n) => n.title[lang]).join(" → ")}</span>
-                    </span>
-                  </>
-                ) : null}
-                {downstreamList.length > 0 ? (
-                  <>
-                    <span className="cp-idle-sep" aria-hidden="true">|</span>
-                    <span className="cp-lineage-group">
-                      <small>{lang === "zh" ? "启发" : "LED TO"}</small>
-                      <span>{downstreamList.map((n) => n.title[lang]).join(" → ")}</span>
-                    </span>
-                  </>
-                ) : null}
-              </div>
-            ) : (
-              <div className="cp-scrubber">
-                <div className="cp-scrubber-steps" role="group" aria-label={lang === "zh" ? "时间阶段" : "Timeline periods"}>
-                  {CAUSAL_ERAS_RETROSPECTIVE.map((era) => (
-                    <button
-                      key={era.index}
-                      type="button"
-                      className={`cp-scrubber-btn${focalEra === era.index ? " is-active" : ""}`}
-                      onClick={() => setFocalEra(era.index)}
-                    >
-                      {era.index === 4 ? era.shortPeriod[lang] : era.period[lang]}
-                    </button>
-                  ))}
-                </div>
-                <span className="cp-idle-sep" aria-hidden="true">|</span>
-                <span className="cp-scrubber-note">{currentEraSpec.turningPoint[lang]}</span>
-                {focalEra !== 4 ? (
-                  <button
-                    type="button"
-                    className="cp-bar-reset"
-                    onClick={() => setFocalEra(4)}
-                  >
-                    {lang === "zh" ? "返回最新" : "Latest"}
-                  </button>
-                ) : null}
-              </div>
-            )}
+    <>
+      <div className="cp-detail" inert={!!zoomHost}>
+        <div className="cp-evidence">
+          <figure>
+            <button type="button" className="cp-zoom" ref={zoomButton}
+              aria-label={zh ? "放大图片" : "Enlarge image"}
+              onClick={event => setZoomHost(event.currentTarget.closest("dialog"))}>
+              <img src={frame.src} alt={frame.alt[lang]} />
+              <svg width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" fill="none" aria-hidden="true">
+                <path d="M3 8V3h5m4 0h5v5M3 12v5h5m4 0h5v-5" />
+              </svg>
+            </button>
+            <figcaption>{frame.caption[lang]}</figcaption>
+          </figure>
+          <div className="cp-thumbnails">
+            {work.gallery.map((item, i) => (
+              <button type="button" key={item.id} aria-pressed={index === i} onClick={() => setIndex(i)}>
+                <img src={item.src} alt={item.alt[lang]} />
+              </button>
+            ))}
           </div>
         </div>
-      ) : (
-        /* Mobile (<= 860px): Final Vision at top -> Latest -> Earlier */
-        <div className="cp-mobile-flow">
-          <div className="cp-mobile-vantage-head">
-            <aside className="cp-vision-card is-mobile" aria-label={FINAL_VISION.label[lang]}>
-              <span className="cp-vision-label">
-                <span className="cp-vantage-dot" aria-hidden="true" />
-                {FINAL_VISION.label[lang]}
-              </span>
-              <p className="cp-vision-text">{FINAL_VISION.statement[lang]}</p>
-            </aside>
-            <div className="cp-mobile-lens-bar">
-              {CAUSAL_LENSES.map((lens) => {
-                const isPinned = pinnedLensId === lens.id;
+        <div className="cp-story">
+          <p>{work.whatItDid[lang]}</p>
+          <h3>{work.eraIndex === 4 ? (zh ? "还想解决什么" : "What’s next") : (zh ? "还差什么" : "What was missing")}</h3>
+          <p>{work.whereItFellShort[lang]}</p>
+          {groups.map(({ title, links }) => links.length > 0 && (
+            <section key={title}>
+              <h3>{title}</h3>
+              {links.map(edge => {
+                const peer = getMonumentById(edge.from === work.id ? edge.to : edge.from);
                 return (
-                  <button
-                    key={lens.id}
-                    type="button"
-                    className={`cp-lens-chip${isPinned ? " is-active is-pinned" : ""}`}
-                    aria-pressed={isPinned}
-                    onClick={() => setPinnedLensId((curr) => (curr === lens.id ? null : lens.id))}
-                  >
-                    {lens.label[lang]}
+                  <button type="button" className="cp-related" key={peer.id} onClick={() => onSelectNode(peer.id)}>
+                    <strong>{peer.title[lang]} ↗</strong>
+                    <span>{edge.reason[lang]}</span>
                   </button>
                 );
               })}
-            </div>
-            {activeLens ? <p className="cp-mobile-lens-summary">{activeLens.summary[lang]}</p> : null}
-          </div>
-
-          {CAUSAL_ERAS_RETROSPECTIVE.map((era, idx) => {
-            const eraMonuments = CAUSAL_MONUMENTS.filter((m) => m.eraIndex === era.index);
-            return (
-              <section key={era.index} className={`cp-mobile-era${era.index === 4 ? " is-present" : ""}`}>
-                {idx > 0 ? (
-                  <div className="cp-mobile-connector" aria-hidden="true">
-                    <span className="cp-mobile-arrow">↑</span>
-                  </div>
-                ) : null}
-                <header className="cp-mobile-era-head">
-                  <span className="cp-era-period">{era.period[lang]}</span>
-                  <h3>{era.label[lang]}</h3>
-                </header>
-                <div className="cp-mobile-pair">
-                  {eraMonuments.map((m) => {
-                    const isLit = !activeLens || activeLens.nodes.includes(m.id);
-                    return (
-                      <button
-                        key={m.id}
-                        type="button"
-                        className={`cp-mobile-card is-${m.track}${!isLit ? " is-dimmed" : ""}`}
-                        onClick={() => selectMonument(m.id)}
-                      >
-                        <div className="cp-monument-visual">
-                          <img src={m.cover.src} alt={m.cover.alt[lang]} loading="lazy" />
-                        </div>
-                        <div className="cp-monument-body">
-                          <h2>{m.title[lang]}</h2>
-                          <p>{m.shift[lang]}</p>
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-              </section>
-            );
-          })}
-        </div>
-      )}
-
-      {/* Visual-First Retrospective Curatorial Drawer */}
-      {activeMonument ? (
-        <div
-          className="cp-drawer-backdrop"
-          role="dialog"
-          aria-modal="true"
-          aria-label={activeMonument.title[lang]}
-          onClick={(event) => {
-            if (event.target === event.currentTarget) onSelectNode(null);
-          }}
-        >
-          <div className="cp-drawer">
-            <header className="cp-drawer-head">
-              <div>
-                <span className="cp-drawer-eyebrow">{activeMonument.period[lang]}</span>
-                <h2>{activeMonument.title[lang]}</h2>
-              </div>
-              <button
-                type="button"
-                className="cp-drawer-close"
-                onClick={() => onSelectNode(null)}
-              >
-                {lang === "zh" ? "收回" : "Close"} <kbd>Esc</kbd>
-              </button>
-            </header>
-
-            <div className="cp-drawer-body">
-              <div className="cp-drawer-gallery">
-                {(() => {
-                  const frame = activeMonument.gallery[galleryIndex] ?? activeMonument.cover;
-                  return (
-                    <figure className="cp-gallery-stage">
-                      <button
-                        type="button"
-                        className="cp-gallery-zoom"
-                        onClick={() => setLightboxOpen(true)}
-                      >
-                        <img src={frame.src} alt={frame.alt[lang]} />
-                        <span className="cp-zoom-hint">
-                          {lang === "zh" ? "1:1 放大" : "1:1 Inspect"}
-                        </span>
-                      </button>
-                      <figcaption>{frame.caption[lang]}</figcaption>
-                    </figure>
-                  );
-                })()}
-
-                {activeMonument.gallery.length > 1 ? (
-                  <div className="cp-gallery-thumbs">
-                    {activeMonument.gallery.map((item, idx) => (
-                      <button
-                        key={item.id}
-                        type="button"
-                        className={`cp-thumb${idx === galleryIndex ? " is-active" : ""}`}
-                        onClick={() => setGalleryIndex(idx)}
-                      >
-                        <img src={item.src} alt={item.alt[lang]} />
-                      </button>
-                    ))}
-                  </div>
-                ) : null}
-              </div>
-
-              <div className="cp-drawer-info">
-                {drawerLineagePath.length > 1 ? (
-                  <div className="cp-info-block">
-                    <span className="cp-info-label">
-                      {lang === "zh" ? "演进路径" : "EVOLUTION PATH"}
-                    </span>
-                    <div className="cp-path-strip">
-                      {drawerLineagePath.map((step, idx) => (
-                        <span key={step.id} className="cp-path-item">
-                          <button
-                            type="button"
-                            className={`cp-path-pill${step.id === activeMonument.id ? " is-current" : ""}`}
-                            onClick={() => selectMonument(step.id)}
-                          >
-                            {step.title[lang]}
-                          </button>
-                          {idx < drawerLineagePath.length - 1 ? (
-                            <span className="cp-path-sep" aria-hidden="true">⟵</span>
-                          ) : null}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                ) : null}
-
-                <div className="cp-info-block">
-                  <span className="cp-info-label">{lang === "zh" ? "做了什么" : "WHAT IT BUILT"}</span>
-                  <p className="cp-info-note">{activeMonument.whatItDid[lang]}</p>
-                </div>
-
-                <div className="cp-info-block cp-gap-box">
-                  <span className="cp-info-label is-gap">
-                    {activeMonument.track === "core"
-                      ? lang === "zh" ? "离最终图景还差哪步" : "NEXT STEP TOWARD THE VISION"
-                      : lang === "zh" ? "离最终图景差在哪" : "WHERE IT FELL SHORT"}
-                  </span>
-                  <p className="cp-info-note">{activeMonument.whereItFellShort[lang]}</p>
-                </div>
-
-                {pairedCounterpart ? (
-                  <div className="cp-info-block">
-                    <span className="cp-info-label">
-                      {lang === "zh" ? "搭档配合" : "PAIRED WITH"}
-                    </span>
-                    <div className="cp-hop-list">
-                      <button
-                        type="button"
-                        className="cp-hop-btn"
-                        onClick={() => selectMonument(pairedCounterpart.peer.id)}
-                      >
-                        <strong>⇄ {pairedCounterpart.peer.title[lang]}</strong>
-                        <span>{pairedCounterpart.edge.reason[lang]}</span>
-                      </button>
-                    </div>
-                  </div>
-                ) : null}
-
-                {activeIncoming.length > 0 ? (
-                  <div className="cp-info-block">
-                    <span className="cp-info-label">
-                      {lang === "zh" ? "承接自上一步的不足" : "BUILT TO FIX"}
-                    </span>
-                    <div className="cp-hop-list">
-                      {activeIncoming.map((edge) => {
-                        const peer = getMonumentById(edge.from);
-                        return (
-                          <button
-                            key={edge.id}
-                            type="button"
-                            className="cp-hop-btn"
-                            onClick={() => selectMonument(peer.id)}
-                          >
-                            <strong>⟵ {peer.title[lang]}</strong>
-                            <span>{edge.reason[lang]}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                ) : null}
-
-                {activeOutgoing.length > 0 ? (
-                  <div className="cp-info-block">
-                    <span className="cp-info-label">
-                      {lang === "zh" ? "启发了下一步" : "LED TO"}
-                    </span>
-                    <div className="cp-hop-list">
-                      {activeOutgoing.map((edge) => {
-                        const peer = getMonumentById(edge.to);
-                        return (
-                          <button
-                            key={edge.id}
-                            type="button"
-                            className="cp-hop-btn"
-                            onClick={() => selectMonument(peer.id)}
-                          >
-                            <strong>→ {peer.title[lang]}</strong>
-                            <span>{edge.reason[lang]}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                ) : null}
-
-                {activeMonument.portals.length > 0 ? (
-                  <div className="cp-info-block cp-info-portals">
-                    <span className="cp-info-label">{lang === "zh" ? "直达公开作品与文章" : "OPEN WORK & WRITING"}</span>
-                    <div className="cp-portal-row">
-                      {activeMonument.portals.map((portal) => (
-                        <button
-                          key={`${portal.kind}-${portal.target}`}
-                          type="button"
-                          className="cp-portal-btn"
-                          onClick={() => openPortal(portal)}
-                        >
-                          {portal.label[lang]} ↗
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                ) : null}
-              </div>
-            </div>
+            </section>
+          ))}
+          <div className="cp-portals">
+            {work.portals.map(({ kind, target, label }) => (
+              <button type="button" key={target} onClick={() => {
+                if (kind === "project-card") onOpenProject(target);
+                else if (kind === "article") onOpenArticle(target);
+                else window.location.assign(withSiteParams(target, { lang }));
+              }}>{label[lang]} ↗</button>
+            ))}
           </div>
         </div>
-      ) : null}
-
-      {activeMonument && lightboxOpen ? (
+      </div>
+      {zoomHost && (
         <MemoryLightbox
-          specimens={activeMonument.gallery.map((item) => ({
-            id: item.id,
-            src: item.src,
-            alt: item.alt,
-            caption: item.caption,
-            source: { zh: activeMonument.period.zh, en: activeMonument.period.en },
-          }))}
-          index={galleryIndex}
+          portalTarget={zoomHost}
+          specimens={work.gallery.map(item => ({ ...item, source: work.period }))}
           lang={lang}
           copy={MEMORY_LENS_COPY[lang].lightbox}
-          onClose={() => setLightboxOpen(false)}
-          onIndexChange={setGalleryIndex}
+          index={index}
+          onIndexChange={setIndex}
+          onClose={() => {
+            setZoomHost(null);
+            requestAnimationFrame(() => zoomButton.current?.focus({ preventScroll: true }));
+          }}
         />
-      ) : null}
+      )}
+    </>
+  );
+}
+
+export function CausalPanorama(props: CausalPanoramaProps) {
+  const { lang, activeNodeId, initialFocalEra = 4, onSelectNode } = props;
+  const zh = lang === "zh";
+  const wall = useRef<HTMLDivElement>(null);
+  const frames = useRef<(HTMLButtonElement | null)[]>([]);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const lastWork = useRef<HTMLButtonElement | null>(null);
+  const drag = useRef<{ x: number; left: number } | null>(null);
+  const [overview, setOverview] = useState(false);
+  const [current, setCurrent] = useState(() => works.findIndex(work =>
+    activeNodeId ? work.id === activeNodeId : work.eraIndex === initialFocalEra,
+  ));
+  const [atStart, setAtStart] = useState(current === 0);
+  const active = activeNodeId && getMonumentById(activeNodeId);
+  const modal = activeNodeId ?? (overview ? "overview" : null);
+  const overviewTitle = zh ? "项目脉络" : "Connections";
+
+  const goTo = useCallback((i: number, animate = true) => {
+    const rail = wall.current;
+    const item = frames.current[i];
+    if (!rail || !item) return;
+    const left = i === 0 ? 0 : item.offsetLeft + (item.offsetWidth - rail.clientWidth) / 2;
+    const smooth = animate && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    rail.scrollTo({ left, behavior: smooth ? "smooth" : "instant" });
+  }, []);
+
+  // Keep the same exhibit in view when the wall changes size or a deep link opens.
+  const position = useRef(current);
+  useLayoutEffect(() => {
+    const rail = wall.current;
+    if (!rail) return;
+    const observer = new ResizeObserver(() => goTo(position.current, false));
+    observer.observe(rail);
+    goTo(position.current, false);
+    return () => observer.disconnect();
+  }, [goTo]);
+
+  useLayoutEffect(() => {
+    const panel = dialog.current;
+    if (!panel) return;
+    if (!modal) {
+      panel.close();
+      // Following a link in the dialog can move the original opener off screen.
+      if (document.activeElement?.matches(".cp-work")) {
+        lastWork.current?.focus({ preventScroll: true });
+      }
+      return;
+    }
+    if (activeNodeId) {
+      const i = works.findIndex(work => work.id === activeNodeId);
+      const item = frames.current[i];
+      const rail = wall.current;
+      lastWork.current = item;
+      if (rail && item && (item.offsetLeft < rail.scrollLeft || item.offsetLeft + item.offsetWidth > rail.scrollLeft + rail.clientWidth)) {
+        goTo(i, false);
+      }
+    }
+    if (panel.open) panel.querySelector<HTMLButtonElement>(".cp-close")?.focus();
+    else panel.showModal();
+  }, [activeNodeId, modal, goTo]);
+
+  useEffect(() => {
+    if (modal) return;
+    function navigate(event: KeyboardEvent) {
+      if (event.altKey || event.metaKey || event.ctrlKey || event.defaultPrevented) return;
+      if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+      event.preventDefault();
+      const i = event.key === "Home" ? 0 : event.key === "End" ? works.length - 1
+        : Math.max(0, position.current + (event.key === "ArrowRight" ? 1 : -1));
+      goTo(i);
+      if (document.activeElement?.matches(".cp-work")) {
+        frames.current[i]?.focus({ preventScroll: true });
+      }
+    }
+    function scroll(event: WheelEvent) {
+      const rail = wall.current;
+      if (!rail || event.ctrlKey || event.shiftKey || Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return;
+      event.preventDefault();
+      const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? rail.clientWidth : 1;
+      rail.scrollLeft += event.deltaY * unit;
+    }
+    const rail = wall.current;
+    rail?.addEventListener("wheel", scroll, { passive: false });
+    window.addEventListener("keydown", navigate);
+    return () => {
+      rail?.removeEventListener("wheel", scroll);
+      window.removeEventListener("keydown", navigate);
+    };
+  }, [modal, goTo]);
+
+  function syncPosition() {
+    const rail = wall.current;
+    if (!rail) return;
+    setAtStart(rail.scrollLeft < 1);
+    const center = rail.scrollLeft + rail.clientWidth / 2;
+    let closest = Infinity;
+    frames.current.forEach((item, i) => {
+      if (!item) return;
+      const distance = Math.abs(item.offsetLeft + item.offsetWidth / 2 - center);
+      if (distance < closest) {
+        closest = distance;
+        position.current = i;
+      }
+    });
+    setCurrent(position.current);
+  }
+
+  function dismiss() {
+    if (activeNodeId) onSelectNode(null);
+    else setOverview(false);
+  }
+
+  return (
+    <section className="cp-root" lang={lang} aria-label={zh ? "项目画廊" : "Project gallery"}>
+      <div className="cp-floor" aria-hidden="true" />
+      <div ref={wall} className="cp-wall" onScroll={syncPosition}
+        onPointerDown={event => {
+          if (event.pointerType !== "mouse" || event.button !== 0) return;
+          drag.current = { x: event.clientX, left: event.currentTarget.scrollLeft };
+        }}
+        onPointerMove={event => {
+          const start = drag.current;
+          const rail = event.currentTarget;
+          if (!start || event.buttons !== 1) return;
+          const dx = event.clientX - start.x;
+          if (!rail.hasPointerCapture(event.pointerId) && Math.abs(dx) < 5) return;
+          rail.setPointerCapture(event.pointerId);
+          rail.scrollLeft = start.left - dx;
+        }}
+        onPointerUp={() => { drag.current = null; }}
+        onPointerCancel={() => { drag.current = null; }}>
+        <header className="cp-vision">
+          <span>{FINAL_VISION.label[lang]}</span>
+          <h1>{FINAL_VISION.title[lang]}</h1>
+          <p>{FINAL_VISION.statement[lang]}</p>
+        </header>
+        {works.map((work, i) => (
+          <button type="button" key={work.id} data-work={work.id} className="cp-work"
+            ref={element => { frames.current[i] = element; }}
+            aria-haspopup="dialog" aria-label={work.title[lang]}
+            onFocus={event => {
+              if (event.currentTarget.matches(":focus-visible") && !dialog.current?.open) goTo(i);
+            }}
+            onClick={() => onSelectNode(work.id)}>
+            <span className="cp-frame">
+              <img src={work.cover.src} alt={work.cover.alt[lang]} draggable={false}
+                fetchPriority={i < 2 ? "high" : "low"} />
+            </span>
+            <span className="cp-label">
+              <span className="cp-title">{work.title[lang]}</span>
+              <small>{work.period[lang]}</small>
+              <span className="cp-caption">{work.shift[lang]}</span>
+            </span>
+          </button>
+        ))}
+      </div>
+
+      <nav className="cp-controls" aria-label={zh ? "画廊导航" : "Gallery navigation"}>
+        <button type="button" className="cp-overview" aria-haspopup="dialog" onClick={() => setOverview(true)}>
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.25" aria-hidden="true">
+            <path d="M2 4h14M2 9h14M2 14h14" />
+          </svg>
+          {overviewTitle}
+        </button>
+        <div className="cp-filmstrip">
+          {works.map((work, i) => (
+            <button type="button" key={work.id} aria-current={i === current ? "true" : undefined}
+              onClick={() => goTo(i)} aria-label={zh ? '定位到' + work.title.zh : 'Go to ' + work.title.en}>
+              <img src={work.cover.src} alt="" draggable={false} />
+              <span aria-hidden="true">{work.title[lang]}</span>
+            </button>
+          ))}
+        </div>
+        <div className="cp-paging">
+          <button type="button" aria-label={zh ? "上一件" : "Previous work"} disabled={atStart}
+            onClick={() => goTo(Math.max(0, current - 1))}><Arrow back /></button>
+          <span aria-live="polite">{String(current + 1).padStart(2, "0")} / {works.length}</span>
+          <button type="button" aria-label={zh ? "下一件" : "Next work"} disabled={current === works.length - 1}
+            onClick={() => goTo(current + 1)}><Arrow /></button>
+        </div>
+      </nav>
+
+      <dialog className="cp-dialog" ref={dialog} aria-labelledby="cp-heading"
+        onCancel={event => { event.preventDefault(); dismiss(); }}
+        onClick={event => { if (event.target === event.currentTarget) dismiss(); }}>
+        {modal && (
+          <div key={modal} className="cp-panel">
+            <header>
+              <div>
+                {active && <small>{active.period[lang]}</small>}
+                <h2 id="cp-heading">{active ? active.title[lang] : overviewTitle}</h2>
+              </div>
+              <button type="button" className="cp-close" onClick={dismiss}>
+                {zh ? "收回" : "Close"} <span aria-hidden="true">×</span>
+              </button>
+            </header>
+            {active ? <WorkDetail work={active} {...props} /> :
+              <RelatedWorks lang={lang} onSelectNode={id => {
+                setOverview(false);
+                onSelectNode(id);
+              }} />}
+          </div>
+        )}
+      </dialog>
     </section>
   );
 }
