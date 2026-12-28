@@ -101,7 +101,8 @@ export interface MemoryBox {
   relatedLinks: MemoryRelatedLink[];
 }
 
-export const MEMORY_BOXES: readonly MemoryBox[] = [
+// The public gallery has its own curated copy. Never ship the local archive.
+export const MEMORY_BOXES: readonly MemoryBox[] = import.meta.env.DEV ? [
   {
     id: "origins",
     order: "01",
@@ -2093,7 +2094,7 @@ export const MEMORY_BOXES: readonly MemoryBox[] = [
       },
     ],
   },
-];
+] : [];
 
 export const MEMORY_BOX_BY_ID: Record<MemoryBoxId, MemoryBox> = Object.fromEntries(
   MEMORY_BOXES.map((box) => [box.id, box]),

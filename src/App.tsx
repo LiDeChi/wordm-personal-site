@@ -844,7 +844,7 @@ function toRootView(params: URLSearchParams, pathname: string): RootView {
     return "login";
   }
   if (pathname === "/vault" || pathname === "/vault/") {
-    return "vault";
+    return import.meta.env.DEV ? "vault" : "home";
   }
 
   if (raw === "projects" || raw === "portfolio") {
@@ -860,7 +860,7 @@ function toRootView(params: URLSearchParams, pathname: string): RootView {
     return "about";
   }
   if (raw === "vault") {
-    return "vault";
+    return import.meta.env.DEV ? "vault" : "home";
   }
 
   return "home";
@@ -3538,7 +3538,7 @@ function App() {
     );
   }
 
-  if (rootView === "vault") {
+  if (import.meta.env.DEV && rootView === "vault") {
     const vaultReturnHref = relativeRootHref("vault", lang);
     return (
       <PrivateVault
@@ -3723,7 +3723,7 @@ function App() {
             }
             onLangChange={setLang}
             isAdmin={authRole === "admin"}
-            onOpenVault={() => switchRootView("vault")}
+            onOpenVault={import.meta.env.DEV ? () => switchRootView("vault") : undefined}
           />
         </FountHomePage>
         {projectDetailModal}
