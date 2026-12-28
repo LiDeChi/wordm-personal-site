@@ -59,9 +59,12 @@ function Passage({ passage, lang }: { passage: ProjectPassage; lang: Lang }) {
       <figure>
         <blockquote>{quote[lang]}</blockquote>
         <figcaption>
-          {zh ? `简永杰写给 ${source}` : `Jian Yongjie to ${source} · translated from Chinese`}
+          {source === "article"
+            ? (zh ? "简永杰" : "Jian Yongjie")
+            : (zh ? `简永杰写给 ${source}` : `Jian Yongjie to ${source}`)}
+          {!zh && " · translated from Chinese"}
           {" · "}<time dateTime={date}>{date.replaceAll("-", ".")}</time>
-          {zh && <span>{source === "ChatGPT" ? `《${conversation}》` : ` · ${conversation}`}</span>}
+          {(zh || source === "article") && <span>{source === "Codex" ? ` · ${conversation}` : `《${conversation}》`}</span>}
         </figcaption>
       </figure>
       <p>{followUp[lang]}</p>

@@ -1266,8 +1266,8 @@ function App() {
 
     document.title =
       lang === "zh"
-        ? "给机器一张自己的书桌 · 生生的来路 | wordm.us"
-        : "A desk of its own · The making of ShengSheng | wordm.us";
+        ? "最后，是它自己走进来 · 生生的来路 | wordm.us"
+        : "Then the machine steps inside · The making of ShengSheng | wordm.us";
   }, [lang, rootView]);
 
   useEffect(() => {
