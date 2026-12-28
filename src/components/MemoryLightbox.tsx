@@ -4,6 +4,7 @@ import type { MemoryLensCopy, MemorySpecimenImage } from "../data/memoryBoxes";
 import type { Lang } from "../i18n/lang";
 
 export interface MemoryLightboxProps {
+  portalTarget?: HTMLElement;
   lang: Lang;
   copy: MemoryLensCopy["lightbox"];
   specimens: readonly MemorySpecimenImage[];
@@ -13,6 +14,7 @@ export interface MemoryLightboxProps {
 }
 
 export function MemoryLightbox({
+  portalTarget,
   lang,
   copy,
   specimens,
@@ -152,6 +154,6 @@ export function MemoryLightbox({
         </footer>
       </div>
     </div>,
-    document.body,
+    portalTarget ?? document.body,
   );
 }
