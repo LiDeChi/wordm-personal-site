@@ -7,6 +7,7 @@ import {
   getMonumentById,
   type CausalMonument,
   type CausalNodeId,
+  type CausalVisual,
   type ProjectPassage,
 } from "../data/causalLandscape";
 import { MEMORY_LENS_COPY } from "../data/memoryBoxes";
@@ -59,7 +60,7 @@ function Passage({ passage, lang }: { passage: ProjectPassage; lang: Lang }) {
   const { date, source, conversation, quote, lead, body, emphasis, followUp } = passage;
   return (
     <div className="cp-passage">
-      <strong>{lead[lang]}</strong>
+      <strong>{passage.project && `${passage.project[lang]} · `}{lead[lang]}</strong>
       <figure>
         <blockquote>{quote[lang]}</blockquote>
         <figcaption>
@@ -81,15 +82,18 @@ interface PictureProps {
   setIndex: (next: number) => void;
 }
 
+function passageFor(work: CausalMonument, picture: CausalVisual) {
+  return work.story[picture.passage ?? 0] ?? work.story[0];
+}
+
 function Story({ work, index, lang }: Omit<PictureProps, "setIndex">) {
-  const first = work.story[work.gallery[index].passage ?? 0] ?? work.story[0];
+  const first = passageFor(work, work.gallery[index]);
   const passages = [first, ...work.story.filter(passage => passage !== first)];
   return passages.map(passage => <Passage key={passage.quote.zh} passage={passage} lang={lang} />);
 }
 
-function PictureFrame({ work, lang, index, setIndex, open, move, priority }: PictureProps & {
+function PictureFrame({ work, lang, index, setIndex, open, priority }: PictureProps & {
   open: () => void;
-  move: (index: number) => void;
   priority: boolean;
 }) {
   const reel = useRef<HTMLDivElement>(null);
@@ -118,14 +122,8 @@ function PictureFrame({ work, lang, index, setIndex, open, move, priority }: Pic
     }
   }, [index]);
 
-  const copy = useRef<HTMLDivElement>(null);
-  const [atEnd, setAtEnd] = useState(false);
-  useLayoutEffect(() => {
-    copy.current?.scrollTo({ top: 0, behavior: "instant" });
-  }, [index, lang]);
   const zh = lang === "zh";
-  const link = CAUSAL_EDGES.find(edge => edge.to === work.id && edge.label);
-  const target = link ? works.findIndex(item => item.id === link.from) : 0;
+  const passage = passageFor(work, picture);
 
   return (
     <>
@@ -182,36 +180,19 @@ function PictureFrame({ work, lang, index, setIndex, open, move, priority }: Pic
       <div className="cp-label">
         <div className="cp-name">
           <button type="button" className="cp-title" onClick={open} aria-haspopup="dialog">
-            {work.title[lang]} <span aria-hidden="true">↗</span>
+            {(passage.project ?? work.title)[lang]} <span aria-hidden="true">↗</span>
           </button>
-          <small aria-live="polite">{picture.alt[lang]}</small>
+          {!passage.project && <small>{picture.alt[lang]}</small>}
           <div className="cp-photos" role="group" aria-label={zh ? "切换画面" : "Switch pictures"}>
             <button type="button" aria-label={zh ? "上一张图" : "Previous image"} onClick={() => page(index - 1)}>‹</button>
             <span aria-live="polite">{index + 1} / {total}</span>
             <button type="button" aria-label={zh ? "下一张图" : "Next image"} onClick={() => page(index + 1)}>›</button>
           </div>
         </div>
-        <div className="cp-reading" data-end={atEnd}>
-          <div ref={copy} className="cp-copy" role="region" tabIndex={0}
-            aria-label={work.title[lang] + (zh ? "介绍" : " story")}
-            onScroll={({ currentTarget: el }) => setAtEnd(el.scrollHeight - el.scrollTop - el.clientHeight < 2)}>
-            <Story work={work} index={index} lang={lang} />
-          </div>
-          <button type="button" className="cp-more" aria-label={atEnd ? (zh ? "回到开头" : "Back to top") : (zh ? "继续往下读" : "Read on")}
-            onClick={() => {
-              const el = copy.current;
-              if (el) el.scrollTo({ top: atEnd ? 0 : el.scrollTop + el.clientHeight - 24 });
-            }}>
-            <svg width="16" height="19" viewBox="0 0 16 19" fill="none" stroke="currentColor" strokeWidth="1.3" aria-hidden="true"
-              style={{ transform: atEnd ? "rotate(180deg)" : undefined }}>
-              <path d="M8 2v14m-5-5 5 5 5-5" />
-            </svg>
-          </button>
-        </div>
-        <button className="cp-thread" type="button" onClick={() => move(target)}>
-          <span>{link?.label?.[lang] ?? (zh ? "回到现在" : "Back to who I am today")}</span>
-          <strong>{works[target].title[lang]} {link ? "→" : "↩"}</strong>
-        </button>
+        <p className="cp-summary" aria-live="polite">
+          {work.id !== "a1" && <strong>{zh ? "偏离之处" : "The gap"}</strong>}
+          {passage.lead[lang]}
+        </p>
       </div>
     </>
   );
@@ -251,6 +232,14 @@ function WorkDetail({ work, lang, onSelectNode, onOpenProject, onOpenArticle, in
           </div>
         </div>
         <div className="cp-story">
+          {work.id === "a1" && (
+            <section className="cp-direction">
+              <h3>{zh ? "我想怎样生活" : "How I want to live"}</h3>
+              {FINAL_VISION.roles.map(({ name, purpose }) => (
+                <p key={name.en}><strong>{name[lang]}</strong>{purpose[lang]}</p>
+              ))}
+            </section>
+          )}
           <Story work={work} index={index} lang={lang} />
           {groups.map(({ title, links }) => links.length > 0 && (
             <section key={title}>
@@ -368,7 +357,6 @@ export function CausalPanorama(props: CausalPanoramaProps) {
     if (modal) return;
     function navigate(event: KeyboardEvent) {
       if (event.altKey || event.metaKey || event.ctrlKey || event.defaultPrevented) return;
-      if (document.activeElement?.matches(".cp-copy") && (event.key === "Home" || event.key === "End")) return;
       if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
       event.preventDefault();
       const i = event.key === "Home" ? 0 : event.key === "End" ? works.length - 1
@@ -380,7 +368,6 @@ export function CausalPanorama(props: CausalPanoramaProps) {
     }
     function scroll(event: WheelEvent) {
       const rail = wall.current;
-      if (event.target instanceof Element && event.target.closest(".cp-reading")) return;
       if (!rail || event.ctrlKey || event.shiftKey || Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return;
       event.preventDefault();
       const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? rail.clientWidth : 1;
@@ -448,7 +435,7 @@ export function CausalPanorama(props: CausalPanoramaProps) {
               if (event.target.matches(":focus-visible") && !dialog.current?.open && event.currentTarget.hasAttribute("data-clipped")) goTo(i);
             }}>
             <PictureFrame work={work} lang={lang} priority={i === 0} index={pictures[work.id] ?? 0}
-              setIndex={next => selectPicture(work.id, next)} open={() => onSelectNode(work.id)} move={goTo} />
+              setIndex={next => selectPicture(work.id, next)} open={() => onSelectNode(work.id)} />
           </article>
         ))}
       </div>
