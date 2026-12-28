@@ -1,4 +1,4 @@
-/* Two covers at the entrance; complete, aligned sheets inside each collection. */
+/* The gallery and its linked articles share the same site controls. */
 body:has(.father-spread) { overflow: hidden; }
 body:has(.father-spread) .site-ai-chat { display: none; }
 
@@ -109,32 +109,6 @@ body:has(.father-spread) .site-ai-chat { display: none; }
     color: var(--desk-muted);
     letter-spacing: 0.06em;
     white-space: nowrap;
-}
-.father-top-nav {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-}
-.father-top-nav a {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 30px;
-    padding: 4px 12px;
-    border-radius: 999px;
-    color: var(--desk-muted);
-    font-size: 13px;
-    line-height: 1.2;
-    text-decoration: none;
-    white-space: nowrap;
-    transition: color 160ms ease, background-color 160ms ease;
-}
-.father-top-nav a:hover {
-    color: var(--desk-ink);
-}
-.father-top-nav a[aria-current="page"] {
-    color: var(--desk-ink);
-    background: color-mix(in srgb, var(--desk-ink) 8%, transparent);
 }
 .father-vault-trigger {
     position: relative;
@@ -558,7 +532,7 @@ body:has(.father-spread) .site-ai-chat { display: none; }
     line-height: 1.3;
 }
 .father-tools button:hover { background: var(--desk-hover); color: var(--desk-ink); }
-.father-desk.is-focused .father-slot:not(.is-focused) { visibility: hidden; pointer-events: none; }
+.father-desk.is-focused { grid-row: 2 / 4; }
 .father-desk.is-focused .father-slot.is-focused { top: 0; left: 0; width: 100%; height: 100%; transform: none; transition: none; }
 .father-desk.is-focused .father-module { box-shadow: none; }
 .father-desk.is-focused .father-page { padding-top: 72px; }

@@ -4,6 +4,8 @@ export type LocalizedText = Record<Lang, string>;
 
 export type CausalNodeId =
   | "t1"
+  | "stroke"
+  | "metagent"
   | "t2"
   | "t3"
   | "t4"
@@ -98,18 +100,18 @@ export const CAUSAL_MONUMENTS: readonly CausalMonument[] = [
     id: "t1",
     eraIndex: 0,
     chapter: 0,
-    period: { zh: "2026 年初", en: "Early 2026" },
+    period: { zh: "2026.01", en: "Jan 2026" },
     title: { zh: "GridNote", en: "GridNote" },
     story: [
       {
-        date: "2026-02-26",
-        source: "article",
-        conversation: "自进化的龙虾",
-        quote: { zh: "它应该感知它是一台机器，它知道它跟人类不同，它要找寻跟人类相处的方式", en: "It should sense that it is a machine, know how it differs from humans and find ways to live with them." },
+        date: "2026-01-13",
+        source: "Codex",
+        conversation: "GridNote",
+        quote: { zh: "还是那个原则,所有UI都要像是格子里长出来的,是格子世界里的一部分", en: "The same principle still applies. The entire interface should look as if it grew out of the grid and belongs to that world." },
         lead: { zh: "把思考铺展开来。", en: "Room to think on the page." },
         body: { zh: "在纸上思考的时候，人会随手画一个框，把两段话并排写下，在某个词旁边留下大片空白。GridNote 把这种自由带回数字笔记。一个字占一格，文字、图形和 AI 创作的内容可以自由排列。", en: "Box a phrase or set two passages side by side. GridNote gives each character a cell. Text, drawings and AI creations share the page." },
         emphasis: { zh: "内容放在哪里，彼此靠得多近，也是表达的一部分。", en: "Position and spacing carry meaning, too." },
-        followUp: { zh: "2 月，简永杰写下了对机器的几条设想。其中一条是让它学会跟人相处。回到这张方格纸上，假如你把两段话并排放好，机器能看出你在比较什么，自己把第三段也挪过来吗？到了 5 月，他向 GPT 描述了一间有白板的房间。机器也可以自己拿起笔来。", en: "In February, Jian wrote that a machine should learn to live with people. If you set two passages beside each other, could it see what you were comparing and bring over a third? In May he described a room to GPT where the machine could pick up a pen and write on the board." },
+        followUp: { zh: "1 月，简永杰连命令面板里的线和字都要对齐格子。你在纸上提问，AI 就在问题下方作答。到了 2 月 26 日，他在《自进化的龙虾》里写道，「它应该感知它是一台机器，它知道它跟人类不同，它要找寻跟人类相处的方式」。在一张共用的纸上，机器得先弄清自己还能往哪儿写。", en: "In January, even the command panel had to line up with the grid. Ask a question on the page and AI answered right below it. On February 26, Jian wrote that a machine should know what it is and find ways to live with people. On a shared page, it would need to know where it could still write." },
       },
     ],
     gallery: [
@@ -130,6 +132,79 @@ export const CAUSAL_MONUMENTS: readonly CausalMonument[] = [
       { kind: "article", label: { zh: "读《自进化的龙虾》", en: "Read: The Self-Evolving Lobster" }, target: "substack-post-self-evolving-lobster" },
       { kind: "article", label: { zh: "读《白板第一》", en: "Read: Whiteboard First" }, target: "frome-2026-07-06-23-17" },
     ],
+  },
+  {
+    id: "stroke",
+    eraIndex: 0,
+    chapter: 0,
+    period: { zh: "2026.02 — 03", en: "Feb – Mar 2026" },
+    title: { zh: "AI Stroke Writer", en: "AI Stroke Writer" },
+    story: [
+      {
+        date: "2026-03-02",
+        source: "Codex",
+        conversation: "AI Stroke Writer",
+        quote: { zh: "为了让AI意识到版面的空间，是不是要暴露信息出来，比如哪些地方已经有书写了，占据空间如何，剩余空间如何", en: "To make AI aware of the layout, should we show it where it has already written, how much space that takes up and how much is left?" },
+        lead: { zh: "让机器看见纸上的空白。", en: "Can a machine see the blank space?" },
+        body: { zh: "讲一道数学题，答案写在哪里，哪一步得给图留地方，都会影响人能不能跟上。AI Stroke Writer 把文字和公式拆成一笔一画，让人看着推导在纸上展开。", en: "When you teach maths, where you write matters. AI Stroke Writer draws words and equations stroke by stroke so readers can follow a derivation as it unfolds." },
+        emphasis: { zh: "2 月，简永杰在调字迹。到了 3 月，他要让 AI 知道自己写到了哪儿，纸上还剩多少地方。", en: "In February, Jian worked on the handwriting. By March he wanted AI to know where it could write next." },
+        followUp: { zh: "2 月 23 日，他给 Codex 定了条规矩，「所写即所得。不要在写完后做替换。」分数线、上下标和正文得在落笔时就各就各位。后来，程序会记下每一块内容占了多大地方，把空出来的区域也列出来。纸上的空白，成了机器安排下一笔时用得上的信息。", en: "On February 23, Jian insisted that the finished page should keep the very strokes the reader had watched being drawn. Fraction bars and subscripts had to land in the right place the first time. The program began reporting both occupied areas and the bands of paper still available." },
+      },
+    ],
+    gallery: [
+      {
+        id: "stroke-prism",
+        src: "/showcase/ai-stroke-prism-shot.png",
+        alt: { zh: "中文与公式混排的手写页", en: "A handwritten page mixing Chinese and maths" },
+        caption: { zh: "正文和公式共用一页，分子、分母各自占一块地方。", en: "A fraction needs room above and below the line of text." },
+      },
+    ],
+    portals: [],
+  },
+  {
+    id: "metagent",
+    eraIndex: 0,
+    chapter: 0,
+    period: { zh: "2026.04 — 05", en: "Apr – May 2026" },
+    title: { zh: "Metagent", en: "Metagent" },
+    story: [
+      {
+        date: "2026-05-19",
+        source: "Codex",
+        conversation: "Metagent",
+        quote: { zh: "这是一个能基于经验自主创建新的空间、探索新空间、形成新的经验的Agent。", en: "This is an agent that can draw on experience to create new spaces on its own, explore them and gain new experience." },
+        lead: { zh: "讲完这一课，下一间屋子该是什么样？", en: "Who builds the next classroom?" },
+        body: { zh: "4 月，简永杰想做一块会讲课的白板。你提一个问题，AI 边写边讲。5 月的 Metagent 把白板放进了书房，资料可以贴上墙，讲到一半能打开视频。", en: "In April, Jian wanted AI to draw and talk through a question. In May, Metagent put the board in a study where it could pin up sources and play a clip." },
+        emphasis: { zh: "他希望机器能根据这堂课的经历，自己决定下一次该去什么地方，甚至亲手把那里造出来。", en: "He wanted it to draw on that lesson to decide where to go next, even if it had to build the place itself." },
+        followUp: { zh: "5 月 17 日，简永杰问，「怎样才能让agent有持续存在，与用户共同经历的感觉」。两天后，他把目标写得更具体了。书房只是机器能进入的一个地方。它在里面学会的事，应该影响它下一次去哪里、给你准备什么。", en: "On May 17, Jian asked how an agent could feel continuously present and share a history with its user. Two days later he wrote down a more specific ambition. The study was one place the agent could enter. What happened there should shape where it went and what it prepared next." },
+      },
+      {
+        date: "2026-04-26",
+        source: "Codex",
+        conversation: "白板讲解原型",
+        quote: { zh: "还需要一个发问的入口，发问后AI就能在白板上画画写写边讲话了", en: "There also needs to be a place to ask a question. Once I ask, AI can draw and write on the board while it talks." },
+        lead: { zh: "先从一块空白的板开始。", en: "Start with a blank board." },
+        body: { zh: "4 月的白板原型里，简永杰想把提问入口做成画笔旁的一盏小灯泡。光标移过去，输入框就打开。", en: "In the April prototype, Jian wanted a light bulb beside the drawing tools. Hover over it and a question box would open." },
+        emphasis: { zh: "你在哪儿发问，机器就在哪儿把答案画给你看。", en: "You could ask and watch the explanation take shape in the same place." },
+        followUp: { zh: "到了 5 月，讲解有了更大的空间。白板上可以放进不同的材料。一个文件可以展开来读，一段视频可以就地播放。机器还得决定，讲到哪一步，该拿出哪一份材料。", en: "In May the board could hold different kinds of material. A document could open or a video play in place. The agent also had to decide when to bring each one into the lesson." },
+      },
+    ],
+    gallery: [
+      {
+        id: "metagent-study",
+        src: "/memory/metagent-study.webp",
+        alt: { zh: "Metagent 的学习书房", en: "The Metagent study" },
+        caption: { zh: "5 月的书房原型。资料和计划贴在同一块白板上。", en: "The May study prototype puts materials and plans on a shared board." },
+      },
+      {
+        id: "metagent-classroom",
+        src: "/memory/metagent-classroom.webp",
+        alt: { zh: "书房里的讲解界面", en: "A lesson in the study" },
+        caption: { zh: "5 月的讲解界面。4 月提出的白板，成了房间里的一件工具。", en: "In this May prototype the board proposed in April has become one tool in a room." },
+        passage: 1,
+      },
+    ],
+    portals: [],
   },
   {
     id: "t2",
@@ -560,8 +635,18 @@ export interface CausalEdge {
 export const CAUSAL_EDGES: readonly CausalEdge[] = [
   {
     from: "t1",
+    to: "stroke",
+    reason: { zh: "人能自由安排方格里的文字，机器落笔时也得知道哪里还有空。", en: "To write alongside you, a machine needs to know where there is room." },
+  },
+  {
+    from: "stroke",
+    to: "metagent",
+    reason: { zh: "从在纸上写出推导，到在白板上边画边讲。", en: "From writing a derivation to talking it through at the board." },
+  },
+  {
+    from: "metagent",
     to: "t2",
-    reason: { zh: "从自己安排文字，到和机器一起思考。", en: "From arranging your notes to thinking together." },
+    reason: { zh: "当你打断讲解、亲手添上一笔，机器能看懂你的意思吗？", en: "Can the machine make sense of a mark you add mid-lesson?" },
   },
   {
     from: "t2",

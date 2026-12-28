@@ -3,18 +3,17 @@
 > **根域名管理说明**：本仓库已接管 `wordm.us` 根域名管理职责（原 `wordm-personal-home` 的 `_redirects` 和根域名配置已合并至此）。
 > 当前域名归属与迁移原则见 [`docs/domain-ownership.md`](docs/domain-ownership.md)，机器可审计清单见 [`config/domain-ownership.json`](config/domain-ownership.json)。
 
-站点对外只留两个入口（历史收敛过程见 [`docs/site-convergence-plan.md`](docs/site-convergence-plan.md)）：
+首页就是项目画廊「生生的来路」。项目顺序、章节、原话与图片见 `src/data/causalLandscape.ts`。
 
-| 栏目 | 路径 | 说明 |
-| --- | --- | --- |
-| 个人项目 | `/`、`/projects` | 只铺六件：人工生命史、RingBook、MuseumBook、Flipook、诗经长卷、万卷（`PERSONAL_PROJECT_KEYS`） |
-| 博客 | 外链 `lidechi.github.io` | 站内博客页暂时关闭 |
-| 关于 / 账号 | `/?view=about`、`/?view=login` | 不进主导航；关于页保留，账号入口暂时隐藏，直接 URL 仍可访问 |
+| 路径 | 用途 |
+| --- | --- |
+| `/`、`/projects`、`/blog` | 都打开同一座画廊。页面不再显示栏目切换或文章目录。 |
+| `/?node=metagent` | 打开对应的项目详情。产品链接直接进入产品。 |
+| `/blog?article=文章ID` | 阅读单篇原文。从项目详情进入后，收回可返回原项目。 |
+| `/?view=about`、`/?view=login` | 保留关于页和账号入口的直接访问。 |
 
-- `/` 与旧的关注方向路由都落到个人项目。旧的 `?area=` / `?mode=` 参数会被清掉。
-- 人工生命史展览仍在 `/alife/`，列表与画廊读 `public/alife/data/catalog.json`；它从个人项目进入，不再单独占一个栏目。
-- 个人项目的作品清单与 `src/components/PersonalProjectsPage.tsx` 一一对应，顺序写在 `src/data/fountFields.ts` 的 `PERSONAL_PROJECT_KEYS`。
-  工作区里的其余仓库不进这一页；只有链接点名了项目（`?show=` 子集或分享链接）时才铺工作区目录。
+- 人工生命史展览仍在 `/alife/`，列表与画廊读 `public/alife/data/catalog.json`。
+- 工作区目录仅用于明确指定项目的 `?show=` 子集或项目分享链接。
 - 账号系统暂时不在主站导航和页脚展示；保留直接登录 URL，避免锁死后台管理与受限访问链路。
 - 旧路由（`/pricing`、`/partners`、`/updates`、`/fields`、`/docs`、`?view=portfolio`）全部 301/回落到上面的新路径，见 [`public/_redirects`](public/_redirects)。
 - 页面右侧固定竖栏把社交入口与音乐播放器放在同一条列里（原先是两个各自定位的固定元素，会在矮屏上互相压住）；
@@ -24,7 +23,7 @@
 
 个人网站包含：
 
-- 根域 `wordm.us`：个人项目 + 博客入口
+- 根域 `wordm.us`：项目画廊与详情引用的文章
 - 产品站 `/zhuzi/`：竹子导演管线介绍与《推门·旱》试玩入口
 - 独立站 `ringbook.wordm.us` 等由「个人项目」列出；未列入的产品站仍可直接访问，只是不出现在主导航和项目页
 - 子域 `resume.wordm.us`：独立简历页（含 PDF 下载，仅管理员/测试账号可访问）
@@ -34,7 +33,6 @@
 - `center-control` 项目展示（来源：`/Users/lidechi/Documents/Github/center-control/data/exports/projects.json`）
 - `debug` 模式控制展示项目
 - 项目子域名展示（`p-*.wordm.us`）
-- 根域支持 `Blog / Portfolio` 一键切换：博客为双栏阅读模式（左目录、中间连续文章 + 底部下一篇按钮，注释列暂时隐藏）
 
 ## 本地开发
 

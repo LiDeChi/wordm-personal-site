@@ -3,9 +3,7 @@ import type { Lang } from "../i18n/lang";
 import {
   CONTACT_EMAIL,
   SHELL_COPY,
-  SITE_TABS,
   siteAboutHref,
-  siteTabHref,
   type SiteTab,
 } from "../lib/site-shell";
 import { FountMusicPlayer } from "./FountMusicPlayer";
@@ -80,19 +78,6 @@ export function FountHomePage({
         </h1>
 
         <div className="fount-header-actions">
-          <nav className="fount-site-nav" aria-label={copy.navAria}>
-            {SITE_TABS.map((tab) => (
-              <a
-                className={activeTab === tab ? "active" : ""}
-                href={siteTabHref(tab, lang)}
-                aria-current={activeTab === tab ? "page" : undefined}
-                key={tab}
-                onClick={(event) => handleTabClick(event, tab, onTabChange)}
-              >
-                {copy.nav[tab]}
-              </a>
-            ))}
-          </nav>
           <div className="fount-header-utils">
             <div className="fount-lang-switch" aria-label={copy.langAria}>
               <button
@@ -151,18 +136,6 @@ export function FountHomePage({
           <p>{copy.footerNote}</p>
         </div>
         <nav className="fount-footer-grid" aria-label={copy.footerNavAria}>
-          <div>
-            <strong>{copy.footerSections}</strong>
-            {SITE_TABS.map((tab) => (
-              <a
-                href={siteTabHref(tab, lang)}
-                key={tab}
-                onClick={(event) => handleTabClick(event, tab, onTabChange)}
-              >
-                {copy.nav[tab]}
-              </a>
-            ))}
-          </div>
           <div>
             <strong>{copy.footerAbout}</strong>
             <a href={siteAboutHref(lang)}>{copy.footerAbout}</a>
