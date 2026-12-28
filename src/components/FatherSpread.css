@@ -110,37 +110,6 @@ body:has(.father-spread) .site-ai-chat { display: none; }
     letter-spacing: 0.06em;
     white-space: nowrap;
 }
-.father-camera-switch {
-    display: inline-flex;
-    align-items: center;
-    gap: 2px;
-    padding: 3px;
-    border-radius: 999px;
-    border: 1px solid var(--desk-line);
-    background: color-mix(in srgb, var(--desk-paper) 88%, transparent);
-}
-.father-camera-switch button {
-    padding: 4px 12px;
-    border: 0;
-    border-radius: 999px;
-    background: transparent;
-    color: var(--desk-muted);
-    font-size: 12px;
-    line-height: 1.2;
-    white-space: nowrap;
-    cursor: pointer;
-    transition: color 160ms ease, background-color 160ms ease;
-}
-.father-camera-switch button:hover {
-    color: var(--desk-ink);
-}
-.father-camera-switch button.is-active {
-    background: var(--desk-ink);
-    color: var(--desk-paper);
-}
-@media (max-width: 860px) {
-    .father-camera-switch { display: none; }
-}
 .father-top-nav {
     display: inline-flex;
     align-items: center;
