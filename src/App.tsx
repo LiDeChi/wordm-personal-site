@@ -829,12 +829,16 @@ function defaultSelection(
   return selectionPool.slice(0, 9).map((project) => project.slug);
 }
 
-function toRootView(raw: string | null, pathname: string): RootView {
+function toRootView(params: URLSearchParams, pathname: string): RootView {
+  const raw = params.get("view");
+  const projectLink = ["share", "project", "unlock", "checkout_slug"].some(key => params.get(key));
+  const articleLink = normalizeBlogArticleId(params.get("article")) || params.get("share");
+  if (parseShowSlugs(params.get("show")).length) return "projects";
   if (pathname === "/projects" || pathname === "/projects/") {
-    return "projects";
+    return projectLink ? "projects" : "home";
   }
   if (pathname === "/blog" || pathname === "/blog/") {
-    return "blog";
+    return articleLink ? "blog" : "home";
   }
   if (pathname === "/login" || pathname === "/login/") {
     return "login";
@@ -844,10 +848,10 @@ function toRootView(raw: string | null, pathname: string): RootView {
   }
 
   if (raw === "projects" || raw === "portfolio") {
-    return "projects";
+    return projectLink ? "projects" : "home";
   }
   if (raw === "blog") {
-    return "blog";
+    return articleLink ? "blog" : "home";
   }
   if (raw === "login") {
     return "login";
@@ -859,7 +863,6 @@ function toRootView(raw: string | null, pathname: string): RootView {
     return "vault";
   }
 
-  // The root and retired section routes open the two-card entrance.
   return "home";
 }
 
@@ -1033,9 +1036,7 @@ function App() {
   const initialShowSlugs = parseShowSlugs(params.get("show"));
   /** URL 上明确给了 ?show= 子集（分享、演示链接）：项目页只铺这一组，不铺全量。 */
   const hasExplicitShowSelection = initialShowSlugs.length > 0;
-  const initialRootView = initialShowSlugs.length
-    ? "projects"
-    : toRootView(params.get("view"), window.location.pathname);
+  const initialRootView = toRootView(params, window.location.pathname);
   // Legacy /minds deep link lands on the machine-minds direction.
   const initialBlogArticleId =
     normalizeBlogArticleId(params.get("article")) ??
@@ -1342,7 +1343,7 @@ function App() {
       next.searchParams.delete("returnTo");
     }
 
-    window.history.replaceState({}, "", next);
+    window.history.replaceState(window.history.state, "", next);
   }, [
     rootView,
     lang,
@@ -1357,7 +1358,8 @@ function App() {
   useEffect(() => {
     const restoreRoute = () => {
       const params = new URLSearchParams(window.location.search);
-      setRootView(toRootView(params.get("view"), window.location.pathname));
+      setRootView(toRootView(params, window.location.pathname));
+      setActiveBlogArticleId(normalizeBlogArticleId(params.get("article")));
       setLang(resolveInitialLang(window.location));
       setSelectedProjectSlug(normalizeSlug(params.get("project")));
     };
@@ -3175,7 +3177,7 @@ function App() {
     if (nextRootView !== rootView) {
       const next = new URL(relativeRootHref(nextRootView, lang), window.location.origin);
       if (shareToken) next.searchParams.set("share", shareToken);
-      window.history.pushState({}, "", next);
+      window.history.pushState({ fromJourney: rootView === "home" && nextRootView === "blog" }, "", next);
       setRootView(nextRootView);
     }
 
@@ -3687,13 +3689,9 @@ function App() {
     );
   }
 
-  const deskSurface = rootView === "home"
-    ? "home"
-    : rootView === "projects" && !showsProjectCatalog
-      ? "projects"
-      : rootView === "blog"
-        ? "articles"
-        : null;
+  const deskSurface = rootView === "blog" ? "article"
+    : rootView === "home" || (rootView === "projects" && !showsProjectCatalog) ? "gallery"
+    : null;
 
   if (deskSurface) {
     return (
@@ -3709,12 +3707,15 @@ function App() {
           }
         >
           <PersonalProjectsPage
-            articles={blogArticles}
-            surface={deskSurface}
-            onArticleOpen={setActiveBlogArticleId}
-            onSurfaceChange={(surface) =>
-              switchRootView(surface === "articles" ? "blog" : surface)
-            }
+            article={deskSurface === "article" ? activeBlogArticle : null}
+            onArticleOpen={(id) => {
+              setActiveBlogArticleId(id);
+              switchRootView("blog");
+            }}
+            onReturn={() => {
+              if (window.history.state?.fromJourney) window.history.back();
+              else switchRootView("home");
+            }}
             lang={lang}
             themeMode={themeMode}
             onThemeToggle={() =>
@@ -3742,23 +3743,6 @@ function App() {
           setThemeMode((current) => (current === "night" ? "day" : "night"))
         }
       >
-        {rootView === "projects" ? (
-          <PersonalProjectsPage
-            articles={blogArticles}
-            surface="projects"
-            onArticleOpen={setActiveBlogArticleId}
-            onSurfaceChange={(surface) =>
-              switchRootView(surface === "articles" ? "blog" : surface)
-            }
-            lang={lang}
-            themeMode={themeMode}
-            onThemeToggle={() =>
-              setThemeMode((current) => (current === "night" ? "day" : "night"))
-            }
-            onLangChange={setLang}
-          />
-        ) : null}
-
         {rootView === "projects" && showsProjectCatalog ? (
           <section
             className="fount-body-section projects-archive-section"

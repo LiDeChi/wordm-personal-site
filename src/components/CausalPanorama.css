@@ -25,7 +25,6 @@
 }
 
 .father-spread.is-home .father-mast { --desk-muted: var(--desk-text); }
-.father-spread.is-home .father-top-nav a[aria-current] { background: transparent; text-decoration: underline; text-underline-offset: 7px; }
 .cp-root::before, .cp-root::after {
   content: "";
   position: absolute;
@@ -137,7 +136,8 @@
   scroll-margin-inline: 5vw;
 }
 .cp-work[data-work="t1"] { --size: var(--lead); --ratio: 1.2; }
-.cp-work[data-work="t2"], .cp-work[data-work="t3"], .cp-work[data-work="a1"] { --ratio: 1.76; }
+.cp-work[data-work="metagent"] { --ratio: 1.6; }
+.cp-work[data-work="stroke"], .cp-work[data-work="t2"], .cp-work[data-work="t3"], .cp-work[data-work="a1"] { --ratio: 1.76; }
 .cp-work[data-work="t4"] { --ratio: 1.41; }
 .cp-work[data-work="e2"], .cp-work[data-work="museum"], .cp-work[data-work="wanjuan"] { --ratio: 1.6; }
 .cp-work[data-work="wode"], .cp-work[data-work="e3"] { --ratio: 1.77; }
@@ -279,6 +279,7 @@
   inset: auto var(--side) 0 0;
   height: var(--base);
   display: flex;
+  gap: 16px;
   justify-content: space-between;
   align-items: center;
   padding-inline: min(var(--margin), 8vw);
@@ -297,16 +298,15 @@
 .cp-paging button:disabled { opacity: .3; cursor: default; }
 .cp-controls button:enabled:hover { color: var(--accent); }
 .cp-filmstrip {
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: 3px;
 }
-.cp-filmstrip button { position: relative; padding: 5px; }
+.cp-filmstrip button { position: relative; min-width: 0; padding: 5px; }
 .cp-filmstrip img {
   display: block;
+  max-width: 100%;
   width: clamp(32px, 3.2vw, 58px);
   height: clamp(28px, 2.45vw, 44px);
   object-fit: cover;
@@ -405,7 +405,7 @@
   .cp-name .cp-title { font-size: 18px; }
   .cp-filmstrip { gap: 0; }
 }
-@media (min-width: 861px) and (max-width: 1100px) {
+@media (min-width: 761px) and (max-width: 1100px) {
   .cp-controls { padding-inline: 3vw; }
   .cp-filmstrip button { padding-inline: 3px; }
 }
@@ -470,7 +470,6 @@
   .cp-controls { height: 64px; bottom: calc(58px + env(safe-area-inset-bottom)); }
 }
 @media (max-width: 400px) {
-  .is-home .father-top-nav a { padding-inline: 6px; font-size: 12px; }
   .is-home .father-brand-link { gap: 6px; }
   .is-home .father-brand-name { font-size: 16px; }
   .cp-panel h2 { font-size: 20px; }

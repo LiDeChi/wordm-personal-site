@@ -9,6 +9,7 @@ import {
   type CausalVisual,
   type ProjectPassage,
 } from "../data/causalLandscape";
+import { PERSONAL_PROJECTS } from "../data/fountFields";
 import { MEMORY_LENS_COPY } from "../data/memoryBoxes";
 import type { Lang } from "../i18n/lang";
 import { withSiteParams } from "../lib/lang-url";
@@ -21,7 +22,6 @@ interface CausalPanoramaProps {
   activeNodeId: CausalNodeId | null;
   initialFocalEra?: 0 | 1 | 2 | 3 | 4;
   onSelectNode: (id: CausalNodeId | null) => void;
-  onOpenProject: (projectKey: string) => void;
   onOpenArticle: (articleId: string) => void;
 }
 
@@ -217,7 +217,7 @@ function PictureFrame({ work, lang, index, setIndex, open, priority }: PicturePr
   );
 }
 
-function WorkDetail({ work, lang, onSelectNode, onOpenProject, onOpenArticle, index, setIndex }: CausalPanoramaProps & PictureProps) {
+function WorkDetail({ work, lang, onSelectNode, onOpenArticle, index, setIndex }: CausalPanoramaProps & PictureProps) {
   const [zoomHost, setZoomHost] = useState<HTMLDialogElement | null>(null);
   const zoomButton = useRef<HTMLButtonElement>(null);
   const frame = work.gallery[index];
@@ -269,9 +269,11 @@ function WorkDetail({ work, lang, onSelectNode, onOpenProject, onOpenArticle, in
           <div className="cp-portals">
             {work.portals.map(({ kind, target, label }) => (
               <button type="button" key={target} onClick={() => {
-                if (kind === "project-card") onOpenProject(target);
-                else if (kind === "article") onOpenArticle(target);
-                else window.location.assign(withSiteParams(target, { lang }));
+                if (kind === "article") return onOpenArticle(target);
+                const href = kind === "project-card"
+                  ? PERSONAL_PROJECTS.find(field => field.key === target)?.href
+                  : target;
+                if (href) window.location.assign(withSiteParams(href, { lang }));
               }}>{label[lang]} ↗</button>
             ))}
           </div>
