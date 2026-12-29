@@ -14,7 +14,6 @@ import { MEMORY_LENS_COPY } from "../data/memoryBoxes";
 import type { Lang } from "../i18n/lang";
 import { withSiteParams } from "../lib/lang-url";
 import { MemoryLightbox } from "./MemoryLightbox";
-import { RiverStudy } from "./RiverStudy";
 import "./MemoryField.css";
 import "./CausalPanorama.css";
 
@@ -97,8 +96,8 @@ function Story({ work, index, lang }: Omit<PictureProps, "setIndex">) {
       <Passage passage={first} lang={lang} />
       {work.id === "a1" && (
         <section className="cp-direction">
-          <h3>{zh ? "我想和生生过的日子" : "A life with ShengSheng"}</h3>
-          {FEATURE.roles.map(({ name, purpose }) => (
+          <h3>{zh ? "拟议的对照实验" : "Proposed comparisons"}</h3>
+          {FEATURE.comparisons.map(({ name, purpose }) => (
             <p key={name.en}><strong>{name[lang]}</strong>{purpose[lang]}</p>
           ))}
         </section>
@@ -306,7 +305,7 @@ export function CausalPanorama(props: CausalPanoramaProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   const lastWork = useRef<HTMLElement | null>(null);
   const drag = useRef<{ x: number; left: number } | null>(null);
-  const [overview, setOverview] = useState<"timeline" | "river" | null>(null);
+  const [overview, setOverview] = useState<"timeline" | "research" | null>(null);
   const [pictures, setPictures] = useState<Partial<Record<CausalNodeId, number>>>({});
   function selectPicture(id: CausalNodeId, index: number) {
     setPictures(previous => previous[id] === index ? previous : { ...previous, [id]: index });
@@ -442,8 +441,8 @@ export function CausalPanorama(props: CausalPanoramaProps) {
           <h1>{FEATURE.title[lang]}</h1>
           <p>{FEATURE.opening[lang]}</p>
           <p>{FEATURE.transition[lang]}</p>
-          <button type="button" className="cp-invite" aria-haspopup="dialog" onClick={() => setOverview("river")}>
-            {zh ? "从一粒种子看一条河" : "Follow a seed"} <Arrow />
+          <button type="button" className="cp-invite" aria-haspopup="dialog" onClick={() => setOverview("research")}>
+            {zh ? "研究概览" : "Research overview"} <Arrow />
           </button>
         </header>
         {works.map((work, i) => (
@@ -491,7 +490,7 @@ export function CausalPanorama(props: CausalPanoramaProps) {
             <header>
               <div>
                 {active && <small>{active.period[lang]}</small>}
-                <h2 id="cp-heading">{active ? active.title[lang] : overview === "river" ? (zh ? "一条河，两位作者" : "One river, two authors") : overviewTitle}</h2>
+                <h2 id="cp-heading">{active ? active.title[lang] : overview === "research" ? (zh ? "研究概览" : "Research overview") : overviewTitle}</h2>
               </div>
               <button type="button" className="cp-close" onClick={dismiss}>
                 {zh ? "收回" : "Close"} <span aria-hidden="true">×</span>
@@ -499,13 +498,30 @@ export function CausalPanorama(props: CausalPanoramaProps) {
             </header>
             {active ? <WorkDetail work={active} {...props} index={pictures[active.id] ?? 0}
               setIndex={next => selectPicture(active.id, next)} /> :
-              overview === "river" ? <div className="cp-river-page">
-                <RiverStudy lang={lang} />
-                <button type="button" className="cp-invite" onClick={() => {
-                  setOverview(null);
-                  onSelectNode("a1");
-                }}>{zh ? "走近生生" : "Meet ShengSheng"} <Arrow /></button>
-              </div> :
+              overview === "research" ? (
+                <div className="cp-research">
+                  <p>{FEATURE.opening[lang]}</p>
+                  <p>{FEATURE.transition[lang]}</p>
+                  {(["t3", "e4", "a1"] as const).map((id, i) => {
+                    const work = getMonumentById(id);
+                    const passage = work.story[0];
+                    return (
+                      <button type="button" key={id} onClick={() => {
+                        setOverview(null);
+                        selectPicture(id, 0);
+                        onSelectNode(id);
+                      }}>
+                        <img src={work.gallery[0].src} alt="" />
+                        <span>
+                          <small>{(zh ? ["干预设计", "分析失误", "待检验的假设"] : ["Prototype revision", "Analysis error", "Open hypothesis"])[i]} · {work.title[lang]}</small>
+                          <strong>{passage.lead[lang]} ↗</strong>
+                          {id !== "a1" ? passage.body[lang] : null} {passage.emphasis[lang]}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              ) :
               <RelatedWorks lang={lang} onSelectNode={id => {
                 setOverview(null);
                 onSelectNode(id);

@@ -1267,8 +1267,8 @@ function App() {
 
     document.title =
       lang === "zh"
-        ? "如果机器也有童年 · 生生的来路 | wordm.us"
-        : "If a machine had a childhood · The making of ShengSheng | wordm.us";
+        ? "机器心智如何形成 · 生生研究计划 | wordm.us"
+        : "How Machine Minds Form · ShengSheng Research | wordm.us";
   }, [lang, rootView]);
 
   useEffect(() => {

@@ -206,7 +206,7 @@ export function FatherSpread({
               <strong className="father-brand-name">{lang === "zh" ? "简永杰" : "Jian Yongjie"}</strong>
               <span className="father-brand-sub">
                 {!article
-                  ? (lang === "zh" ? "生生的来路" : "The making of ShengSheng")
+                  ? (lang === "zh" ? "生生研究计划" : "ShengSheng Research")
                   : (lang === "zh" ? "思想与工程探索" : "Thought & Engineering")}
               </span>
             </span>
