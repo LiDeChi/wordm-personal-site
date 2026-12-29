@@ -14,6 +14,7 @@ import { MEMORY_LENS_COPY } from "../data/memoryBoxes";
 import type { Lang } from "../i18n/lang";
 import { withSiteParams } from "../lib/lang-url";
 import { MemoryLightbox } from "./MemoryLightbox";
+import { LifeTree } from "./LifeTree";
 import "./MemoryField.css";
 import "./CausalPanorama.css";
 
@@ -88,20 +89,24 @@ function passageFor(work: CausalMonument, picture: CausalVisual) {
   return work.story[picture.passage ?? 0] ?? work.story[0];
 }
 
+function Reflections({ lang }: { lang: Lang }) {
+  const zh = lang === "zh";
+  return (
+    <section className="cp-direction">
+      <h3>{zh ? "我希望生生怎样长大" : "How I hope ShengSheng will grow"}</h3>
+      {FEATURE.reflections.map(({ name, purpose }) => (
+        <p key={name.en}><strong>{name[lang]}</strong>{purpose[lang]}</p>
+      ))}
+    </section>
+  );
+}
+
 function Story({ work, index, lang }: Omit<PictureProps, "setIndex">) {
   const first = passageFor(work, work.gallery[index]);
-  const zh = lang === "zh";
   return (
     <>
       <Passage passage={first} lang={lang} />
-      {work.id === "a1" && (
-        <section className="cp-direction">
-          <h3>{zh ? "拟议的对照实验" : "Proposed comparisons"}</h3>
-          {FEATURE.comparisons.map(({ name, purpose }) => (
-            <p key={name.en}><strong>{name[lang]}</strong>{purpose[lang]}</p>
-          ))}
-        </section>
-      )}
+      {work.id === "a1" && <Reflections lang={lang} />}
       {work.story.filter(passage => passage !== first).map(passage => (
         <Passage key={passage.quote.zh} passage={passage} lang={lang} />
       ))}
@@ -305,15 +310,15 @@ export function CausalPanorama(props: CausalPanoramaProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   const lastWork = useRef<HTMLElement | null>(null);
   const drag = useRef<{ x: number; left: number } | null>(null);
-  const [overview, setOverview] = useState<"timeline" | "research" | null>(null);
+  const [overview, setOverview] = useState<"timeline" | "essay" | null>(null);
   const [pictures, setPictures] = useState<Partial<Record<CausalNodeId, number>>>({});
   function selectPicture(id: CausalNodeId, index: number) {
     setPictures(previous => previous[id] === index ? previous : { ...previous, [id]: index });
   }
-  const [current, setCurrent] = useState(() => works.findIndex(work =>
+  const [current, setCurrent] = useState(() => !activeNodeId && !initialFocalEra ? -1 : works.findIndex(work =>
     activeNodeId ? work.id === activeNodeId : work.eraIndex === initialFocalEra,
   ));
-  const [atStart, setAtStart] = useState(current === 0);
+  const [atStart, setAtStart] = useState(current === -1);
   const active = activeNodeId && getMonumentById(activeNodeId);
   const modal = activeNodeId ?? overview;
   const overviewTitle = zh ? "项目年表" : "Timeline";
@@ -321,8 +326,8 @@ export function CausalPanorama(props: CausalPanoramaProps) {
   const goTo = useCallback((i: number, animate = true) => {
     const rail = wall.current;
     const item = frames.current[i];
-    if (!rail || !item) return;
-    const left = i === 0 ? 0 : item.offsetLeft + (item.offsetWidth - rail.clientWidth) / 2;
+    if (!rail || (i >= 0 && !item)) return;
+    const left = item ? item.offsetLeft + (item.offsetWidth - rail.clientWidth) / 2 : 0;
     const smooth = animate && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     rail.scrollTo({ left, behavior: smooth ? "smooth" : "instant" });
   }, []);
@@ -372,10 +377,11 @@ export function CausalPanorama(props: CausalPanoramaProps) {
       if (event.altKey || event.metaKey || event.ctrlKey || event.defaultPrevented) return;
       if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
       event.preventDefault();
-      const i = event.key === "Home" ? 0 : event.key === "End" ? works.length - 1
-        : Math.max(0, position.current + (event.key === "ArrowRight" ? 1 : -1));
+      const i = event.key === "Home" ? -1 : event.key === "End" ? works.length - 1
+        : Math.max(-1, position.current + (event.key === "ArrowRight" ? 1 : -1));
       goTo(i);
-      if (document.activeElement?.closest(".cp-work")) {
+      if (i < 0) wall.current?.querySelector<HTMLButtonElement>(".cp-invite")?.focus({ preventScroll: true });
+      else if (document.activeElement?.closest(".cp-work, .cp-vision")) {
         frames.current[i]?.querySelector<HTMLButtonElement>(".cp-picture:not([tabindex='-1'])")?.focus({ preventScroll: true });
       }
     }
@@ -400,7 +406,8 @@ export function CausalPanorama(props: CausalPanoramaProps) {
     if (!rail) return;
     setAtStart(rail.scrollLeft < 1);
     const center = rail.scrollLeft + rail.clientWidth / 2;
-    let closest = Infinity;
+    let closest = rail.scrollLeft;
+    position.current = -1;
     frames.current.forEach((item, i) => {
       if (!item) return;
       const distance = Math.abs(item.offsetLeft + item.offsetWidth / 2 - center);
@@ -437,13 +444,22 @@ export function CausalPanorama(props: CausalPanoramaProps) {
         }}
         onPointerUp={() => { drag.current = null; }}
         onPointerCancel={() => { drag.current = null; }}>
-        <header className="cp-vision" data-away={current !== 0 || undefined}>
-          <h1>{FEATURE.title[lang]}</h1>
-          <p>{FEATURE.opening[lang]}</p>
-          <p>{FEATURE.transition[lang]}</p>
-          <button type="button" className="cp-invite" aria-haspopup="dialog" onClick={() => setOverview("research")}>
-            {zh ? "研究概览" : "Research overview"} <Arrow />
-          </button>
+        <header className="cp-vision">
+          <div className="cp-preface">
+            <h1>{FEATURE.title[lang]}</h1>
+            <p>{FEATURE.opening[lang]}</p>
+            <p>{FEATURE.transition[lang]}</p>
+            <p>{FEATURE.aspiration[lang]}</p>
+            <div className="cp-entries">
+              <button type="button" className="cp-invite" onClick={() => goTo(0)}>
+                {zh ? "走过十三个项目" : "Explore 13 projects"} <Arrow />
+              </button>
+              <button type="button" aria-haspopup="dialog" onClick={() => setOverview("essay")}>
+                {zh ? "我为什么做生生" : "Why ShengSheng?"}
+              </button>
+            </div>
+          </div>
+          <LifeTree />
         </header>
         {works.map((work, i) => (
           <article key={work.id} data-work={work.id} data-current={i === current || undefined} className="cp-work" aria-label={work.title[lang]}
@@ -475,8 +491,8 @@ export function CausalPanorama(props: CausalPanoramaProps) {
         </div>
         <div className="cp-paging">
           <button type="button" aria-label={zh ? "上一件" : "Previous work"} disabled={atStart}
-            onClick={() => goTo(Math.max(0, current - 1))}><Arrow back /></button>
-          <span aria-live="polite">{current + 1} / {works.length}</span>
+            onClick={() => goTo(Math.max(-1, current - 1))}><Arrow back /></button>
+          <span aria-live="polite">{current < 0 ? (zh ? "序" : "Intro") : `${current + 1} / ${works.length}`}</span>
           <button type="button" aria-label={zh ? "下一件" : "Next work"} disabled={current === works.length - 1}
             onClick={() => goTo(current + 1)}><Arrow /></button>
         </div>
@@ -490,7 +506,7 @@ export function CausalPanorama(props: CausalPanoramaProps) {
             <header>
               <div>
                 {active && <small>{active.period[lang]}</small>}
-                <h2 id="cp-heading">{active ? active.title[lang] : overview === "research" ? (zh ? "研究概览" : "Research overview") : overviewTitle}</h2>
+                <h2 id="cp-heading">{active ? active.title[lang] : overview === "essay" ? (zh ? "我为什么做生生" : "Why ShengSheng?") : overviewTitle}</h2>
               </div>
               <button type="button" className="cp-close" onClick={dismiss}>
                 {zh ? "收回" : "Close"} <span aria-hidden="true">×</span>
@@ -498,30 +514,16 @@ export function CausalPanorama(props: CausalPanoramaProps) {
             </header>
             {active ? <WorkDetail work={active} {...props} index={pictures[active.id] ?? 0}
               setIndex={next => selectPicture(active.id, next)} /> :
-              overview === "research" ? (
-                <div className="cp-research">
-                  <p>{FEATURE.opening[lang]}</p>
-                  <p>{FEATURE.transition[lang]}</p>
-                  {(["t3", "e4", "a1"] as const).map((id, i) => {
-                    const work = getMonumentById(id);
-                    const passage = work.story[0];
-                    return (
-                      <button type="button" key={id} onClick={() => {
-                        setOverview(null);
-                        selectPicture(id, 0);
-                        onSelectNode(id);
-                      }}>
-                        <img src={work.gallery[0].src} alt="" />
-                        <span>
-                          <small>{(zh ? ["干预设计", "分析失误", "待检验的假设"] : ["Prototype revision", "Analysis error", "Open hypothesis"])[i]} · {work.title[lang]}</small>
-                          <strong>{passage.lead[lang]} ↗</strong>
-                          {id !== "a1" ? passage.body[lang] : null} {passage.emphasis[lang]}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-              ) :
+              overview === "essay" ? <div className="cp-essay cp-story">
+                <p>{zh
+                  ? "假如把我和一个大语言模型的全部对话交给另一个模型，它也能说出我们聊过什么。可共同生活过的两个人，即使忘了当年说过的原话，仍会在彼此身上留下习惯、偏爱，甚至看问题的方式。我想知道，人和机器之间能不能也发生这样的事。"
+                  : "Give a new language model our entire correspondence and it could tell me what we discussed. Yet two people who have lived together can forget the words and still carry each other’s habits, tastes and ways of seeing. Could a person and a machine leave that kind of mark on one another?"}</p>
+                <Reflections lang={lang} />
+                <button className="cp-invite" type="button" onClick={() => {
+                  setOverview(null);
+                  onSelectNode("a1");
+                }}>{zh ? "生生今天的样子" : "ShengSheng today"} <Arrow /></button>
+              </div> :
               <RelatedWorks lang={lang} onSelectNode={id => {
                 setOverview(null);
                 onSelectNode(id);

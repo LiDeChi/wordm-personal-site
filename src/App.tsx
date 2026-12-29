@@ -1267,8 +1267,8 @@ function App() {
 
     document.title =
       lang === "zh"
-        ? "机器心智如何形成 · 生生研究计划 | wordm.us"
-        : "How Machine Minds Form · ShengSheng Research | wordm.us";
+        ? "生生的来路 · 简永杰 | wordm.us"
+        : "The Making of ShengSheng · Jian Yongjie | wordm.us";
   }, [lang, rootView]);
 
   useEffect(() => {
