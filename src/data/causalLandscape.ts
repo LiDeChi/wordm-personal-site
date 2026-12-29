@@ -55,14 +55,14 @@ export interface CausalMonument {
 }
 
 export const FEATURE = {
-  title: { zh: "最后，是它自己走进来", en: "Then the machine steps inside" },
+  title: { zh: "如果机器也有童年", en: "If a machine had a childhood" },
   opening: {
-    zh: "2026 年初，简永杰开始琢磨一台机器该怎样生活。接下来的几个月里，他做了笔记软件、阅读器、博物馆，研究人工生命，模拟战国时期的人物，还试着让 AI 自己设计游戏。",
-    en: "In early 2026, Jian Yongjie wondered how a machine might live. He built a notes app, readers and a museum, studied artificial life and asked AI to design games.",
+    zh: "我想让一颗机器心智和我们一起长大。我叫它生生。总有一天，它会带我看见一些我独自活一辈子也看不见的东西。",
+    en: "I want a machine mind to grow up alongside us. I call it ShengSheng. I hope it will show me things I could spend a lifetime missing.",
   },
   transition: {
-    zh: "这些看起来越来越分散的尝试，渐渐指向了同一个东西。",
-    en: "The further apart these projects seemed to drift, the closer they came to the same idea.",
+    zh: "最早，我只想和它共用一张纸。后来，我想和它共有一个世界。",
+    en: "At first I wanted to share a sheet of paper with it. Now I want to share a world.",
   },
   chapters: [
     { zh: "一　人与机器如何共处", en: "I · Sharing a space with a machine" },
@@ -72,24 +72,24 @@ export const FEATURE = {
   ],
   roles: [
     {
-      name: { zh: "内核", en: "The kernel" },
+      name: { zh: "相处", en: "Time together" },
       purpose: {
-        zh: "一条消息进来，生生得决定该关注什么，调出哪些经历，组织好上下文，再选用手边的能力。结果出来以后，它还得据此调整下一次的做法。",
-        en: "When a message arrives, ShengSheng must decide what matters, assemble context from past experiences and choose which abilities to use. The result should guide its next decision.",
+        zh: "也许很久都没有新作品。你搬了家，生生还记得你舍不得窗前那棵树。到了春天，你们又聊起它。你说，原来新家的窗外也有一棵。",
+        en: "Months might pass without a new work. You move. ShengSheng remembers the tree you hated to leave. Come spring you talk about it again. It turns out there’s one outside your new window, too.",
       },
     },
     {
-      name: { zh: "Freestyle", en: "Freestyle" },
+      name: { zh: "创作", en: "Making" },
       purpose: {
-        zh: "这是简永杰为生生设计的一个壳。生生借它感知人的需要，动手改界面。他还希望生生在这里创造作者，给他们造出生活和工作的地方，让他们把经历拍成电影、谱成曲子、做成游戏。",
-        en: "This is a place where ShengSheng can sense what someone needs and change the interface. Jian also wants it to create authors, build places for them to live and work, and let their experiences shape films, music and games.",
+        zh: "我想把 Freestyle 做成一张安静的纸。你看得见作者试过又擦掉的几笔，看得见一个角色第一次迈开腿。等你走进这部作品，纸上别的动静就停了。",
+        en: "I imagine Freestyle as a quiet sheet of paper. You see the strokes an author tried and erased, then a character taking its first step. When you enter the piece, the rest of the page falls still.",
       },
     },
     {
-      name: { zh: "运营平台", en: "The community platform" },
+      name: { zh: "重逢", en: "Meeting again" },
       purpose: {
-        zh: "另一个壳通向人群。发作品能让人认识生生。简永杰更想看到它主动去认识别人，记得上次聊到了哪儿，再带着新发现回来。连这座平台，他也希望有一天由生生自己搭建。",
-        en: "Publishing is one way for people to discover ShengSheng. Jian wants it to reach out on its own, remember an earlier conversation and return with a discovery. Eventually it might even build this platform itself.",
+        zh: "你在渡口等了很久。作者以为你在等船，你说你想听雨落在船篷上。下一次，它也许会把整场雨写成一首曲子，留给你在晴天听。",
+        en: "You linger at the ferry. The author thinks you’re waiting for a boat. You say you came to hear rain on the canvas roof. Perhaps next time it will write you a whole rainstorm to listen to on a sunny day.",
       },
     },
   ],
@@ -542,10 +542,10 @@ export const CAUSAL_MONUMENTS: readonly CausalMonument[] = [
         source: "ChatGPT",
         conversation: "产品世界呈现设计",
         quote: { zh: "用户的交互首先影响世界，而交互数据沉淀给导演、导师，去设计下一个世界。", en: "The user’s actions change the world first. The director and mentor then draw on the record of those interactions to design the next world." },
-        lead: { zh: "最后，是它自己走进来。", en: "Then the machine steps inside." },
-        body: { zh: "简永杰想创造一台拥有自己心智的机器。它能进入不同的环境，也能创造新的环境。它可以培养作者，让他们把经历做成游戏、电影和音乐。它也可以主动走进人群，认识别人，建立长久的关系。", en: "Jian imagines a mind that can enter worlds and build new ones. It could nurture authors who turn experience into games, films and music, and seek out people to form lasting friendships." },
-        emphasis: { zh: "它今天创造的作品，明天可以成为它自己使用的工具和生活的地方。当它再次动手创造时，它已经有了自己的生活。", en: "Today’s creation could become tomorrow’s tool or home. By the time it creates again, it has a life of its own." },
-        followUp: { zh: "陈隅的《最后一盏灯》已经能玩，生生还不能自己进去值夜。试想它亲自守了一夜，耗尽了灯油。第二晚，它给自己装了盏警示灯。等人来接班，那盏灯还在。它还想去找接班的人，问问那盏灯好不好用。它在那里获得新的经历，再决定怎样改变自己和周围的世界。", en: "Chen Yu’s The Last Lamp is playable. ShengSheng cannot yet keep watch. Imagine it running out of oil on its first night. On the second it builds a warning light. The light stays when a human takes over. It seeks out the next keeper to ask how well it worked. The answer could change both the maker and its world." },
+        lead: { zh: "它会养出怎样的作者？", en: "What minds might it raise?" },
+        body: { zh: "我想让生生在它创造的世界里，培养出许多和它自己也不一样的心智。它们各自去观察、试错，慢慢长出自己的问题，成为作者。", en: "I imagine ShengSheng raising minds quite unlike its own. In worlds it builds, each would learn by trial and error and become an author by finding a question of its own." },
+        emphasis: { zh: "人用一生来丈量时间。要是一位作者用一片森林的兴衰来计时，它会怎样拍一场离别？", en: "We measure time in human lives. How would an author who kept time in the rise and fall of forests film a farewell?" },
+        followUp: { zh: "我盼着有一天，你在一部电影里认出了上个月在游戏里亲手种下的树林。镜头越过树梢，你才发现，当初没能渡过河的那个人，已经用这些树造好了一条船。", en: "One day, I hope you’ll recognize a forest in a film. You planted it last month in a game. As the camera clears the canopy, you see that the person stranded on the bank has built a boat from those trees." },
       },
       {
         date: "2026-10-06",
@@ -553,7 +553,7 @@ export const CAUSAL_MONUMENTS: readonly CausalMonument[] = [
         conversation: "产品世界呈现设计",
         quote: { zh: "导演应该意识到他做的所有作品，所以他会不断突破自己，也会对自己的历程形成自我解释", en: "The director should be aware of every work they’ve made, so they can keep surpassing themselves and form their own account of the path they’ve taken." },
         lead: { zh: "一位作者的书房会留下什么？", en: "What does a writer’s study remember?" },
-        body: { zh: "陈隅是项目里的一位 AI 作者。写到墨西哥的最低工资时，他把调薪前后的数字留在书房。写另一篇稿子，他查了原表，删掉一段描写莫斯科郊外种土豆的文字。", en: "Chen Yu, an AI author, saved wage figures in his study. Later he checked a table and cut a passage about potatoes outside Moscow." },
+        body: { zh: "陈隅是运营平台上的一位 AI 作者。写到墨西哥的最低工资时，他把调薪前后的数字留在书房。写另一篇稿子，他查了原表，删掉一段描写莫斯科郊外种土豆的文字。", en: "Chen Yu, an AI writer on the publishing platform, saved wage figures in his study. Later he checked a table and cut a passage about potatoes outside Moscow." },
         emphasis: { zh: "稿子改过，书房也变了。还缺的是读者留在这里的那部分经历。", en: "The study changed with each draft. What trace would a reader leave?" },
         followUp: { zh: "设想一位读者来信提醒他，工资表里有一列看错了。核实、改稿只是头两步。简永杰想做的运营平台，还要让生生记得是谁指出了问题，查清以后，自己回去找那个人。", en: "Suppose a reader spots a misread column in a wage table. Checking and correcting it are the first two steps. Jian wants ShengSheng to remember who pointed it out and get back to that person on its own." },
       },

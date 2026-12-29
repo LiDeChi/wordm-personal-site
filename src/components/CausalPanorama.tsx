@@ -14,6 +14,7 @@ import { MEMORY_LENS_COPY } from "../data/memoryBoxes";
 import type { Lang } from "../i18n/lang";
 import { withSiteParams } from "../lib/lang-url";
 import { MemoryLightbox } from "./MemoryLightbox";
+import { RiverStudy } from "./RiverStudy";
 import "./MemoryField.css";
 import "./CausalPanorama.css";
 
@@ -96,7 +97,7 @@ function Story({ work, index, lang }: Omit<PictureProps, "setIndex">) {
       <Passage passage={first} lang={lang} />
       {work.id === "a1" && (
         <section className="cp-direction">
-          <h3>{zh ? "生生怎样走进人群" : "How ShengSheng could meet people"}</h3>
+          <h3>{zh ? "我想和生生过的日子" : "A life with ShengSheng"}</h3>
           {FEATURE.roles.map(({ name, purpose }) => (
             <p key={name.en}><strong>{name[lang]}</strong>{purpose[lang]}</p>
           ))}
@@ -305,7 +306,7 @@ export function CausalPanorama(props: CausalPanoramaProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   const lastWork = useRef<HTMLElement | null>(null);
   const drag = useRef<{ x: number; left: number } | null>(null);
-  const [overview, setOverview] = useState(false);
+  const [overview, setOverview] = useState<"timeline" | "river" | null>(null);
   const [pictures, setPictures] = useState<Partial<Record<CausalNodeId, number>>>({});
   function selectPicture(id: CausalNodeId, index: number) {
     setPictures(previous => previous[id] === index ? previous : { ...previous, [id]: index });
@@ -315,7 +316,7 @@ export function CausalPanorama(props: CausalPanoramaProps) {
   ));
   const [atStart, setAtStart] = useState(current === 0);
   const active = activeNodeId && getMonumentById(activeNodeId);
-  const modal = activeNodeId ?? (overview ? "overview" : null);
+  const modal = activeNodeId ?? overview;
   const overviewTitle = zh ? "项目年表" : "Timeline";
 
   const goTo = useCallback((i: number, animate = true) => {
@@ -414,7 +415,7 @@ export function CausalPanorama(props: CausalPanoramaProps) {
 
   function dismiss() {
     if (activeNodeId) onSelectNode(null);
-    else setOverview(false);
+    else setOverview(null);
   }
 
   return (
@@ -422,7 +423,7 @@ export function CausalPanorama(props: CausalPanoramaProps) {
       <div className="cp-floor" aria-hidden="true" />
       <div ref={wall} className="cp-wall" onScroll={syncPosition}
         onPointerDown={event => {
-          if (event.target instanceof Element && event.target.closest(".cp-work")) return;
+          if (event.target instanceof Element && event.target.closest(".cp-work, button")) return;
           if (event.pointerType !== "mouse" || event.button !== 0) return;
           drag.current = { x: event.clientX, left: event.currentTarget.scrollLeft };
         }}
@@ -441,6 +442,9 @@ export function CausalPanorama(props: CausalPanoramaProps) {
           <h1>{FEATURE.title[lang]}</h1>
           <p>{FEATURE.opening[lang]}</p>
           <p>{FEATURE.transition[lang]}</p>
+          <button type="button" className="cp-invite" aria-haspopup="dialog" onClick={() => setOverview("river")}>
+            {zh ? "从一粒种子看一条河" : "Follow a seed"} <Arrow />
+          </button>
         </header>
         {works.map((work, i) => (
           <article key={work.id} data-work={work.id} data-current={i === current || undefined} className="cp-work" aria-label={work.title[lang]}
@@ -455,7 +459,7 @@ export function CausalPanorama(props: CausalPanoramaProps) {
       </div>
 
       <nav className="cp-controls" aria-label={zh ? "画廊导航" : "Gallery navigation"}>
-        <button type="button" className="cp-overview" aria-haspopup="dialog" onClick={() => setOverview(true)}>
+        <button type="button" className="cp-overview" aria-haspopup="dialog" onClick={() => setOverview("timeline")}>
           <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.25" aria-hidden="true">
             <path d="M2 4h14M2 9h14M2 14h14" />
           </svg>
@@ -487,7 +491,7 @@ export function CausalPanorama(props: CausalPanoramaProps) {
             <header>
               <div>
                 {active && <small>{active.period[lang]}</small>}
-                <h2 id="cp-heading">{active ? active.title[lang] : overviewTitle}</h2>
+                <h2 id="cp-heading">{active ? active.title[lang] : overview === "river" ? (zh ? "一条河，两位作者" : "One river, two authors") : overviewTitle}</h2>
               </div>
               <button type="button" className="cp-close" onClick={dismiss}>
                 {zh ? "收回" : "Close"} <span aria-hidden="true">×</span>
@@ -495,8 +499,15 @@ export function CausalPanorama(props: CausalPanoramaProps) {
             </header>
             {active ? <WorkDetail work={active} {...props} index={pictures[active.id] ?? 0}
               setIndex={next => selectPicture(active.id, next)} /> :
+              overview === "river" ? <div className="cp-river-page">
+                <RiverStudy lang={lang} />
+                <button type="button" className="cp-invite" onClick={() => {
+                  setOverview(null);
+                  onSelectNode("a1");
+                }}>{zh ? "走近生生" : "Meet ShengSheng"} <Arrow /></button>
+              </div> :
               <RelatedWorks lang={lang} onSelectNode={id => {
-                setOverview(false);
+                setOverview(null);
                 onSelectNode(id);
               }} />}
           </div>
