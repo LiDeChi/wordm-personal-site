@@ -496,7 +496,7 @@ const APP_COPY = {
     coreReleaseSigned: "Developer ID signed",
     coreReleaseMissing: "Manifest 暂时不可用",
     contactTitle: "联系",
-    copyright: "© 2026 Jian Yongjie. All rights reserved.",
+    copyright: "© 2026 wordm.us. All rights reserved.",
     portfolioMode: "wordm.us 生态入口",
     cornerSubstack: "Substack",
     cornerX: "X",
@@ -678,7 +678,7 @@ const APP_COPY = {
     coreReleaseSigned: "Developer ID signed",
     coreReleaseMissing: "Manifest is temporarily unavailable",
     contactTitle: "Contact",
-    copyright: "© 2026 Jian Yongjie. All rights reserved.",
+    copyright: "© 2026 wordm.us. All rights reserved.",
     portfolioMode: "Ecology entry on wordm.us",
     cornerSubstack: "Substack",
     cornerX: "X",
@@ -1267,8 +1267,8 @@ function App() {
 
     document.title =
       lang === "zh"
-        ? "生生的来路 · 简永杰 | wordm.us"
-        : "The Making of ShengSheng · Jian Yongjie | wordm.us";
+        ? "生生不息 | wordm.us"
+        : "Ever Becoming | wordm.us";
   }, [lang, rootView]);
 
   useEffect(() => {
