@@ -820,19 +820,15 @@
 .cp-photos button { font: 300 24px/1 Arial, sans-serif; width: 34px; height: 36px; }
 .cp-photos > span { text-align: center; min-width: 34px; }
 .cp-summary {
-  margin-top: .55em;
-  font-size: clamp(14px, 1.04vw, 16px);
-  line-height: 1.72;
+  margin-top: .5em;
+  font-size: clamp(13.5px, 1vw, 15px);
+  line-height: 1.66;
   text-wrap: pretty;
   user-select: text;
 }
 .cp-summary p + p {
-  margin-top: .36em;
+  margin-top: .34em;
   color: var(--muted);
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
 }
 .cp-summary strong { color: var(--ink); font-weight: 620; }
 .cp-passage + .cp-passage { margin-top: 2.2em; padding-top: 1.8em; border-top: 1px solid var(--rule); }
