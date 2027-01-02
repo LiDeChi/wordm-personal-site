@@ -3,7 +3,6 @@ import type { Lang } from "../i18n/lang";
 
 interface ShengShengDiagramProps {
   lang: Lang;
-  onInspectShengSheng: () => void;
 }
 
 type LayerId = "mind" | "heuristic" | "surface" | "pipeline" | "world";
@@ -290,7 +289,7 @@ function createAmbientTicks(): AmbientTick[] {
   return ticks;
 }
 
-export function ShengShengDiagram({ lang, onInspectShengSheng }: ShengShengDiagramProps) {
+export function ShengShengDiagram({ lang }: ShengShengDiagramProps) {
   const zh = lang === "zh";
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [selectedId, setSelectedId] = useState<LayerId>("mind");
@@ -512,9 +511,6 @@ export function ShengShengDiagram({ lang, onInspectShengSheng }: ShengShengDiagr
           <strong>{activeLayer.title[lang]}</strong>
           {activeLayer.note[lang]}
         </p>
-        <button type="button" onClick={onInspectShengSheng}>
-          {zh ? "读生生完整架构 ↗" : "Full architecture ↗"}
-        </button>
       </div>
     </div>
   );

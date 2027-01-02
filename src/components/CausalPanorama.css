@@ -1152,7 +1152,7 @@
 }
 .cp-dialog::backdrop { background: #15161280; }
 .cp-dialog:has(.mf-lightbox-backdrop) .cp-close { visibility: hidden; }
-.cp-dialog:has(.cp-archive) { width: min(1160px, 94vw); }
+.cp-dialog:has(.cp-archive) { width: min(1240px, 94vw); }
 .cp-dialog:has(.cp-dossier) { width: min(1240px, 94vw); }
 .cp-panel { display: flex; flex-direction: column; max-height: 88dvh; }
 .cp-panel > header {
