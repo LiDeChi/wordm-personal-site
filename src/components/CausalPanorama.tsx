@@ -1087,9 +1087,43 @@ export function CausalPanorama(props: CausalPanoramaProps) {
     }
     function scroll(event: WheelEvent) {
       const rail = wall.current;
-      if (!rail || event.ctrlKey || event.shiftKey || Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return;
+      if (!rail || event.ctrlKey || event.shiftKey) return;
+
+      const openSheet = rail.querySelector<HTMLElement>(".cp-expand-sheet.is-open");
+      if (openSheet) {
+        const r = openSheet.getBoundingClientRect();
+        const padX = 96;
+        const padY = 72;
+        const inReadingZone =
+          (event.clientX >= r.left - padX &&
+            event.clientX <= r.right + padX &&
+            event.clientY >= r.top - padY &&
+            event.clientY <= r.bottom + padY) ||
+          (event.target instanceof Element &&
+            Boolean(event.target.closest(".cp-expand-sheet, .cp-expand-trigger")));
+
+        if (inReadingZone) {
+          const body = openSheet.querySelector<HTMLElement>(".cp-expand-body");
+          const unitY =
+            event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? (body?.clientHeight ?? rail.clientHeight) : 1;
+          const inBody = event.target instanceof Element && Boolean(event.target.closest(".cp-expand-body"));
+          if (inBody && Math.abs(event.deltaX) < 1 && body && body.scrollHeight > body.clientHeight + 2) {
+            const goingDown = event.deltaY > 0;
+            const canScrollDown = body.scrollTop + body.clientHeight < body.scrollHeight - 2;
+            const canScrollUp = body.scrollTop > 2;
+            if ((goingDown && canScrollDown) || (!goingDown && canScrollUp)) return;
+          }
+          event.preventDefault();
+          if (body && event.deltaY !== 0) {
+            body.scrollTop += event.deltaY * unitY;
+          }
+          return;
+        }
+      }
+
+      if (Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return;
       if (event.target instanceof Element) {
-        const scroller = event.target.closest<HTMLElement>(".cp-manifesto-inner, .cp-expand-body");
+        const scroller = event.target.closest<HTMLElement>(".cp-manifesto-inner");
         if (scroller && scroller.scrollHeight > scroller.clientHeight + 2) {
           const goingDown = event.deltaY > 0;
           const canScrollDown = scroller.scrollTop + scroller.clientHeight < scroller.scrollHeight - 2;
