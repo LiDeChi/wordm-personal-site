@@ -469,7 +469,7 @@ const APP_COPY = {
     blogLoadMore: "继续加载博客",
     systemHeroTitle: "wordm.us 的公开入口",
     systemHeroIntro:
-      "这里集中呈现 Jian Yongjie 正在构建的产品、写作和 Agent 系统。愿景是让工具拥有可沉淀的经验；定位是公开的项目地图与进展记录；近况会通过产品入口、博客和 System 说明持续更新。",
+      "这里集中呈现我正在构建的产品、写作和 Agent 系统。愿景是让工具拥有可沉淀的经验；定位是公开的项目地图与进展记录；近况会通过产品入口、博客和 System 说明持续更新。",
     systemHeroCta: "阅读 System 说明",
     systemHeroRead: "查看产品近况",
     systemHeroNodeHuman: "愿景",
@@ -651,7 +651,7 @@ const APP_COPY = {
     blogLoadMore: "Load more posts",
     systemHeroTitle: "The public entrance to wordm.us",
     systemHeroIntro:
-      "This site presents the products, writing, and agent system Jian Yongjie is building. The vision is to let tools retain useful experience; the positioning is a public project map and progress record; current updates arrive through product entries, the blog, and System notes.",
+      "This site gathers the products, writing, and agent system I am building. The vision is to let tools retain useful experience; the positioning is a public project map and progress record; current updates arrive through product entries, the blog, and System notes.",
     systemHeroCta: "Read System notes",
     systemHeroRead: "View current products",
     systemHeroNodeHuman: "Vision",

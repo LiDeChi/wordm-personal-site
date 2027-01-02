@@ -239,9 +239,20 @@ function RelatedWorks({ lang, onSelectNode }: Pick<CausalPanoramaProps, "lang" |
   );
 }
 
-function Passage({ passage, lang }: { passage: ProjectPassage; lang: Lang }) {
+function Passage({
+  passage,
+  workTitle,
+  lang,
+}: {
+  passage: ProjectPassage;
+  workTitle: string;
+  lang: Lang;
+}) {
   const zh = lang === "zh";
   const { date, source, conversation, quote, lead, body, emphasis, followUp } = passage;
+  const topic = conversation[lang];
+  const showTopic = topic.toLowerCase() !== workTitle.toLowerCase();
+
   return (
     <div className="cp-passage">
       <strong>{lead[lang]}</strong>
@@ -250,12 +261,20 @@ function Passage({ passage, lang }: { passage: ProjectPassage; lang: Lang }) {
       <figure>
         <blockquote>{quote[lang]}</blockquote>
         <figcaption>
-          {source === "article"
-            ? (zh ? "简永杰" : "Jian Yongjie")
-            : (zh ? `简永杰写给 ${source}` : `Jian Yongjie to ${source}`)}
-          {!zh && " · translated from Chinese"}
-          {" · "}<time dateTime={date}>{date.replaceAll("-", ".")}</time>
-          {(zh || source === "article") && <span>{source === "Codex" ? ` · ${conversation}` : `《${conversation}》`}</span>}
+          {source === "article" ? (
+            <>
+              <span>{zh ? `《${topic}》` : `From “${topic}”`}</span>
+              {" · "}
+              <time dateTime={date}>{date.replaceAll("-", ".")}</time>
+            </>
+          ) : (
+            <>
+              {zh ? `写给 ${source}` : `To ${source}`}
+              {" · "}
+              <time dateTime={date}>{date.replaceAll("-", ".")}</time>
+              {showTopic && <span>{` · ${topic}`}</span>}
+            </>
+          )}
         </figcaption>
       </figure>
       <p>{followUp[lang]}</p>
@@ -321,10 +340,10 @@ function Story({ work, index, lang }: Omit<PictureProps, "setIndex">) {
   const first = passageFor(work, work.gallery[index]);
   return (
     <>
-      <Passage passage={first} lang={lang} />
+      <Passage passage={first} workTitle={work.title[lang]} lang={lang} />
       {work.id === "a1" && <ArchitectureBreakdown lang={lang} />}
       {work.story.filter((passage) => passage !== first).map((passage) => (
-        <Passage key={passage.quote.zh + passage.lead.zh} passage={passage} lang={lang} />
+        <Passage key={passage.quote.zh + passage.lead.zh} passage={passage} workTitle={work.title[lang]} lang={lang} />
       ))}
       {work.id === "a1" && <HonestLedger lang={lang} />}
     </>
