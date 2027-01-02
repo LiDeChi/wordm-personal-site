@@ -120,6 +120,7 @@
 .cp-preface {
   position: relative;
   z-index: 1;
+  min-width: 0;
   max-width: 31em;
   user-select: text;
 }
@@ -175,8 +176,8 @@
   text-underline-offset: .32em;
 }
 
-/* ---------- Interactive Developmental Field ---------- */
-.cp-field {
+/* ---------- Interactive ShengSheng Architecture Loop ---------- */
+.cp-arch {
   position: relative;
   display: flex;
   flex-direction: column;
@@ -185,21 +186,19 @@
   width: 100%;
   height: 100%;
   min-height: 0;
-  gap: 6px;
+  gap: 8px;
 }
-.cp-field-stage {
+.cp-arch-stage {
   position: relative;
   flex: 1 1 auto;
+  min-width: 0;
   min-height: 0;
+  width: 100%;
   height: 100%;
-  width: auto;
-  max-height: min(62dvh, 570px);
-  max-width: 100%;
-  aspect-ratio: 1;
-  cursor: default;
+  max-height: min(63dvh, 560px);
 }
-.cp-field-canvas,
-.cp-field-svg {
+.cp-arch-canvas,
+.cp-arch-svg {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -207,141 +206,140 @@
   display: block;
   object-fit: contain;
 }
-.cp-field-canvas { pointer-events: none; }
-.cp-field-axis {
-  stroke: var(--rule);
-  stroke-width: 0.7;
-  stroke-dasharray: 2 5;
-  opacity: .55;
-}
-.cp-shell circle {
+.cp-arch-svg { z-index: 1; }
+.cp-arch-canvas { z-index: 2; pointer-events: none; }
+.cp-route path {
   fill: none;
-  stroke: var(--rule);
-  stroke-width: 0.9;
-  stroke-dasharray: 3 4;
-  transition: stroke .28s ease, stroke-opacity .28s ease;
+  stroke: var(--ink);
+  stroke-width: 1.05;
+  opacity: .26;
+  transition: stroke .22s ease, opacity .22s ease, stroke-width .22s ease;
 }
-.cp-shell.is-active circle {
-  stroke: color-mix(in srgb, var(--accent) 44%, var(--rule));
-  stroke-dasharray: none;
+.cp-route-arrow {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.15;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: .34;
+  transition: stroke .22s ease, opacity .22s ease;
 }
-.cp-shell text {
+.cp-route text {
   fill: var(--muted);
-  font: 400 10.5px/1 var(--display);
-  letter-spacing: .12em;
-  opacity: .68;
-  pointer-events: none;
-  transition: fill .24s ease, opacity .24s ease;
+  font: 400 10.5px/1 "Helvetica Neue", "PingFang SC", sans-serif;
+  letter-spacing: .03em;
+  opacity: .76;
+  transition: fill .22s ease, opacity .22s ease;
 }
-.cp-shell.is-active text {
+.cp-route.is-active path,
+.cp-route.is-active .cp-route-arrow {
+  stroke: var(--accent);
+  opacity: .88;
+}
+.cp-route.is-active path { stroke-width: 1.45; }
+.cp-route.is-active text {
   fill: var(--accent);
   opacity: 1;
+  font-weight: 500;
 }
-.cp-field-seed rect {
-  fill: var(--ink);
-  opacity: .72;
+.cp-layer {
+  cursor: pointer;
+  outline: none;
 }
-.cp-field-seed rect.is-vermilion {
+.cp-layer-bg {
+  fill: color-mix(in srgb, var(--paper) 74%, transparent);
+  stroke: var(--rule);
+  stroke-width: 1;
+  transition: fill .22s ease, stroke .22s ease, stroke-width .22s ease;
+}
+.cp-layer.is-mind .cp-layer-bg {
+  fill: color-mix(in srgb, var(--paper) 90%, transparent);
+  stroke: color-mix(in srgb, var(--accent) 44%, var(--rule));
+}
+.cp-layer.is-active .cp-layer-bg,
+.cp-layer:focus-visible .cp-layer-bg {
+  fill: color-mix(in srgb, var(--paper) 96%, transparent);
+  stroke: var(--accent);
+  stroke-width: 1.45;
+}
+.cp-layer-tick {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.1;
+  opacity: .22;
+  transition: stroke .22s ease, opacity .22s ease;
+}
+.cp-layer.is-active .cp-layer-tick,
+.cp-layer.is-mind .cp-layer-tick {
+  stroke: var(--accent);
+  opacity: .75;
+}
+.cp-layer-tag {
+  fill: var(--muted);
+  font: 500 9.5px/1 "JetBrains Mono", ui-monospace, monospace;
+  letter-spacing: .08em;
+  opacity: .78;
+}
+.cp-layer.is-active .cp-layer-tag,
+.cp-layer.is-mind .cp-layer-tag {
   fill: var(--accent);
   opacity: .95;
 }
-.cp-edge {
-  fill: none;
-  stroke: var(--ink);
-  stroke-width: 0.9;
-  opacity: .14;
-  transition: opacity .26s ease, stroke .26s ease, stroke-width .26s ease;
-}
-.cp-edge.is-spine { opacity: .24; }
-.cp-edge.is-active {
-  stroke: var(--accent);
-  stroke-width: 1.55;
-  opacity: .88;
-}
-.cp-node {
-  cursor: pointer;
-  outline: none;
-  transition: opacity .24s ease;
-}
-.cp-node.is-dim { opacity: .34; }
-.cp-node-hit { fill: transparent; }
-.cp-node-halo {
-  fill: none;
-  stroke: var(--accent);
-  stroke-width: 1.05;
-  opacity: .65;
-}
-.cp-node-mark {
+.cp-layer-title {
   fill: var(--ink);
-  transition: fill .2s ease, transform .2s ease;
+  font: 600 15px/1 var(--display);
+  letter-spacing: .02em;
 }
-.cp-node.is-core .cp-node-mark,
-.cp-node.is-active .cp-node-mark {
+.cp-layer.is-active .cp-layer-title {
   fill: var(--accent);
 }
-.cp-node-label {
-  fill: var(--ink);
-  font: 400 11.5px/1 var(--display);
-  opacity: .78;
-  transition: fill .2s ease, opacity .2s ease;
-  pointer-events: none;
+.cp-layer-sub {
+  fill: var(--muted);
+  font: 400 11.5px/1 "Helvetica Neue", "PingFang SC", sans-serif;
 }
-.cp-node.is-core .cp-node-label,
-.cp-node.is-active .cp-node-label {
-  fill: var(--accent);
-  font-weight: 600;
-  opacity: 1;
+.cp-layer-sub.is-muted {
+  opacity: .82;
+  font-size: 11px;
 }
-.cp-node:focus-visible .cp-node-halo {
-  stroke: var(--accent);
-  stroke-width: 1.8;
-  opacity: 1;
-}
-.cp-field-readout {
+.cp-arch-readout {
   flex: none;
-  display: inline-flex;
+  display: flex;
   align-items: baseline;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 4px 10px;
-  max-width: min(96%, 560px);
-  padding: 6px 14px;
+  justify-content: space-between;
+  gap: 10px 18px;
+  width: min(98%, 596px);
+  padding: 8px 4px 0;
   border-top: 1px solid var(--rule);
-  font-size: 13px;
-  line-height: 1.45;
-  text-align: center;
-  transition: border-color .2s ease, color .2s ease;
-}
-.cp-field-readout:hover { border-top-color: var(--accent); }
-.cp-field-meta {
+  font-size: 12.5px;
+  line-height: 1.62;
   color: var(--muted);
-  font-size: 11.5px;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: .04em;
+  user-select: text;
 }
-.cp-field-readout strong {
-  font: 600 14.5px/1.3 var(--display);
+.cp-arch-readout p {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-wrap: pretty;
+}
+.cp-arch-readout strong {
   color: var(--accent);
+  font: 600 13px/1.4 var(--display);
+  margin-right: .65em;
 }
-.cp-field-lead {
-  color: var(--ink);
-  font-size: 13px;
+.cp-arch-readout button {
+  flex: none;
+  font-size: 12.5px;
+  color: var(--accent);
+  white-space: nowrap;
+  padding: 4px 0;
 }
-.cp-field-go {
-  color: var(--muted);
-  font-size: 12px;
+.cp-arch-readout button:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .cp-node.is-core .cp-node-halo {
-    animation: cp-halo 4.8s ease-in-out infinite;
-  }
   .cp-invite svg { transition: transform .35s ease; }
   .cp-invite:hover svg { transform: translateX(5px); }
-}
-@keyframes cp-halo {
-  0%, 100% { opacity: .3; }
-  50% { opacity: .82; }
 }
 
 /* ---------- Plate 1: Architectural Thesis Wall ---------- */
@@ -793,6 +791,58 @@
 .cp-thumbnails img { display: block; width: 100%; aspect-ratio: 1.65; object-fit: cover; }
 .cp-story { font-size: 15px; line-height: 1.85; }
 .cp-story h3 { font: inherit; font-weight: 600; margin: 22px 0 6px; color: var(--accent); }
+.cp-sys {
+  margin: 1.9em 0;
+  padding: 1.35em 0 1.4em;
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+}
+.cp-story .cp-sys h3 {
+  margin: 0 0 1em;
+  font: 600 1.18em/1.45 var(--display);
+  color: var(--ink);
+}
+.cp-sys-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.15em;
+}
+.cp-sys-item + .cp-sys-item {
+  padding-top: 1.05em;
+  border-top: 1px solid color-mix(in srgb, var(--rule) 70%, transparent);
+}
+.cp-sys-head {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+.cp-sys-idx {
+  flex: none;
+  font: 500 11.5px/1 "JetBrains Mono", ui-monospace, monospace;
+  color: var(--accent);
+  letter-spacing: .04em;
+}
+.cp-sys-head strong {
+  display: block;
+  font: 600 15.5px/1.45 var(--display);
+  color: var(--ink);
+}
+.cp-sys-head small {
+  display: block;
+  margin-top: 2px;
+  font-size: 12.5px;
+  color: var(--accent);
+  opacity: .9;
+}
+.cp-sys-item p {
+  margin: .48em 0 0 26px;
+  font-size: 14px;
+  line-height: 1.78;
+  color: var(--muted);
+}
 .cp-story .cp-related { display: block; text-align: left; width: 100%; padding: 8px 0; border-bottom: 1px solid var(--rule); }
 .cp-related strong { font-weight: 500; }
 .cp-related span { display: block; font-size: 13px; line-height: 1.65; color: var(--muted); }
@@ -880,14 +930,14 @@
 }
 @media (max-width: 720px) and (min-height: 531px) {
   .cp-vision {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     grid-template-rows: minmax(0, 1fr) auto;
-    gap: 4px;
+    gap: 6px;
     padding: 0 6vw;
   }
-  .cp-field { grid-row: 1; }
-  .cp-field-stage { max-height: 100%; }
-  .cp-field-readout { display: none; }
+  .cp-arch { grid-row: 1; min-width: 0; }
+  .cp-arch-stage { max-height: 100%; }
+  .cp-arch-readout { display: none; }
   .cp-preface h1 { font-size: clamp(40px, 6.2dvh, 62px); }
   .cp-preface:lang(en) h1 { font-size: 9.5vw; }
   .cp-preface .cp-lead { font-size: 16px; margin-top: .45em; }
@@ -917,7 +967,7 @@
 @media (max-height: 530px) {
   .cp-root { --base: 68px; --lead: 61vw; --landscape: 61vw; }
   .cp-wall { padding-top: 52px; padding-bottom: calc(var(--base) + 18px); }
-  .cp-filmstrip, .cp-strip-sep, .cp-preface p:nth-of-type(n+2), .cp-field-readout { display: none; }
+  .cp-filmstrip, .cp-strip-sep, .cp-preface p:nth-of-type(n+2), .cp-arch-readout { display: none; }
   .cp-preface h1 { font-size: 40px; }
   .cp-preface .cp-lead { font-size: 15.5px; }
   .cp-work[data-work] { --size: var(--lead); display: grid; grid-template-columns: 42% 1fr; gap: 3vw; }
@@ -957,5 +1007,5 @@
   .cp-summary p + p { text-wrap: pretty; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .cp-frame, .cp-filmstrip img, .cp-edge, .cp-node, .cp-shell circle { transition: none; }
+  .cp-frame, .cp-filmstrip img, .cp-route path, .cp-layer-bg { transition: none; }
 }

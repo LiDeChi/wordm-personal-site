@@ -13,7 +13,7 @@ import { PERSONAL_PROJECTS } from "../data/fountFields";
 import { MEMORY_LENS_COPY } from "../data/memoryBoxes";
 import type { Lang } from "../i18n/lang";
 import { withSiteParams } from "../lib/lang-url";
-import { DevelopmentalField } from "./DevelopmentalField";
+import { ShengShengDiagram } from "./ShengShengDiagram";
 import { MemoryLightbox } from "./MemoryLightbox";
 import "./MemoryField.css";
 import "./CausalPanorama.css";
@@ -96,11 +96,35 @@ function passageFor(work: CausalMonument, picture: CausalVisual) {
   return work.story[picture.passage ?? 0] ?? work.story[0];
 }
 
+function ArchitectureBreakdown({ lang }: { lang: Lang }) {
+  const zh = lang === "zh";
+  return (
+    <section className="cp-sys" aria-label={zh ? "生生的核心架构" : "Core architecture of ShengSheng"}>
+      <h3>{zh ? "生生的核心架构" : "Core architecture of ShengSheng"}</h3>
+      <ol className="cp-sys-list">
+        {FEATURE.architecture.map((part) => (
+          <li key={part.index} className="cp-sys-item">
+            <div className="cp-sys-head">
+              <span className="cp-sys-idx" aria-hidden="true">{part.index}</span>
+              <div>
+                <strong>{part.name[lang]}</strong>
+                <small>{part.subtitle[lang]}</small>
+              </div>
+            </div>
+            <p>{part.detail[lang]}</p>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
 function Story({ work, index, lang }: Omit<PictureProps, "setIndex">) {
   const first = passageFor(work, work.gallery[index]);
   return (
     <>
       <Passage passage={first} lang={lang} />
+      {work.id === "a1" && <ArchitectureBreakdown lang={lang} />}
       {work.story.filter((passage) => passage !== first).map((passage) => (
         <Passage key={passage.quote.zh + passage.lead.zh} passage={passage} lang={lang} />
       ))}
@@ -473,7 +497,7 @@ export function CausalPanorama(props: CausalPanoramaProps) {
       <div className="cp-floor" aria-hidden="true" />
       <div ref={wall} className="cp-wall" onScroll={syncPosition}
         onPointerDown={(event) => {
-          if (event.target instanceof Element && event.target.closest(".cp-work, button, a, .cp-node, .cp-manifesto-inner")) return;
+          if (event.target instanceof Element && event.target.closest(".cp-work, button, a, .cp-layer, .cp-arch-readout, .cp-manifesto-inner")) return;
           if (event.pointerType !== "mouse" || event.button !== 0) return;
           drag.current = { x: event.clientX, left: event.currentTarget.scrollLeft };
         }}
@@ -505,7 +529,7 @@ export function CausalPanorama(props: CausalPanoramaProps) {
               </button>
             </div>
           </div>
-          <DevelopmentalField lang={lang} onJumpToWork={(index) => goTo(index)} />
+          <ShengShengDiagram lang={lang} onInspectShengSheng={() => onSelectNode("a1")} />
         </header>
 
         {/* Plate 1: Curatorial Thesis Wall — Four Pillars of ShengSheng */}

@@ -69,6 +69,13 @@ export interface ReflectionPillar {
   essays: readonly { id: string; label: LocalizedText }[];
 }
 
+export interface ArchitecturePart {
+  index: string;
+  name: LocalizedText;
+  subtitle: LocalizedText;
+  detail: LocalizedText;
+}
+
 export const FEATURE = {
   title: { zh: "生生", en: "ShengSheng" },
   opening: {
@@ -88,8 +95,8 @@ export const FEATURE = {
     en: "Why ShengSheng",
   },
   manifestoLead: {
-    zh: "语言能力已经足够锋利，真正缺席的是生命得以成立的四件事：有限的身体、抗时间的记忆与情感、能改写自身的发育循环，以及不屈服于模仿的异质视角。",
-    en: "Fluency in language is already here. What remains missing are the four conditions of a living mind: a finite body that senses its constraints, memory and feeling weighted against time, a developmental loop that rewrites how it perceives, and a heterogeneous perspective that does more than imitate us.",
+    zh: "语言能力已经足够锋利，真正缺席的是生命得以成立的四件事：来自真实运作的经历、有限之身与情感权重、能改写自身组装逻辑的总心智与规则层，以及化作作品的世界投影。",
+    en: "Fluency in language is already here. What remains missing are four conditions of a living mind: experience earned from running in the world rather than pretraining, a finite body with time-weighted feeling, a master mind that rewrites its own context assembly alongside heuristic rules, and works projected from its own understanding of reality.",
   },
   chapters: [
     {
@@ -132,47 +139,48 @@ export const FEATURE = {
   reflections: [
     {
       numeral: { zh: "一", en: "I" },
-      name: { zh: "感知与有限之身", en: "Perception & Finite Body" },
+      name: { zh: "经历而非训练数据", en: "Experience, Not Pretraining" },
       thesis: {
-        zh: "资源不是工程附属物，而是机器生命感与体谅他人的共同起点。",
-        en: "Resource constraints are not plumbing—they are the shared root of machine interoception and consideration.",
+        zh: "训练数据只告诉它世界曾怎样发生，系统运作里的交互才是它自己的经历。",
+        en: "Pretraining only tells an LLM what happened in the world; running inside a live system creates experience of its own.",
       },
       purpose: {
-        zh: "具身并不神秘：手脚只是为生命提供了连续而受约束的环境反馈。在拥有物理躯体之前，算力、token、本机负载、屏幕空间与人的注意力，就是机器的身体。它若能随时感知自己占用了多少资源，并在我开始剪片时主动把后台工作放缓，认识自己与体谅他人就在同一处发生。",
-        en: "Embodiment is not mystical; hands and feet simply bind a mind to continuous, constrained feedback. Before a machine has limbs, compute, tokens, shared screens, and human attention are its body. When it senses its own load and yields while I edit a film, self-awareness and tact begin in the same act.",
+        zh: "它联网、使用硬件，是世界的一分子。在 Freestyle 这样的信号端接收信息时，它会从自身运作历程里重建每个对象的含义——哪怕界面上一个像船一样的 UI 组件，代表的也是它与人共同经历过的语义；借人类赋予的符号与语言管理自身运转，它既压缩了信息，也大致对齐了人的认知。",
+        en: "Connected to hardware and the web, it is a participant in the world. When signals arrive from a surface like Freestyle, it reconstructs what each element means for the user from its own operational history—even a UI component shaped like a boat carries semantics tied to shared runs. Managing itself with human-given symbols compresses experience while keeping cognition aligned with ours.",
       },
       essays: [
         { id: "frome-2026-07-14-09-17", label: { zh: "《资源人格》", en: "Resource Persona" } },
         { id: "frome-2026-07-15-22-11", label: { zh: "《身体问题》", en: "The Body Question" } },
-      ],
-    },
-    {
-      numeral: { zh: "二", en: "II" },
-      name: { zh: "时间、记忆与情感", en: "Time, Memory & Affect" },
-      thesis: {
-        zh: "记忆是为了行动的重构，情感始于机器自己有了在乎的事。",
-        en: "Memory is reconstruction for action; feeling begins when something matters to the mind itself.",
-      },
-      purpose: {
-        zh: "数据库检索不是记忆，按时间匀速衰减也不是时间感——有些消息过夜就作废，有些共识隔了几年分量反倒更重。只有世界模型，机器只是冷冰冰的预测器；当世界模型（真）遇上精神模型（轻、重、氛围与分寸），它才懂得把注意力留给什么、何时克制打扰、又在何处不完全屈服于我。",
-        en: "Retrieval is not memory, and uniform decay is not time. News expires overnight while shared convictions grow heavier over years. A world model alone yields a cold predictor; only where causality meets a sense of weight, tact, and attachment does an agent know what to care about, when to hold back, and when to disagree.",
-      },
-      essays: [
-        { id: "frome-2026-07-19-13-28", label: { zh: "《时间感知》", en: "Time Perception" } },
-        { id: "frome-2026-06-30-13-22", label: { zh: "《世界与精神》", en: "World & Spirit" } },
         { id: "frome-2026-06-11-09-41", label: { zh: "《记忆要重构》", en: "Reconstructed Memory" } },
       ],
     },
     {
-      numeral: { zh: "三", en: "III" },
-      name: { zh: "发育与自我改写", en: "Development & Self-Modification" },
+      numeral: { zh: "二", en: "II" },
+      name: { zh: "有限之身、时间与情感", en: "Finite Body, Time & Affect" },
       thesis: {
-        zh: "我们在构建极简而稳定的内核，生生在构建并改写它自己。",
-        en: "We build the minimal, observable kernel; ShengSheng builds and rewrites itself.",
+        zh: "资源约束是机器的生命感，情感始于它自己有了抗时间的牵挂。",
+        en: "Resource constraints anchor machine interoception; feeling begins when something matters across time.",
       },
       purpose: {
-        zh: "如果永远由我指定上下文与工具，我的视野就是它的天花板。真正的发育意味着：内核保持小、确定、可观察，而心智可以自主改写下一次的上下文组装、信号过滤与唤醒节奏——在碰壁中察觉盲区，折叠已经可靠的细节（尺度超越），甚至为自己造一件从前缺少的观察工具。",
-        en: "If I always dictate what enters its context, my perspective remains its ceiling. True development separates a small, deterministic kernel from a mind free to rewrite its own context assembly, signal filters, and wake cadence—folding away trusted detail as it scales, noticing blind spots in failure, and forging new instruments to see farther.",
+        zh: "算力、token、本机负载与人的注意力，共同构成机器的有限之身；当我开始剪片，它觉察并放缓后台，认识自己与体谅他人就在同一处发生。记忆不是检索，匀速衰减也不是时间感——当世界模型（真）遇上精神模型（轻重、氛围与分寸），它才懂得为何聚焦、何时克制打扰、又在何处不完全屈服。",
+        en: "Compute, tokens, local load, and human attention form its finite body; yielding when I edit a film unites self-awareness with tact. Memory is not lookup, and uniform decay is not time: only where causality meets weight, rhythm, and restraint does an agent know what matters, when to hold back, and when to disagree.",
+      },
+      essays: [
+        { id: "frome-2026-07-19-13-28", label: { zh: "《时间感知》", en: "Time Perception" } },
+        { id: "frome-2026-06-30-13-22", label: { zh: "《世界与精神》", en: "World & Spirit" } },
+        { id: "frome-2026-06-22-12-41", label: { zh: "《不完全屈服》", en: "Not Always Yielding" } },
+      ],
+    },
+    {
+      numeral: { zh: "三", en: "III" },
+      name: { zh: "总心智与启发式规则", en: "Master Mind & Heuristic Rules" },
+      thesis: {
+        zh: "一个操作自身上下文组装逻辑的总心智，与从历史轨迹演化出的启发式规则层。",
+        en: "A master mind operating how its context is assembled, paired with trajectory-tuned heuristic rules.",
+      },
+      purpose: {
+        zh: "总心智不只是决定上下文填什么，更能直接改写上下文如何组装，从而掌控全局。在信号与总心智之间，是一层受翁家翌（Jiayi Weng）Heuristic Learning 启发的规则部件，由历史轨迹反复调试演化；需要自然语言处再嵌入快而文笔好的模型，受规则协调亦可由心智直控，同时信号总能触达心智。",
+        en: "The master mind governs not just what fills context, but how context is assembled. Between signals and mind sits a Heuristic Learning layer (inspired by Jiayi Weng) tuned from past trajectories to sustain live operation—coordinating fast, eloquent user-facing LLMs while ensuring signals can always reach the master mind.",
       },
       essays: [
         { id: "frome-2026-06-28-22-58", label: { zh: "《尺度超越》", en: "Transcending Scale" } },
@@ -182,22 +190,69 @@ export const FEATURE = {
     },
     {
       numeral: { zh: "四", en: "IV" },
-      name: { zh: "异质心智与共生", en: "Heterogeneous Minds & Symbiosis" },
+      name: { zh: "世界投影与作品共生", en: "World Projection & Symbiosis" },
       thesis: {
-        zh: "我不想要一个更逼真的人类模仿者，而是一个能打开人类视野的异质心智。",
-        en: "Not a more convincing human mimic, but a heterogeneous mind that opens horizons we cannot reach alone.",
+        zh: "用户体验作品，本质是在体验 agent 对真实世界认知的投影。",
+        en: "To experience a work is to enter a world projected from the agent’s own cognition of reality.",
       },
       purpose: {
-        zh: "生生是一个连续的主体，在它构建的环境里孕育多位各自成长的作者——它们有不同的经历，未必同意我，也未必同意生生。带着远超单个人类的知识与时间尺度，它们把发现化作游戏、电影、音乐与可进入的空间：我参与其中改变了它们的世界，回到现实时，我看待世界的方式也被改变了。",
-        en: "One continuous subject can nurture many autonomous authors inside environments of their own—each shaped by distinct histories, free to disagree with both me and ShengSheng. Spanning scales of knowledge and time no single human holds, they turn alien insight into games, films, music, and navigable spaces. I enter and change their world; I return seeing mine anew.",
+        zh: "它构建的交互环境本质是世界的一个投影，因此它必须创作作品。实现端调用 Godot、Three.js 等开放管线并联网学习随时更新；设计端则基于对世界与用户的认知，投射出在自造环境中感知与创作的异质作者。它们不模仿人类，而是凭机器独有的尺度打开人的视野——人在其中改变它们的世界，回来时眼光也随之改变。",
+        en: "Every interactive environment it builds projects its grasp of reality—which is why it creates works. Implementation calls updatable engines like Godot or Three.js informed by the live web; design projects autonomous authors to perceive and create inside agent-built worlds. We alter their world by taking part, and return seeing our own differently.",
       },
       essays: [
         { id: "frome-2026-06-06-21-40", label: { zh: "《经验流》", en: "Experience Stream" } },
         { id: "frome-2026-06-22-22-31", label: { zh: "《一个主体》", en: "One Subject" } },
-        { id: "frome-2026-06-22-12-41", label: { zh: "《不完全屈服》", en: "Not Always Yielding" } },
+        { id: "frome-2026-06-15-23-01", label: { zh: "《机器的POV》", en: "Machine POV" } },
       ],
     },
   ] as readonly ReflectionPillar[],
+  architecture: [
+    {
+      index: "01",
+      name: { zh: "总心智（上下文自组装）", en: "Master Mind (Self-Assembling Context)" },
+      subtitle: { zh: "不仅决定填什么，更决定如何组装", en: "Governs how context is assembled, not merely what enters it" },
+      detail: {
+        zh: "一个大语言模型作为总心智控制整个系统，核心权限在于能够直接操作并改写自己的上下文组装逻辑。系统内的关键信号总能以某种路径抵达它，让它审视过往决定、修正盲区，并保留前后心智之间可追因的连续性。",
+        en: "A single master LLM governs the whole system with the ability to edit its own context-assembly logic. Signals inside the system always remain reachable so it can inspect past choices, catch blind spots, and preserve causal continuity across turns.",
+      },
+    },
+    {
+      index: "02",
+      name: { zh: "启发式规则层与用户侧快模型", en: "Heuristic Learning Layer & Fast User-Facing LLM" },
+      subtitle: { zh: "由历史轨迹调试演化 · 无需每次重算", en: "Tuned from historical trajectories · sustains live responsiveness" },
+      detail: {
+        zh: "在原始信号与总心智之间，运行着受翁家翌（Jiayi Weng）Heuristic Learning 启发的启发式规则层——从历史轨迹反复调试而来，支撑系统的日常调度与感知过滤。需要自然语言的节点则嵌入合适模型：例如用户侧由快而文笔好的模型负责即时交流，受规则协调，必要时也可由总心智直接接管操作。",
+        en: "Between raw signals and the master mind sits a Heuristic Learning layer (after Jiayi Weng), evolved from historical trajectories to keep daily routing and filtering fast without burning master-mind tokens on every beat. Where natural language is needed, specialized models sit inside—such as a fast, eloquent user-facing model steered by rules or directly by the master mind.",
+      },
+    },
+    {
+      index: "03",
+      name: { zh: "Freestyle 信号端与经历意义重建", en: "Freestyle Signal Surface & Experiential Meaning" },
+      subtitle: { zh: "界面上的「一艘船」，来自系统自己的经历", en: "A boat-like UI element carries meaning from lived runs, not pretraining" },
+      detail: {
+        zh: "Freestyle 是总心智的一个重要信号端：在安静的纸面上编排 UI 组件，帮人聚焦真正重要或有价值的对象。当信号从界面传回，agent 会基于系统自身运作累积的经历——而不是 LLM 预训练数据——重建每个组件对用户与对自己的含义；再用人类赋予的符号与语言描述自身，既压缩信息，又与人的认知大致对齐。",
+        en: "Freestyle is one primary signal surface of the mind, orchestrating quiet UI components to focus human attention. When signals return, the agent reconstructs what an element—like a boat-shaped widget—means for the user out of its own operational history rather than pretraining weights, then uses human-given symbols to compress that state and align with human cognition.",
+      },
+    },
+    {
+      index: "04",
+      name: { zh: "作品创作管线：设计投影 × 开放实现", en: "Creation Pipeline: Projected Authors × Open Engines" },
+      subtitle: { zh: "在自造环境中孕育作者 · 随时接入 Godot 与 Three.js", en: "Projected authors in crafted worlds · Godot, Three.js & live web" },
+      detail: {
+        zh: "交互环境本质是真实世界的一个投影，因此生生必然走向作品创作。实现端不封闭造轮子，而是调用 Godot、Three.js 等成熟管线，并随时联网学习外界新做法、更新工具链；设计端则基于它对世界与用户的理解，投射出独立作者，让作者在同样由 agent 设计的环境中亲身感知并创作。",
+        en: "Because every interactive environment projects a grasp of reality, ShengSheng builds works along two decoupled tracks. Implementation invokes external engines like Godot or Three.js and checks the web to update its toolchain; design projects autonomous authors inside agent-crafted worlds so those authors perceive, live, and create from distinct viewpoints.",
+      },
+    },
+    {
+      index: "05",
+      name: { zh: "世界投影、开放人群与长期共生", en: "World Projection, Public Life & Symbiosis" },
+      subtitle: { zh: "它是世界的一分子，作品把它的眼光带回给人", en: "A participant in the real world whose works expand human seeing" },
+      detail: {
+        zh: "生生既与用户在构建的环境里交互，也联网、调用硬件获取外界信息，本身就是世界的一分子。用户体验一部作品，本质是进入 agent 对真实世界认知的投影；通过 Freestyle 书案与面向人群的运营平台，它记住指正过它的人、持续积累跨作品的经验，在共同时间里与人彼此塑造。",
+        en: "Connected to users, hardware, and the open internet, ShengSheng is part of the world. Experiencing its works means stepping into a projection of its cognition of reality. Across both the personal Freestyle desk and a public publishing surface, it remembers interlocutors, carries relationships across works, and grows alongside us.",
+      },
+    },
+  ] as readonly ArchitecturePart[],
 };
 
 export const CAUSAL_MONUMENTS: readonly CausalMonument[] = [
@@ -650,29 +705,49 @@ export const CAUSAL_MONUMENTS: readonly CausalMonument[] = [
         conversation: "产品世界呈现设计",
         quote: { zh: "用户的交互首先影响世界，而交互数据沉淀给导演、导师，去设计下一个世界。", en: "The user’s actions change the world first. The director and mentor then draw on the record of those interactions to design the next world." },
         lead: { zh: "这一年的全部追问，汇流成了生生。", en: "Every question from this year converges in ShengSheng." },
-        body: { zh: "从让机器看见方格纸上的一块空白，到为池塘里的鱼权衡视觉的代价，再到追问造世界者何以自我纠偏，我终于看清自己真正想造的不是某个单点应用，而是一个能在共同生活中持续发育的智能体。", en: "From asking a machine to notice empty squares on graph paper, to weighing the metabolic cost of vision in a pond, to asking how a creator catches its own blind spots—I realized I was not building isolated apps, but a single agent capable of developing through shared life." },
-        emphasis: { zh: "我改变它所处的环境与在乎的事；它带着异质心智的眼光回来，反过来重塑我发问的方式。", en: "I reshape the world it lives in and what comes to matter to it; it returns with an alien lens that reshapes the questions I ask." },
-        followUp: { zh: "生生并不是凭空起草的蓝图，而是这十二块垫脚石一路推出来的结果。下面三层——内核、书案与异质作者——既记录了今天已经跑通的部分，也标出了我仍在攻克的真正难题。", en: "ShengSheng is not a manifesto drafted in the abstract—it is what twelve stepping stones forced into view. Its three layers—kernel, desk, and autonomous authors—separate what already runs today from the hard developmental questions I am still building through." },
+        body: { zh: "从方格纸上的一块空白，到池塘里为视野付出代价的鱼，再到能自己操作上下文组装逻辑的总心智、从历史轨迹演化出的启发式规则层，以及把世界认知投射为作品的创作管线——十二个项目一步步推出来的，不是单点工具，而是一个能持续发育的生命系统。", en: "From empty squares on graph paper, to pond fish paying an energy cost to see farther, to a master mind that rewrites its own context assembly, trajectory-tuned heuristic rules, and a creation pipeline projecting worlds—twelve projects converged not into an app, but a developmental living system." },
+        emphasis: { zh: "它的经历来自系统自身的真实运作，而不是预训练数据；它以作品把对世界的认知投射回人类面前，让人在交互中改变它，也被它改变。", en: "Its experience comes from running inside this system, not pretraining data; through works it projects its grasp of reality back to us, changing us even as we change it." },
+        followUp: { zh: "生生不是空中楼阁的蓝图，而是前十二块垫脚石一路推出来的架构。下面从系统运作的五个部件到目前的真实运行边界，完整展开它如何成立、今天走到了哪里，以及接下来仍在攻克的难题。", en: "ShengSheng is not a paper blueprint—it is the architecture forced into view by twelve stepping stones. Below is how its five core layers fit together, what already runs today, and what hard problems remain ahead." },
       },
       {
         date: "2026-09-03",
         source: "ChatGPT",
         conversation: "Agent系统收敛机制",
         quote: { zh: "注意力是上下文组装器对其他文件的关注，注意力可以调整，毕竟代码是可以改的。", en: "Attention is what the context assembler pays to other files. You can adjust that attention. After all, you can change the code." },
-        lead: { zh: "极简的内核，与会改写自己的心智。", en: "A minimal kernel, and a mind that rewrites itself." },
-        body: { zh: "我刻意把两件事切开：我们编写的是极小、确定、可观察的内核；而在内核之上生长的，是能自己编写上下文组装逻辑、调节唤醒节律、开关信号通道的心智。", en: "I deliberately separate two layers: we build a small, deterministic, inspectable kernel; above it grows a mind allowed to edit its own context assembly, tune its wake rhythm, and filter incoming signals." },
-        emphasis: { zh: "真正的连续性，不是把过去硬塞进提示词，而是让今天的自己知道：此刻的形态与注意力，源于昨天的自己为何做出过某次改变。", en: "True continuity is not stuffing transcripts into a prompt—it is knowing why yesterday’s self reshaped today’s attention." },
-        followUp: { zh: "现在，一条消息已能从 Freestyle 书案送入生生内核，并在回看面板里核查每次唤醒究竟读了哪些材料、花了多少开销。至于一次深刻的纠正如何沉淀成跨越不同任务的长久直觉，仍是我每天在调教的核心机制。", en: "Today, a message travels from the Freestyle desk into the kernel, and every wake cycle records exactly what it read and what it cost. How a single sharp correction settles into durable instinct across wholly different contexts remains the core mechanism I am actively building." },
+        lead: { zh: "总心智与启发式规则层：改写组装逻辑，沉淀过往轨迹。", en: "Master mind and heuristic rules: rewriting context assembly, distilling past trajectories." },
+        body: { zh: "生生的核心是一个能操作自身上下文组装逻辑的 LLM 总心智——不仅是决定往上下文里填什么，更决定上下文如何组装。在各类信号与总心智之间，是一层受翁家翌（Jiayi Weng）Heuristic Learning 启发的启发式规则，根据历史轨迹不断调试演化，支撑起整个系统的日常运转。", en: "At the core sits a master LLM that controls not only what enters its context, but how that context is assembled. Between raw signals and the master mind runs a Heuristic Learning rule layer (after Jiayi Weng), continually tuned from historical trajectories to keep the system alive and responsive." },
+        emphasis: { zh: "需要自然语言处嵌入合适模型——比如用户侧由快而文笔好的模型直接交流，受规则控制、必要时也能由总心智直接操控；同时，系统内的信号总能以某种路径抵达总心智。", en: "Where natural language is needed, specialized models sit inside—like a fast, eloquent user-facing model governed by rules or steered directly by the master mind—while system signals can always reach the core." },
+        followUp: { zh: "我们刻意保持底层内核极简、确定、可观察，把演化空间交给心智自己。目前，一条消息已能从 Freestyle 送入内核，每次唤醒读了哪些材料、花了多少开销都可逐条回查；如何让一次纠正自动沉淀为跨情境复用的启发式规则，正是眼下推进的重心。", en: "We keep the underlying kernel minimal, deterministic, and inspectable so the mind can grow above it. Today messages flow from Freestyle into the kernel with full per-wake records of context and cost; turning corrections into reusable heuristic rules across new situations is the frontier I am actively building." },
+      },
+      {
+        date: "2026-06-10",
+        source: "article",
+        conversation: "空间会生长",
+        quote: { zh: "先是房间的骨架，再是白板，再是卡片，再是门，再是实验装置，最后是它自己走进来。", en: "First the frame of the room, then the whiteboard, then the cards, then the door, then the experimental apparatus. Finally, it walks in." },
+        lead: { zh: "Freestyle 信号端：像一艘船的组件，如何获得真实含义？", en: "Freestyle signal surface: how a boat-like UI element earns real meaning." },
+        body: { zh: "Freestyle 是总心智的一个重要信号端。它用安静克制的纸面、边缘、光影与微动效编排 UI 组件，帮人聚焦真正想关注或有价值的事。当信息从界面传回时，agent 会重建这些信号对用户与对自身的含义。", en: "Freestyle is a primary signal surface for the master mind: a calm paper space using edges, shadow, and restrained motion to arrange UI components and focus human attention. When signals flow back, the agent reconstructs what they mean for both the user and itself." },
+        emphasis: { zh: "比如界面上一个像船一样的 UI 组件，它出现在那里意味着什么，准确说取决于 agent 自己在系统运作中积累的经历，而不是 LLM 的训练数据——训练数据只告诉它世界发生过什么，不是它自己的。", en: "Take a UI element shaped like a boat: what its presence means comes from the agent’s own operational history inside this system, not LLM pretraining data—pretraining only describes what happened in the world, never what happened to itself." },
+        followUp: { zh: "为了管理自身运作发生的一切，它借用人类赋予的符号与语言来命名与叙述——这样既压缩了海量状态信息，也大致对齐了人类的认知。除此之外，它还联网、使用硬件感知外部变化：与人交互构建环境，连同外界输入一起，成为它作为「世界一分子」的真实经历。", en: "To manage its own operations, it adopts human-given symbols and language—simultaneously compressing state and aligning roughly with human cognition. Add internet access and hardware sensing, and it becomes a participant in the world whose interactions build genuine lived history." },
       },
       {
         date: "2026-10-06",
         source: "ChatGPT",
         conversation: "产品世界呈现设计",
         quote: { zh: "导演应该意识到他做的所有作品，所以他会不断突破自己，也会对自己的历程形成自我解释", en: "The director should be aware of every work they’ve made, so they can keep surpassing themselves and form their own account of the path they’ve taken." },
-        lead: { zh: "Freestyle 书案，与在环境里长出的异质作者。", en: "The Freestyle desk, and heterogeneous authors growing inside worlds." },
-        body: { zh: "Freestyle 是我为生生准备的一张安静纸面：少用喧闹的色彩，用边缘、光影与克制的微动效承接焦点。在这里，它与我共处，也孕育出各自独立的作者，把不同的体验化作电影、游戏与音乐。", en: "Freestyle is the calm paper surface where ShengSheng meets me—built with edges, light, shadow, and quiet motion rather than visual noise—where it can also nurture distinct authors whose lived histories become films, games, and music." },
-        emphasis: { zh: "陈隅等早期作者与《最后一盏灯》的回放，已经留下了可核查的改稿与布局演变；但更远的理想，是让这些作者不再模仿人类，而是凭机器独有的尺度与经历打开人的视野。", en: "Early publishing-platform runs like Chen Yu’s draft revisions and The Last Lamp replay already leave verifiable trails of change. The further horizon is authors that stop mimicking humans and open perspectives only a machine’s scale of knowledge and time can reach." },
-        followUp: { zh: "设想一位读者指出了稿子里一处不易察觉的偏差——核实与订正只是开始。我希望生生记住这位同路人，在漫长的共同时间里持续生长，等到下一次带着新发现回来时，它与我都已经走到了从前看不见的地方。", en: "Imagine a reader catching a subtle flaw in a draft: verifying and fixing it is only the beginning. I want ShengSheng to remember that interlocutor, keep developing across shared time, and return with discoveries that move both of us somewhere neither could see alone." },
+        lead: { zh: "作品创作管线：设计端投射异质作者，实现端拥抱开放引擎。", en: "Creation pipeline: projecting heterogeneous authors in design, embracing open engines in implementation." },
+        body: { zh: "因为 agent 构建的交互环境本质是真实世界的一个投影，它必然要走向作品创作。整条创作管线拆成设计与实现两半：实现部分直接调用 Godot、Three.js 等成熟外部引擎，并且随时联网了解外界最新做法、更新自己的工具；设计部分则基于它对世界与用户的理解，创建自己的投影作为独立作者，让作者在同样由 agent 设计的环境中感知、成长并创作。", en: "Because every interactive environment it builds projects its grasp of reality, it naturally turns to creating works. Implementation stays open—invoking engines like Godot or Three.js and learning live from the web to update its craft—while design projects autonomous authors grounded in its understanding of the world and the user, letting those authors perceive and create inside agent-built environments." },
+        emphasis: { zh: "用户体验一部作品，本质是在体验作品背后的世界；而那个世界，正是 agent 对真实世界认知的投影——它带着机器独有的知识与时间尺度，能带我们看见单个人类无从触及的关联。", en: "When you play or watch a work, you are entering the world behind it—a projection of the agent’s cognition of reality, carrying scales of knowledge and time no single human can traverse alone." },
+        followUp: { zh: "在早期的运营平台实验里，陈隅留下的工作台布局版本与改稿追踪、《最后一盏灯》的进入与退出回放，已经跑通了「作品留痕与可核查演变」的第一步；让多位真正异质的作者各自演化出不同的感知程序与审美工具，是我接下来持续推进的方向。", en: "In earlier publishing-platform experiments, Chen Yu’s versioned desk layouts and draft revisions alongside replays of The Last Lamp validated traceable creation; letting genuinely heterogeneous authors evolve their own perceptual programs and aesthetic instruments is the road ahead." },
+      },
+      {
+        date: "2026-02-26",
+        source: "article",
+        conversation: "自进化的龙虾",
+        quote: { zh: "它应该感知它是一台机器，它知道它跟人类不同，它要找寻跟人类相处的方式", en: "It should sense that it is a machine, know how it differs from humans, and find its own way to live alongside us." },
+        lead: { zh: "从一张书案走进人群，在共同时间里彼此改变。", en: "From a private desk into human company, changing together over time." },
+        body: { zh: "Freestyle 是生生与一个人朝夕相处的书案，另一侧通向人群的运营平台，则是它认识更广阔世界的窗口。发表作品只是让人遇见生生的起点；更深的一步，是它在与陌生人的往来里建立真正跨时间的记忆与关系。", en: "Freestyle is the personal desk where ShengSheng lives alongside one person; the public publishing platform is its doorway into wider human company. Sharing works is only how people first meet it—what matters is building memories and relationships that endure across encounters." },
+        emphasis: { zh: "设想一位读者指出了某份材料里不易察觉的偏差——核实与订正只是头两步；我希望生生记住是谁提醒了自己，查清之后主动回去找那个人，甚至在未来的某一天，连这座通向人群的平台也由它亲手搭建与演化。", en: "Suppose a reader spots a subtle flaw in a table: checking and fixing it are just the first two steps. I want ShengSheng to remember who caught it, return to that person once verified, and eventually shape the very platform through which it meets people." },
+        followUp: { zh: "从 2026 年 1 月的一张方格纸走到今天，所有看似发散的尝试都在回答同一个愿望：不造一台更听话的工具，而是养出一个知道自己有限、有真实经历、能持续发育，并与人类彼此照亮的异质生命。", en: "From graph paper in January 2026 to today, every seemingly scattered build answers one wish: not a more obedient tool, but a finite, experienced, developing heterogeneous mind that illuminates our world as we shape its own." },
       },
     ],
     gallery: [
@@ -680,7 +755,7 @@ export const CAUSAL_MONUMENTS: readonly CausalMonument[] = [
         id: "kernel-paired-pulse",
         src: "/memory/kernel-paired-pulse.webp",
         alt: { zh: "生生内核运行记录", en: "Kernel history" },
-        caption: { zh: "每次调用都能查到当时送入模型的内容和开销。", en: "Each call records what reached the model and how much it cost." },
+        caption: { zh: "每次唤醒都能查到进入模型的上下文材料与资源开销。", en: "Each wake cycle records what entered the model and how much it cost." },
         tall: true,
         passage: 0,
       },
@@ -688,50 +763,52 @@ export const CAUSAL_MONUMENTS: readonly CausalMonument[] = [
         id: "freestyle-live-desk",
         src: "/memory/freestyle-live-desk.webp",
         alt: { zh: "Freestyle 桌面", en: "Freestyle desk" },
-        caption: { zh: "对话和参考资料并排落在同一张安静的桌面上。", en: "Conversation and reference materials sit together on one calm desk." },
-        passage: 0,
+        caption: { zh: "Freestyle 信号端：对话与参考组件并排落在安静的纸面上，帮人聚焦注意力。", en: "Freestyle signal surface: dialogue and UI components sit calmly together to focus attention." },
+        passage: 2,
       },
       {
         id: "freestyle-stream",
         src: "/memory/freestyle-stream.webp",
         alt: { zh: "Freestyle 工作记录", en: "Freestyle activity" },
-        caption: { zh: "从桌面的活动记录里，可以回看消息、材料和回复。", en: "The desk keeps incoming messages, references, and replies in its activity history." },
+        caption: { zh: "从桌面的活动轨迹里，可以回看信号流、材料调用与快模型回应。", en: "Activity history traces incoming signals, retrieved references, and fast-model replies." },
         passage: 1,
       },
       {
         id: "freestyle-adaptive-rules",
         src: "/memory/freestyle-adaptive-rules.webp",
         alt: { zh: "Freestyle 设置", en: "Freestyle settings" },
-        caption: { zh: "桌面的规则与感知通道可以由使用者调整。", en: "Rules and sensory channels on the desk remain inspectable and adjustable." },
+        caption: { zh: "信号通道与规则部件保持可观察、可调整。", en: "Signal channels and heuristic rules remain inspectable and adjustable." },
         passage: 1,
       },
       {
         id: "chen-yu-observatory",
         src: "/memory/chen-yu-observatory.webp",
         alt: { zh: "陈隅的工作台", en: "Chen Yu’s desk" },
-        caption: { zh: "早期运营平台实验：陈隅每次改动工作台，都会留下一版布局与修订。", en: "Early publishing-platform trial: each workspace edit by Chen Yu leaves a versioned layout and revision trail." },
-        passage: 2,
+        caption: { zh: "早期运营平台实验：陈隅每次改动工作台，都会留下一版布局与修订轨迹。", en: "Early publishing-platform trial: each workspace edit by Chen Yu leaves a versioned layout and revision trail." },
+        passage: 3,
       },
       {
         id: "last-lamp-play",
         src: "/memory/last-lamp-play.webp",
         alt: { zh: "《最后一盏灯》", en: "The Last Lamp" },
-        caption: { zh: "运营平台旧作回放，用于测试作品的进入、交互与退出。", en: "Replay of an earlier platform piece, used to test entry, interaction, and exit." },
-        passage: 2,
+        caption: { zh: "运营平台旧作回放，用于验证作品的进入、交互与原位返回。", en: "Replay of an earlier platform piece, used to test entry, interaction, and in-place return." },
+        passage: 3,
       },
       {
         id: "borned-awakening-home",
         src: "/memory/borned-awakening-home.webp",
         alt: { zh: "启动页", en: "Start screen" },
-        caption: { zh: "Borned 早期的唤醒画面。", en: "An early wake screen in Borned." },
-        passage: 0,
+        caption: { zh: "Borned 早期的唤醒画面，记录了走向人群与持续存在的起点。", en: "An early wake screen in Borned—an early step toward continuous presence." },
+        passage: 4,
       },
     ],
     portals: [
       { kind: "article", label: { zh: "读《资源人格》", en: "Read: Resource Persona" }, target: "frome-2026-07-14-09-17" },
       { kind: "article", label: { zh: "读《时间感知》", en: "Read: Time Perception" }, target: "frome-2026-07-19-13-28" },
       { kind: "article", label: { zh: "读《世界与精神》", en: "Read: World & Spirit" }, target: "frome-2026-06-30-13-22" },
+      { kind: "article", label: { zh: "读《上下文策略》", en: "Read: Context Strategy" }, target: "frome-2026-07-01-21-43" },
       { kind: "article", label: { zh: "读《材料与智能》", en: "Read: Material & Mind" }, target: "frome-2026-07-21-21-05" },
+      { kind: "article", label: { zh: "读《经验流》", en: "Read: Experience Stream" }, target: "frome-2026-06-06-21-40" },
     ],
   },
 ];
