@@ -13,8 +13,8 @@ import { PERSONAL_PROJECTS } from "../data/fountFields";
 import { MEMORY_LENS_COPY } from "../data/memoryBoxes";
 import type { Lang } from "../i18n/lang";
 import { withSiteParams } from "../lib/lang-url";
+import { DevelopmentalField } from "./DevelopmentalField";
 import { MemoryLightbox } from "./MemoryLightbox";
-import { LifeTree } from "./LifeTree";
 import "./MemoryField.css";
 import "./CausalPanorama.css";
 
@@ -26,10 +26,13 @@ interface CausalPanoramaProps {
   onOpenArticle: (articleId: string) => void;
 }
 
+const INTRO_INDEX = -2;
+const THESIS_INDEX = -1;
+
 function Arrow({ back = false }: { back?: boolean }) {
   return (
-    <svg width="25" height="20" viewBox="0 0 25 20" fill="none" stroke="currentColor"
-      strokeWidth="1.4" aria-hidden="true" style={{ transform: back ? "rotate(180deg)" : undefined }}>
+    <svg width="24" height="18" viewBox="0 0 25 20" fill="none" stroke="currentColor"
+      strokeWidth="1.35" aria-hidden="true" style={{ transform: back ? "rotate(180deg)" : undefined }}>
       <path d="M2 10h20m-7-7 7 7-7 7" />
     </svg>
   );
@@ -41,13 +44,17 @@ function RelatedWorks({ lang, onSelectNode }: Pick<CausalPanoramaProps, "lang" |
       {FEATURE.chapters.map((chapter, index) => (
         <section key={chapter.en}>
           <h3>{chapter[lang]}</h3>
-          {works.filter(work => work.chapter === index).map(work => (
-            <button type="button" key={work.id} onClick={() => onSelectNode(work.id)}>
-              <small>{work.period[lang]}</small>
-              <strong>{work.title[lang]}</strong>
-              <span>{work.story[0].lead[lang]}</span>
-            </button>
-          ))}
+          <p className="cp-chapter-question">{chapter.question[lang]}</p>
+          {works.filter((work) => work.chapter === index).map((work) => {
+            const num = String(works.indexOf(work) + 1).padStart(2, "0");
+            return (
+              <button type="button" key={work.id} onClick={() => onSelectNode(work.id)}>
+                <small>{num} · {work.period[lang]}</small>
+                <strong>{work.title[lang]}</strong>
+                <span>{work.story[0].lead[lang]}</span>
+              </button>
+            );
+          })}
         </section>
       ))}
     </div>
@@ -89,32 +96,20 @@ function passageFor(work: CausalMonument, picture: CausalVisual) {
   return work.story[picture.passage ?? 0] ?? work.story[0];
 }
 
-function Reflections({ lang }: { lang: Lang }) {
-  const zh = lang === "zh";
-  return (
-    <section className="cp-direction">
-      <h3>{zh ? "我希望生生怎样长大" : "How I hope ShengSheng will grow"}</h3>
-      {FEATURE.reflections.map(({ name, purpose }) => (
-        <p key={name.en}><strong>{name[lang]}</strong>{purpose[lang]}</p>
-      ))}
-    </section>
-  );
-}
-
 function Story({ work, index, lang }: Omit<PictureProps, "setIndex">) {
   const first = passageFor(work, work.gallery[index]);
   return (
     <>
       <Passage passage={first} lang={lang} />
-      {work.id === "a1" && <Reflections lang={lang} />}
-      {work.story.filter(passage => passage !== first).map(passage => (
-        <Passage key={passage.quote.zh} passage={passage} lang={lang} />
+      {work.story.filter((passage) => passage !== first).map((passage) => (
+        <Passage key={passage.quote.zh + passage.lead.zh} passage={passage} lang={lang} />
       ))}
     </>
   );
 }
 
-function PictureFrame({ work, lang, index, setIndex, open, priority }: PictureProps & {
+function PictureFrame({ work, workIndex, lang, index, setIndex, open, priority }: PictureProps & {
+  workIndex: number;
   open: () => void;
   priority: boolean;
 }) {
@@ -136,7 +131,6 @@ function PictureFrame({ work, lang, index, setIndex, open, priority }: PicturePr
   useLayoutEffect(() => {
     const el = reel.current;
     if (!el || drag.current) return;
-    // The enlarged viewer can also change the selected picture.
     if (Math.round(el.scrollLeft / el.clientWidth) !== index) el.scrollLeft = index * el.clientWidth;
     if (el.contains(document.activeElement)) {
       el.querySelectorAll("button")[index]?.focus({ preventScroll: true });
@@ -145,6 +139,7 @@ function PictureFrame({ work, lang, index, setIndex, open, priority }: PicturePr
 
   const zh = lang === "zh";
   const passage = work.story[0];
+  const orderLabel = `${String(workIndex + 1).padStart(2, "0")} / ${works.length}`;
 
   return (
     <>
@@ -157,10 +152,10 @@ function PictureFrame({ work, lang, index, setIndex, open, priority }: PicturePr
                 if (i !== index) setIndex(i);
               }
             }}
-            onPointerDown={event => {
+            onPointerDown={(event) => {
               if (event.pointerType === "mouse" && event.button === 0) drag.current = { x: event.clientX, index };
             }}
-            onPointerMove={event => {
+            onPointerMove={(event) => {
               const start = drag.current;
               if (!start || event.buttons !== 1) return;
               const el = event.currentTarget;
@@ -170,7 +165,7 @@ function PictureFrame({ work, lang, index, setIndex, open, priority }: PicturePr
               el.classList.add("is-dragging");
               el.scrollLeft = start.index * el.clientWidth + dx;
             }}
-            onPointerUp={event => {
+            onPointerUp={(event) => {
               const start = drag.current;
               drag.current = null;
               const el = event.currentTarget;
@@ -180,11 +175,11 @@ function PictureFrame({ work, lang, index, setIndex, open, priority }: PicturePr
               const steps = Math.abs(dx) > 32 ? Math.sign(dx) : 0;
               page(Math.min(total - 1, Math.max(0, start.index + steps)));
             }}
-            onPointerCancel={event => {
+            onPointerCancel={(event) => {
               drag.current = null;
               event.currentTarget.classList.remove("is-dragging");
             }}
-            onKeyDown={event => {
+            onKeyDown={(event) => {
               if (total === 1 || event.altKey || event.ctrlKey || event.metaKey || (event.key !== "ArrowLeft" && event.key !== "ArrowRight")) return;
               event.preventDefault();
               page(index + (event.key === "ArrowLeft" ? -1 : 1));
@@ -201,7 +196,11 @@ function PictureFrame({ work, lang, index, setIndex, open, priority }: PicturePr
         </div>
       </div>
       <div className="cp-label">
-        <div className="cp-chapter">{FEATURE.chapters[work.chapter][lang]}</div>
+        <div className="cp-chapter">
+          <span>{FEATURE.chapters[work.chapter][lang]}</span>
+          <span className="cp-chapter-rule" aria-hidden="true" />
+          <small className="cp-order">{orderLabel}</small>
+        </div>
         <div className="cp-name">
           <button type="button" className="cp-title" onClick={open} aria-haspopup="dialog">
             {work.title[lang]} <span aria-hidden="true">↗</span>
@@ -228,8 +227,8 @@ function WorkDetail({ work, lang, onSelectNode, onOpenArticle, index, setIndex }
   const frame = work.gallery[index];
   const zh = lang === "zh";
   const groups = [
-    { title: zh ? "早期项目" : "Earlier projects", links: CAUSAL_EDGES.filter(e => e.to === work.id) },
-    { title: zh ? "后续项目" : "Later projects", links: CAUSAL_EDGES.filter(e => e.from === work.id) },
+    { title: zh ? "来路" : "Led here from", links: CAUSAL_EDGES.filter((e) => e.to === work.id) },
+    { title: zh ? "推向何处" : "Opened the path to", links: CAUSAL_EDGES.filter((e) => e.from === work.id) },
   ];
 
   return (
@@ -239,7 +238,7 @@ function WorkDetail({ work, lang, onSelectNode, onOpenArticle, index, setIndex }
           <figure>
             <button type="button" className="cp-zoom" ref={zoomButton}
               aria-label={zh ? "放大图片" : "Enlarge image"}
-              onClick={event => setZoomHost(event.currentTarget.closest("dialog"))}>
+              onClick={(event) => setZoomHost(event.currentTarget.closest("dialog"))}>
               <img src={frame.src} alt={frame.alt[lang]} />
               <svg width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" fill="none" aria-hidden="true">
                 <path d="M3 8V3h5m4 0h5v5M3 12v5h5m4 0h5v-5" />
@@ -260,7 +259,7 @@ function WorkDetail({ work, lang, onSelectNode, onOpenArticle, index, setIndex }
           {groups.map(({ title, links }) => links.length > 0 && (
             <section key={title}>
               <h3>{title}</h3>
-              {links.map(edge => {
+              {links.map((edge) => {
                 const peer = getMonumentById(edge.from === work.id ? edge.to : edge.from);
                 return (
                   <button type="button" className="cp-related" key={peer.id} onClick={() => onSelectNode(peer.id)}>
@@ -271,23 +270,25 @@ function WorkDetail({ work, lang, onSelectNode, onOpenArticle, index, setIndex }
               })}
             </section>
           ))}
-          <div className="cp-portals">
-            {work.portals.map(({ kind, target, label }) => (
-              <button type="button" key={target} onClick={() => {
-                if (kind === "article") return onOpenArticle(target);
-                const href = kind === "project-card"
-                  ? PERSONAL_PROJECTS.find(field => field.key === target)?.href
-                  : target;
-                if (href) window.location.assign(withSiteParams(href, { lang }));
-              }}>{label[lang]} ↗</button>
-            ))}
-          </div>
+          {work.portals.length > 0 && (
+            <div className="cp-portals">
+              {work.portals.map(({ kind, target, label }) => (
+                <button type="button" key={target} onClick={() => {
+                  if (kind === "article") return onOpenArticle(target);
+                  const href = kind === "project-card"
+                    ? PERSONAL_PROJECTS.find((field) => field.key === target)?.href
+                    : target;
+                  if (href) window.location.assign(withSiteParams(href, { lang }));
+                }}>{label[lang]} ↗</button>
+              ))}
+            </div>
+          )}
         </div>
       </div>
       {zoomHost && (
         <MemoryLightbox
           portalTarget={zoomHost}
-          specimens={work.gallery.map(item => ({ ...item, source: work.period }))}
+          specimens={work.gallery.map((item) => ({ ...item, source: work.period }))}
           lang={lang}
           copy={MEMORY_LENS_COPY[lang].lightbox}
           index={index}
@@ -303,45 +304,59 @@ function WorkDetail({ work, lang, onSelectNode, onOpenArticle, index, setIndex }
 }
 
 export function CausalPanorama(props: CausalPanoramaProps) {
-  const { lang, activeNodeId, initialFocalEra = 0, onSelectNode } = props;
+  const { lang, activeNodeId, initialFocalEra = 0, onSelectNode, onOpenArticle } = props;
   const zh = lang === "zh";
   const wall = useRef<HTMLDivElement>(null);
+  const visionRef = useRef<HTMLElement>(null);
+  const manifestoRef = useRef<HTMLElement>(null);
   const frames = useRef<(HTMLElement | null)[]>([]);
   const dialog = useRef<HTMLDialogElement>(null);
   const lastWork = useRef<HTMLElement | null>(null);
   const drag = useRef<{ x: number; left: number } | null>(null);
-  const [overview, setOverview] = useState<"timeline" | "essay" | null>(null);
+  const [overview, setOverview] = useState<"timeline" | null>(null);
   const [pictures, setPictures] = useState<Partial<Record<CausalNodeId, number>>>({});
+
   function selectPicture(id: CausalNodeId, index: number) {
-    setPictures(previous => previous[id] === index ? previous : { ...previous, [id]: index });
+    setPictures((previous) => previous[id] === index ? previous : { ...previous, [id]: index });
   }
-  const [current, setCurrent] = useState(() => !activeNodeId && !initialFocalEra ? -1 : works.findIndex(work =>
-    activeNodeId ? work.id === activeNodeId : work.eraIndex === initialFocalEra,
-  ));
-  const [atStart, setAtStart] = useState(current === -1);
+
+  const [current, setCurrent] = useState(() => !activeNodeId && !initialFocalEra
+    ? INTRO_INDEX
+    : works.findIndex((work) => activeNodeId ? work.id === activeNodeId : work.eraIndex === initialFocalEra),
+  );
+  const [atStart, setAtStart] = useState(current === INTRO_INDEX);
   const active = activeNodeId && getMonumentById(activeNodeId);
   const modal = activeNodeId ?? overview;
   const overviewTitle = zh ? "项目年表" : "Timeline";
 
   const goTo = useCallback((i: number, animate = true) => {
     const rail = wall.current;
-    const item = frames.current[i];
-    if (!rail || (i >= 0 && !item)) return;
-    const left = item ? item.offsetLeft + (item.offsetWidth - rail.clientWidth) / 2 : 0;
+    if (!rail) return;
+    let left = 0;
+    if (i === INTRO_INDEX) {
+      left = 0;
+    } else if (i === THESIS_INDEX) {
+      const panel = manifestoRef.current;
+      if (!panel) return;
+      left = panel.offsetLeft + (panel.offsetWidth - rail.clientWidth) / 2;
+    } else {
+      const item = frames.current[i];
+      if (!item) return;
+      left = item.offsetLeft + (item.offsetWidth - rail.clientWidth) / 2;
+    }
     const smooth = animate && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    rail.scrollTo({ left, behavior: smooth ? "smooth" : "instant" });
+    rail.scrollTo({ left: Math.max(0, left), behavior: smooth ? "smooth" : "instant" });
   }, []);
 
-  // Keep the same exhibit in view when the wall changes size or a deep link opens.
   const position = useRef(current);
   useLayoutEffect(() => {
     const rail = wall.current;
     if (!rail) return;
     const observer = new ResizeObserver(() => goTo(position.current, false));
-    const visibility = new IntersectionObserver(entries => {
+    const visibility = new IntersectionObserver((entries) => {
       for (const entry of entries) entry.target.toggleAttribute("data-clipped", entry.intersectionRatio < 0.96);
     }, { root: rail, threshold: 0.96 });
-    frames.current.forEach(frame => { if (frame) visibility.observe(frame); });
+    frames.current.forEach((frame) => { if (frame) visibility.observe(frame); });
     observer.observe(rail);
     goTo(position.current, false);
     return () => { observer.disconnect(); visibility.disconnect(); };
@@ -352,14 +367,13 @@ export function CausalPanorama(props: CausalPanoramaProps) {
     if (!panel) return;
     if (!modal) {
       panel.close();
-      // Following a link in the dialog can move the original opener off screen.
       if (document.activeElement?.closest(".cp-work")) {
         lastWork.current?.querySelector<HTMLButtonElement>(".cp-picture:not([tabindex='-1'])")?.focus({ preventScroll: true });
       }
       return;
     }
     if (activeNodeId) {
-      const i = works.findIndex(work => work.id === activeNodeId);
+      const i = works.findIndex((work) => work.id === activeNodeId);
       const item = frames.current[i];
       const rail = wall.current;
       lastWork.current = item;
@@ -377,17 +391,33 @@ export function CausalPanorama(props: CausalPanoramaProps) {
       if (event.altKey || event.metaKey || event.ctrlKey || event.defaultPrevented) return;
       if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
       event.preventDefault();
-      const i = event.key === "Home" ? -1 : event.key === "End" ? works.length - 1
-        : Math.max(-1, position.current + (event.key === "ArrowRight" ? 1 : -1));
+      const i = event.key === "Home"
+        ? INTRO_INDEX
+        : event.key === "End"
+          ? works.length - 1
+          : Math.min(works.length - 1, Math.max(INTRO_INDEX, position.current + (event.key === "ArrowRight" ? 1 : -1)));
       goTo(i);
-      if (i < 0) wall.current?.querySelector<HTMLButtonElement>(".cp-invite")?.focus({ preventScroll: true });
-      else if (document.activeElement?.closest(".cp-work, .cp-vision")) {
+      if (i === INTRO_INDEX) {
+        wall.current?.querySelector<HTMLButtonElement>(".cp-invite")?.focus({ preventScroll: true });
+      } else if (i === THESIS_INDEX) {
+        manifestoRef.current?.querySelector<HTMLButtonElement>(".cp-manifesto-next")?.focus({ preventScroll: true });
+      } else if (document.activeElement?.closest(".cp-work, .cp-vision, .cp-manifesto")) {
         frames.current[i]?.querySelector<HTMLButtonElement>(".cp-picture:not([tabindex='-1'])")?.focus({ preventScroll: true });
       }
     }
     function scroll(event: WheelEvent) {
       const rail = wall.current;
       if (!rail || event.ctrlKey || event.shiftKey || Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return;
+      // Allow vertical scrolling inside a tall thesis plate on compact screens before gliding horizontally.
+      if (event.target instanceof Element) {
+        const scroller = event.target.closest<HTMLElement>(".cp-manifesto-inner");
+        if (scroller && scroller.scrollHeight > scroller.clientHeight + 2) {
+          const goingDown = event.deltaY > 0;
+          const canScrollDown = scroller.scrollTop + scroller.clientHeight < scroller.scrollHeight - 2;
+          const canScrollUp = scroller.scrollTop > 2;
+          if ((goingDown && canScrollDown) || (!goingDown && canScrollUp)) return;
+        }
+      }
       event.preventDefault();
       const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? rail.clientWidth : 1;
       rail.scrollLeft += event.deltaY * unit;
@@ -404,19 +434,27 @@ export function CausalPanorama(props: CausalPanoramaProps) {
   function syncPosition() {
     const rail = wall.current;
     if (!rail) return;
-    setAtStart(rail.scrollLeft < 1);
+    setAtStart(rail.scrollLeft < 2);
     const center = rail.scrollLeft + rail.clientWidth / 2;
-    let closest = rail.scrollLeft;
-    position.current = -1;
-    frames.current.forEach((item, i) => {
-      if (!item) return;
-      const distance = Math.abs(item.offsetLeft + item.offsetWidth / 2 - center);
-      if (distance < closest) {
-        closest = distance;
-        position.current = i;
+
+    const candidates: Array<{ idx: number; el: HTMLElement | null }> = [
+      { idx: INTRO_INDEX, el: visionRef.current },
+      { idx: THESIS_INDEX, el: manifestoRef.current },
+      ...frames.current.map((el, idx) => ({ idx, el })),
+    ];
+
+    let closestDist = Number.POSITIVE_INFINITY;
+    let closestIdx = INTRO_INDEX;
+    for (const { idx, el } of candidates) {
+      if (!el) continue;
+      const dist = Math.abs(el.offsetLeft + el.offsetWidth / 2 - center);
+      if (dist < closestDist) {
+        closestDist = dist;
+        closestIdx = idx;
       }
-    });
-    setCurrent(position.current);
+    }
+    position.current = closestIdx;
+    setCurrent(closestIdx);
   }
 
   function dismiss() {
@@ -424,16 +462,22 @@ export function CausalPanorama(props: CausalPanoramaProps) {
     else setOverview(null);
   }
 
+  const stageCounter = current === INTRO_INDEX
+    ? (zh ? "序" : "Intro")
+    : current === THESIS_INDEX
+      ? (zh ? "思想" : "Thesis")
+      : `${current + 1} / ${works.length}`;
+
   return (
     <section className="cp-root" lang={lang} aria-label={zh ? "项目画廊" : "Project gallery"}>
       <div className="cp-floor" aria-hidden="true" />
       <div ref={wall} className="cp-wall" onScroll={syncPosition}
-        onPointerDown={event => {
-          if (event.target instanceof Element && event.target.closest(".cp-work, button")) return;
+        onPointerDown={(event) => {
+          if (event.target instanceof Element && event.target.closest(".cp-work, button, a, .cp-node, .cp-manifesto-inner")) return;
           if (event.pointerType !== "mouse" || event.button !== 0) return;
           drag.current = { x: event.clientX, left: event.currentTarget.scrollLeft };
         }}
-        onPointerMove={event => {
+        onPointerMove={(event) => {
           const start = drag.current;
           const rail = event.currentTarget;
           if (!start || event.buttons !== 1) return;
@@ -444,31 +488,83 @@ export function CausalPanorama(props: CausalPanoramaProps) {
         }}
         onPointerUp={() => { drag.current = null; }}
         onPointerCancel={() => { drag.current = null; }}>
-        <header className="cp-vision">
+
+        {/* Plate 0: Opening Hall — Proposition & Interactive Developmental Field */}
+        <header ref={visionRef} className="cp-vision">
           <div className="cp-preface">
             <h1>{FEATURE.title[lang]}</h1>
-            <p>{FEATURE.opening[lang]}</p>
+            <p className="cp-lead">{FEATURE.opening[lang]}</p>
             <p>{FEATURE.transition[lang]}</p>
             <p>{FEATURE.aspiration[lang]}</p>
             <div className="cp-entries">
-              <button type="button" className="cp-invite" onClick={() => goTo(0)}>
-                {zh ? "走过十三个项目" : "Explore 13 projects"} <Arrow />
+              <button type="button" className="cp-invite" onClick={() => goTo(THESIS_INDEX)}>
+                {zh ? "阅读思想纲领" : "Read the thesis"} <Arrow />
               </button>
-              <button type="button" aria-haspopup="dialog" onClick={() => setOverview("essay")}>
-                {zh ? "我为什么做生生" : "Why ShengSheng?"}
+              <button type="button" className="cp-secondary" onClick={() => goTo(0)}>
+                {zh ? "走过十三个项目" : "Walk 13 works"}
               </button>
             </div>
           </div>
-          <LifeTree />
+          <DevelopmentalField lang={lang} onJumpToWork={(index) => goTo(index)} />
         </header>
+
+        {/* Plate 1: Curatorial Thesis Wall — Four Pillars of ShengSheng */}
+        <section
+          ref={manifestoRef}
+          className="cp-manifesto"
+          data-current={current === THESIS_INDEX || undefined}
+          aria-label={FEATURE.manifestoTitle[lang]}
+        >
+          <div className="cp-manifesto-inner">
+            <header className="cp-manifesto-head">
+              <h2>{FEATURE.manifestoTitle[lang]}</h2>
+              <p>{FEATURE.manifestoLead[lang]}</p>
+            </header>
+
+            <div className="cp-pillars">
+              {FEATURE.reflections.map((pillar) => (
+                <article key={pillar.name.en} className="cp-pillar">
+                  <div className="cp-pillar-head">
+                    <span className="cp-pillar-num" aria-hidden="true">{pillar.numeral[lang]}</span>
+                    <h3>{pillar.name[lang]}</h3>
+                  </div>
+                  <p className="cp-pillar-thesis">{pillar.thesis[lang]}</p>
+                  <p className="cp-pillar-body">{pillar.purpose[lang]}</p>
+                  <div className="cp-pillar-essays">
+                    {pillar.essays.map((essay) => (
+                      <button
+                        type="button"
+                        key={essay.id}
+                        onClick={() => onOpenArticle(essay.id)}
+                      >
+                        {essay.label[lang]} <span aria-hidden="true">↗</span>
+                      </button>
+                    ))}
+                  </div>
+                </article>
+              ))}
+            </div>
+
+            <footer className="cp-manifesto-foot">
+              <button type="button" className="cp-invite cp-manifesto-next" onClick={() => goTo(0)}>
+                {zh ? "从第一件作品开始：GridNote" : "Begin with work 01: GridNote"} <Arrow />
+              </button>
+              <button type="button" className="cp-secondary" onClick={() => onSelectNode("a1")}>
+                {zh ? "直接查看生生现状 ↗" : "Inspect ShengSheng today ↗"}
+              </button>
+            </footer>
+          </div>
+        </section>
+
+        {/* Plates 2..14: The 13 Museum-Framed Works */}
         {works.map((work, i) => (
           <article key={work.id} data-work={work.id} data-current={i === current || undefined} className="cp-work" aria-label={work.title[lang]}
-            ref={element => { frames.current[i] = element; }}
-            onFocus={event => {
+            ref={(element) => { frames.current[i] = element; }}
+            onFocus={(event) => {
               if (event.target.matches(":focus-visible") && !dialog.current?.open && event.currentTarget.hasAttribute("data-clipped")) goTo(i);
             }}>
-            <PictureFrame work={work} lang={lang} priority={i === 0} index={pictures[work.id] ?? 0}
-              setIndex={next => selectPicture(work.id, next)} open={() => onSelectNode(work.id)} />
+            <PictureFrame work={work} workIndex={i} lang={lang} priority={i === 0} index={pictures[work.id] ?? 0}
+              setIndex={(next) => selectPicture(work.id, next)} open={() => onSelectNode(work.id)} />
           </article>
         ))}
       </div>
@@ -480,54 +576,77 @@ export function CausalPanorama(props: CausalPanoramaProps) {
           </svg>
           {overviewTitle}
         </button>
-        <div className="cp-filmstrip">
-          {works.map((work, i) => (
-            <button type="button" key={work.id} aria-current={i === current ? "true" : undefined}
-              onClick={() => goTo(i)} aria-label={zh ? '定位到' + work.title.zh : 'Go to ' + work.title.en}>
-              <img src={work.gallery[0].src} alt="" draggable={false} />
-              <span aria-hidden="true">{work.title[lang]}</span>
+
+        <div className="cp-strip-wrap">
+          <div className="cp-anchors">
+            <button
+              type="button"
+              aria-current={current === INTRO_INDEX ? "true" : undefined}
+              onClick={() => goTo(INTRO_INDEX)}
+            >
+              {zh ? "序" : "Intro"}
             </button>
-          ))}
+            <button
+              type="button"
+              aria-current={current === THESIS_INDEX ? "true" : undefined}
+              onClick={() => goTo(THESIS_INDEX)}
+            >
+              {zh ? "思想" : "Thesis"}
+            </button>
+          </div>
+          <span className="cp-strip-sep" aria-hidden="true" />
+          <div className="cp-filmstrip">
+            {works.map((work, i) => {
+              const chapterBreak = i > 0 && works[i - 1].chapter !== work.chapter;
+              return (
+                <button
+                  type="button"
+                  key={work.id}
+                  data-chapter-start={chapterBreak || undefined}
+                  aria-current={i === current ? "true" : undefined}
+                  onClick={() => goTo(i)}
+                  aria-label={zh ? "定位到" + work.title.zh : "Go to " + work.title.en}
+                >
+                  <img src={work.gallery[0].src} alt="" draggable={false} />
+                  <span aria-hidden="true">{String(i + 1).padStart(2, "0")} · {work.title[lang]}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
+
         <div className="cp-paging">
-          <button type="button" aria-label={zh ? "上一件" : "Previous work"} disabled={atStart}
-            onClick={() => goTo(Math.max(-1, current - 1))}><Arrow back /></button>
-          <span aria-live="polite">{current < 0 ? (zh ? "序" : "Intro") : `${current + 1} / ${works.length}`}</span>
-          <button type="button" aria-label={zh ? "下一件" : "Next work"} disabled={current === works.length - 1}
-            onClick={() => goTo(current + 1)}><Arrow /></button>
+          <button type="button" aria-label={zh ? "上一处" : "Previous"} disabled={atStart}
+            onClick={() => goTo(Math.max(INTRO_INDEX, current - 1))}><Arrow back /></button>
+          <span aria-live="polite">{stageCounter}</span>
+          <button type="button" aria-label={zh ? "下一处" : "Next"} disabled={current === works.length - 1}
+            onClick={() => goTo(Math.min(works.length - 1, current + 1))}><Arrow /></button>
         </div>
       </nav>
 
       <dialog className="cp-dialog" ref={dialog} aria-labelledby="cp-heading"
-        onCancel={event => { event.preventDefault(); dismiss(); }}
-        onClick={event => { if (event.target === event.currentTarget) dismiss(); }}>
+        onCancel={(event) => { event.preventDefault(); dismiss(); }}
+        onClick={(event) => { if (event.target === event.currentTarget) dismiss(); }}>
         {modal && (
           <div key={modal} className="cp-panel">
             <header>
               <div>
-                {active && <small>{active.period[lang]}</small>}
-                <h2 id="cp-heading">{active ? active.title[lang] : overview === "essay" ? (zh ? "我为什么做生生" : "Why ShengSheng?") : overviewTitle}</h2>
+                {active && <small>{FEATURE.chapters[active.chapter][lang]} · {active.period[lang]}</small>}
+                <h2 id="cp-heading">{active ? active.title[lang] : overviewTitle}</h2>
               </div>
               <button type="button" className="cp-close" onClick={dismiss}>
                 {zh ? "收回" : "Close"} <span aria-hidden="true">×</span>
               </button>
             </header>
-            {active ? <WorkDetail work={active} {...props} index={pictures[active.id] ?? 0}
-              setIndex={next => selectPicture(active.id, next)} /> :
-              overview === "essay" ? <div className="cp-essay cp-story">
-                <p>{zh
-                  ? "假如把我和一个大语言模型的全部对话交给另一个模型，它也能说出我们聊过什么。可共同生活过的两个人，即使忘了当年说过的原话，仍会在彼此身上留下习惯、偏爱，甚至看问题的方式。我想知道，人和机器之间能不能也发生这样的事。"
-                  : "Give a new language model our entire correspondence and it could tell me what we discussed. Yet two people who have lived together can forget the words and still carry each other’s habits, tastes and ways of seeing. Could a person and a machine leave that kind of mark on one another?"}</p>
-                <Reflections lang={lang} />
-                <button className="cp-invite" type="button" onClick={() => {
-                  setOverview(null);
-                  onSelectNode("a1");
-                }}>{zh ? "生生今天的样子" : "ShengSheng today"} <Arrow /></button>
-              </div> :
-              <RelatedWorks lang={lang} onSelectNode={id => {
+            {active ? (
+              <WorkDetail work={active} {...props} index={pictures[active.id] ?? 0}
+                setIndex={(next) => selectPicture(active.id, next)} />
+            ) : (
+              <RelatedWorks lang={lang} onSelectNode={(id) => {
                 setOverview(null);
                 onSelectNode(id);
-              }} />}
+              }} />
+            )}
           </div>
         )}
       </dialog>

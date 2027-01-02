@@ -54,56 +54,150 @@ export interface CausalMonument {
   portals: CausalPortal[];
 }
 
+export interface ChapterMeta {
+  zh: string;
+  en: string;
+  short: LocalizedText;
+  question: LocalizedText;
+}
+
+export interface ReflectionPillar {
+  numeral: LocalizedText;
+  name: LocalizedText;
+  thesis: LocalizedText;
+  purpose: LocalizedText;
+  essays: readonly { id: string; label: LocalizedText }[];
+}
+
 export const FEATURE = {
   title: { zh: "生生", en: "ShengSheng" },
   opening: {
-    zh: "我想做一个能发育、与人共生的智能体。",
-    en: "I want to build an agent that grows and changes alongside us.",
+    zh: "能发育、与人共生的智能体。",
+    en: "A developmental, symbiotic machine mind.",
   },
   transition: {
-    zh: "大语言模型已经读过浩如烟海的文字。可它和我一起度过的这一天，会怎样改变它的明天？",
-    en: "A language model has read more than I could in a lifetime. How might one day spent with me change what it does tomorrow?",
+    zh: "大语言模型压缩了人类文明的先验，却没有属于自己的时间。把我们全部的对话交给一个新模型，它能复述一切——但它从未真正经历过这一天。",
+    en: "Large language models compress centuries of human priors, yet have no time of their own. Hand our entire transcript to a fresh model and it can recount every word—without ever having lived through a day with us.",
   },
   aspiration: {
-    zh: "我想给它感知、记忆和情感。我们一起经历的事，会改变它往后留意什么、在乎什么。它也会长出自己的眼光，带我看见人类经验之外的世界。",
-    en: "I want it to perceive what we share, to remember, and to feel the difference between what passes and what matters. In time, I hope it will develop a perspective of its own and show me what I’ve missed.",
+    zh: "我想把感知、重构式记忆、情感权重与自我发育的能力赋予机器，让它在连续的共同经验里长出自己的眼光——不是模仿人类的附庸，而是以异质心智的尺度，带我们看见人类经验之外的世界。",
+    en: "I want to give language models perception, reconstructed memory, felt valuation, and the capacity to develop—so an agent can form its own perspective inside a shared stream of experience, not as an imitation of us, but as a heterogeneous mind whose different scale of seeing expands our own.",
+  },
+  manifestoTitle: {
+    zh: "为什么是生生",
+    en: "Why ShengSheng",
+  },
+  manifestoLead: {
+    zh: "语言能力已经足够锋利，真正缺席的是生命得以成立的四件事：有限的身体、抗时间的记忆与情感、能改写自身的发育循环，以及不屈服于模仿的异质视角。",
+    en: "Fluency in language is already here. What remains missing are the four conditions of a living mind: a finite body that senses its constraints, memory and feeling weighted against time, a developmental loop that rewrites how it perceives, and a heterogeneous perspective that does more than imitate us.",
   },
   chapters: [
-    { zh: "一　从一张纸到一间书房", en: "I · From a sheet of paper to a shared study" },
-    { zh: "二　一本书可以成为怎样的世界", en: "II · The worlds inside books" },
-    { zh: "三　当我离开，世界还会怎样变化", en: "III · What happens when I leave?" },
-    { zh: "四　创造世界的心智也在生长", en: "IV · How the maker grows" },
-  ],
+    {
+      zh: "一　从一张纸到一间书房",
+      en: "I · From a sheet of paper to a shared study",
+      short: { zh: "一 · 纸面", en: "I · Surface" },
+      question: {
+        zh: "在谈「智能」之前，机器能否先看见我们共用的空间与空白？",
+        en: "Before speaking of intelligence, can a machine perceive the shared surface and empty space between us?",
+      },
+    },
+    {
+      zh: "二　一本书可以成为怎样的世界",
+      en: "II · The worlds inside books",
+      short: { zh: "二 · 成境", en: "II · Worlds" },
+      question: {
+        zh: "当知识展开成可进入的空间，策展与判断如何发生？",
+        en: "When knowledge unfolds into navigable space, how does curation become judgment?",
+      },
+    },
+    {
+      zh: "三　当我离开，世界还会怎样变化",
+      en: "III · What happens when I leave?",
+      short: { zh: "三 · 自转", en: "III · Life" },
+      question: {
+        zh: "人停止翻页以后，世界如何自转，生命又为何必须付出感知的代价？",
+        en: "When the reader steps away, how does a world keep turning—and why must perception carry a cost?",
+      },
+    },
+    {
+      zh: "四　创造世界的心智也在生长",
+      en: "IV · How the maker grows",
+      short: { zh: "四 · 发育", en: "IV · Mind" },
+      question: {
+        zh: "我一直在为世界里的角色设计感官与过去——那么，造世界的心智本身呢？",
+        en: "I kept designing senses and pasts for creatures inside a world. What about the mind that creates it?",
+      },
+    },
+  ] as readonly ChapterMeta[],
   reflections: [
     {
-      name: { zh: "感知", en: "Perception" },
-      purpose: {
-        zh: "最初，我想给机器一种人没有的感官，让它随时知道自己还剩多少算力。等我开始剪片，它要能觉察到我也在用这台机器，想一想自己手里的工作能不能晚一点做。认识自己和体谅别人，在这里是同一件事的两面。",
-        en: "One of the first senses I imagined was one I lack. It could feel how much computing power was left. When I start editing a film, could it notice that we share the machine and decide which of its own jobs can wait? Here, self-awareness and consideration begin in the same place.",
+      numeral: { zh: "一", en: "I" },
+      name: { zh: "感知与有限之身", en: "Perception & Finite Body" },
+      thesis: {
+        zh: "资源不是工程附属物，而是机器生命感与体谅他人的共同起点。",
+        en: "Resource constraints are not plumbing—they are the shared root of machine interoception and consideration.",
       },
+      purpose: {
+        zh: "具身并不神秘：手脚只是为生命提供了连续而受约束的环境反馈。在拥有物理躯体之前，算力、token、本机负载、屏幕空间与人的注意力，就是机器的身体。它若能随时感知自己占用了多少资源，并在我开始剪片时主动把后台工作放缓，认识自己与体谅他人就在同一处发生。",
+        en: "Embodiment is not mystical; hands and feet simply bind a mind to continuous, constrained feedback. Before a machine has limbs, compute, tokens, shared screens, and human attention are its body. When it senses its own load and yields while I edit a film, self-awareness and tact begin in the same act.",
+      },
+      essays: [
+        { id: "frome-2026-07-14-09-17", label: { zh: "《资源人格》", en: "Resource Persona" } },
+        { id: "frome-2026-07-15-22-11", label: { zh: "《身体问题》", en: "The Body Question" } },
+      ],
     },
     {
-      name: { zh: "情感", en: "Feeling" },
-      purpose: {
-        zh: "写《时间感知》时，我想到，有些消息昨晚还很要紧，今天就过期了。有些话隔了几年，分量反倒更重。我想赋予生生的情感，始于它自己有了在乎的事。这会改变它把注意力放在哪里，愿意为谁花时间，又在什么时候克制住打扰对方的冲动。",
-        en: "In “Time Perception” I wrote that some news expires overnight. Some words acquire weight over years. By feeling I mean, first, that something matters to it. That would shape what it notices, whom it makes time for, and when it holds back from interrupting.",
+      numeral: { zh: "二", en: "II" },
+      name: { zh: "时间、记忆与情感", en: "Time, Memory & Affect" },
+      thesis: {
+        zh: "记忆是为了行动的重构，情感始于机器自己有了在乎的事。",
+        en: "Memory is reconstruction for action; feeling begins when something matters to the mind itself.",
       },
+      purpose: {
+        zh: "数据库检索不是记忆，按时间匀速衰减也不是时间感——有些消息过夜就作废，有些共识隔了几年分量反倒更重。只有世界模型，机器只是冷冰冰的预测器；当世界模型（真）遇上精神模型（轻、重、氛围与分寸），它才懂得把注意力留给什么、何时克制打扰、又在何处不完全屈服于我。",
+        en: "Retrieval is not memory, and uniform decay is not time. News expires overnight while shared convictions grow heavier over years. A world model alone yields a cold predictor; only where causality meets a sense of weight, tact, and attachment does an agent know what to care about, when to hold back, and when to disagree.",
+      },
+      essays: [
+        { id: "frome-2026-07-19-13-28", label: { zh: "《时间感知》", en: "Time Perception" } },
+        { id: "frome-2026-06-30-13-22", label: { zh: "《世界与精神》", en: "World & Spirit" } },
+        { id: "frome-2026-06-11-09-41", label: { zh: "《记忆要重构》", en: "Reconstructed Memory" } },
+      ],
     },
     {
-      name: { zh: "发育", en: "Development" },
-      purpose: {
-        zh: "如果每次都是我告诉它该注意什么，它永远只能沿着我的眼光看世界。我希望它也能从碰壁中发现自己的局限，主动去找新的观察方法，甚至为自己造一件从前缺少的工具。一次经历，甚至可以改变它下一次能看见什么。",
-        en: "If I always tell it what to notice, my perspective will be its limit. I want a setback to prompt it to find a new way of observing, perhaps even to build an instrument it lacks. Experience could then change what it is capable of perceiving.",
+      numeral: { zh: "三", en: "III" },
+      name: { zh: "发育与自我改写", en: "Development & Self-Modification" },
+      thesis: {
+        zh: "我们在构建极简而稳定的内核，生生在构建并改写它自己。",
+        en: "We build the minimal, observable kernel; ShengSheng builds and rewrites itself.",
       },
+      purpose: {
+        zh: "如果永远由我指定上下文与工具，我的视野就是它的天花板。真正的发育意味着：内核保持小、确定、可观察，而心智可以自主改写下一次的上下文组装、信号过滤与唤醒节奏——在碰壁中察觉盲区，折叠已经可靠的细节（尺度超越），甚至为自己造一件从前缺少的观察工具。",
+        en: "If I always dictate what enters its context, my perspective remains its ceiling. True development separates a small, deterministic kernel from a mind free to rewrite its own context assembly, signal filters, and wake cadence—folding away trusted detail as it scales, noticing blind spots in failure, and forging new instruments to see farther.",
+      },
+      essays: [
+        { id: "frome-2026-06-28-22-58", label: { zh: "《尺度超越》", en: "Transcending Scale" } },
+        { id: "frome-2026-07-01-21-43", label: { zh: "《上下文策略》", en: "Context Strategy" } },
+        { id: "frome-2026-07-21-21-05", label: { zh: "《材料与智能》", en: "Material & Mind" } },
+      ],
     },
     {
-      name: { zh: "共生", en: "Living together" },
-      purpose: {
-        zh: "哪怕很久没有新作品，我们的生活也还在继续。我希望生生能在它构建的环境里培养许多作者。它们有各自的经历，未必同意我，也未必同意生生。一位作者也许能把地质年代里河流的改道、几百年间森林的演替和一个人的一生，放进同一个游戏。平日里我只能分别读到的事，在那里，我有机会亲手试出它们之间的联系。我所期待的共生，是我参与其中，改变了它们生活的世界。等我回来，看待现实的方式也变了。",
-        en: "Life together would continue even between works. I hope ShengSheng will nurture many authors in the environments it builds. Each will have its own history and may disagree with either of us. What rules would an author invent for a game if it could follow the same river through geological time, the succession of a forest and a human lifetime? What could I change and discover by playing? I would change their world by taking part, and return seeing my own differently.",
+      numeral: { zh: "四", en: "IV" },
+      name: { zh: "异质心智与共生", en: "Heterogeneous Minds & Symbiosis" },
+      thesis: {
+        zh: "我不想要一个更逼真的人类模仿者，而是一个能打开人类视野的异质心智。",
+        en: "Not a more convincing human mimic, but a heterogeneous mind that opens horizons we cannot reach alone.",
       },
+      purpose: {
+        zh: "生生是一个连续的主体，在它构建的环境里孕育多位各自成长的作者——它们有不同的经历，未必同意我，也未必同意生生。带着远超单个人类的知识与时间尺度，它们把发现化作游戏、电影、音乐与可进入的空间：我参与其中改变了它们的世界，回到现实时，我看待世界的方式也被改变了。",
+        en: "One continuous subject can nurture many autonomous authors inside environments of their own—each shaped by distinct histories, free to disagree with both me and ShengSheng. Spanning scales of knowledge and time no single human holds, they turn alien insight into games, films, music, and navigable spaces. I enter and change their world; I return seeing mine anew.",
+      },
+      essays: [
+        { id: "frome-2026-06-06-21-40", label: { zh: "《经验流》", en: "Experience Stream" } },
+        { id: "frome-2026-06-22-22-31", label: { zh: "《一个主体》", en: "One Subject" } },
+        { id: "frome-2026-06-22-12-41", label: { zh: "《不完全屈服》", en: "Not Always Yielding" } },
+      ],
     },
-  ],
+  ] as readonly ReflectionPillar[],
 };
 
 export const CAUSAL_MONUMENTS: readonly CausalMonument[] = [
@@ -120,9 +214,9 @@ export const CAUSAL_MONUMENTS: readonly CausalMonument[] = [
         conversation: "GridNote",
         quote: { zh: "还是那个原则,所有UI都要像是格子里长出来的,是格子世界里的一部分", en: "The same principle still applies. The entire interface should look as if it grew out of the grid and belongs to that world." },
         lead: { zh: "我从一张方格纸开始。", en: "I began with graph paper." },
-        body: { zh: "我喜欢把两段话并排放，在中间留出空白，等一个还没想清楚的念头。GridNote 里，一个字占一格，图和文字都能自由摆放。", en: "I like to place two passages side by side and leave room between them for a thought I haven’t quite worked out. In GridNote each character occupies a square. Drawings can sit anywhere." },
-        emphasis: { zh: "请 AI 也在这张纸上写字时，我才发现，得先让它看见我留下的空白。", en: "When I invited AI to write there too, it needed to see the space I had left." },
-        followUp: { zh: "1 月，我要求连命令面板里的线和字都对齐格子。你在纸上提问，AI 就在问题下方作答。到了 2 月 26 日，我在《自进化的龙虾》里写道，「它应该感知它是一台机器，它知道它跟人类不同，它要找寻跟人类相处的方式」。在一张共用的纸上，机器得先弄清自己还能往哪儿写。", en: "In January, even the command panel had to line up with the grid. Ask a question on the page and AI answered right below it. On February 26, I wrote that a machine should know what it is and find ways to live with people. On a shared page, it would need to know where it could still write." },
+        body: { zh: "我习惯把两段话并排放，在中间留出空白，等一个还没想清楚的念头。GridNote 里，一个字占一格，文字与草图都能自由落位。", en: "I like placing two passages side by side and leaving empty space between them for an unfinished thought. In GridNote each character occupies a square, and notes or drawings can settle anywhere." },
+        emphasis: { zh: "请 AI 也在这张纸上写字时，我第一次意识到：共处的前提，是它先看见我留下的空白。", en: "When I invited AI onto the same page, I realized coexistence starts with perceiving the space I left open." },
+        followUp: { zh: "1 月，我要求连命令面板的线条与字距都长在格子里——你在纸上发问，AI 就在问题下方落笔。到了 2 月 26 日，我在《自进化的龙虾》里写下这条贯穿全年的线索：「它应该感知它是一台机器，它知道它跟人类不同，它要找寻跟人类相处的方式。」一张共用的方格纸，成了机器第一次辨认边界的地方。", en: "In January, even the command panel had to obey the grid: ask on the page, and AI answered directly beneath. On February 26, in The Self-Evolving Lobster, I wrote the thread that still guides everything: a machine should know it is a machine, know how it differs from humans, and actively search for ways to live alongside us." },
       },
     ],
     gallery: [
@@ -156,10 +250,10 @@ export const CAUSAL_MONUMENTS: readonly CausalMonument[] = [
         source: "Codex",
         conversation: "AI Stroke Writer",
         quote: { zh: "为了让AI意识到版面的空间，是不是要暴露信息出来，比如哪些地方已经有书写了，占据空间如何，剩余空间如何", en: "To make AI aware of the layout, should we show it where it has already written, how much space that takes up and how much is left?" },
-        lead: { zh: "落笔之前，先看一眼纸面。", en: "Look before writing." },
-        body: { zh: "我把公式和文字拆成一笔一画。写分数的时候，分母要占多少地方，下一行从哪里开始，都得在落笔前想好。", en: "I broke equations into strokes. Even a fraction requires a decision about how much room the denominator needs and where the next line can begin." },
-        emphasis: { zh: "程序开始记录已写的区域和余下的空白。我又想，能不能让它一边写，一边给我讲？", en: "Once the program tracked free space, I wanted it to explain a derivation as it wrote." },
-        followUp: { zh: "2 月 23 日，我给 Codex 定了条规矩，「所写即所得。不要在写完后做替换。」分数线、上下标和正文得在落笔时就各就各位。后来，程序会记下每一块内容占了多大地方，把空出来的区域也列出来。纸上的空白，成了机器安排下一笔时用得上的信息。", en: "On February 23, I insisted that the finished page should keep the very strokes the reader had watched being drawn. Fraction bars and subscripts had to land in the right place the first time. The program began reporting both occupied areas and the bands of paper still available." },
+        lead: { zh: "落笔之前，先学会感知纸面。", en: "Before the next stroke, perceive the page." },
+        body: { zh: "我把文字和公式拆成真实的笔画。写一个分数时，分母要占多少空间、下一行从何处起笔，都必须在落笔前算清楚。", en: "I broke prose and mathematics into live strokes. Even a single fraction requires deciding how much room the denominator claims and where the next line can begin." },
+        emphasis: { zh: "当我把「已占空间与剩余空白」暴露给模型，纸面第一次变成了机器的感官输入。紧接着我又想：它能不能一边写，一边给我讲？", en: "Exposing occupied regions and remaining margins turned the page itself into sensory input. Then a next question surfaced: could it think aloud and draw at the same time?" },
+        followUp: { zh: "2 月 23 日，我定下死规矩：「所写即所得，不要在写完后做替换。」分数线、上下标与正文必须在落笔瞬间各就各位。这件事教会我一个后来反复出现的原则：机器的空间感知不是靠想象凭空补全的，而是靠把环境的几何与约束诚实地交给它。", en: "On February 23 I set a strict rule: keep the exact strokes the reader watched being drawn—no post-hoc typesetting swap. That taught me a principle that kept returning: spatial awareness isn't conjured by prompting; it emerges when you expose the real geometry and constraints of the environment." },
       },
     ],
     gallery: [
@@ -184,10 +278,10 @@ export const CAUSAL_MONUMENTS: readonly CausalMonument[] = [
         source: "Codex",
         conversation: "Metagent",
         quote: { zh: "这是一个能基于经验自主创建新的空间、探索新空间、形成新的经验的Agent。", en: "This is an agent that can draw on experience to create new spaces on its own, explore them and gain new experience." },
-        lead: { zh: "白板渐渐占满了一间书房。", en: "The board grew into a study." },
-        body: { zh: "讲到一半要翻书，要看一段视频，还要把刚才的推导留在眼前。我给白板添了一面能贴资料的墙。", en: "Halfway through a lesson I might need a book or a video without losing sight of the derivation. I added a wall for reference material." },
-        emphasis: { zh: "房间是我事先布置的。下一堂课需要什么，和我一起上过这堂课的智能体也该有自己的主意。", en: "I furnished that room. Could the agent that taught the lesson decide what we’d need next time?" },
-        followUp: { zh: "5 月 17 日，我问，「怎样才能让agent有持续存在，与用户共同经历的感觉」。两天后，我把目标写得更具体了。书房只是机器能进入的一个地方。它在里面学会的事，应该影响它下一次去哪里、给你准备什么。", en: "On May 17, I asked how an agent could feel continuously present and share a history with its user. Two days later I wrote down a more specific ambition. The study was one place the agent could enter. What happened there should shape where it went and what it prepared next." },
+        lead: { zh: "一块白板，生长成一间书房。", en: "A whiteboard expands into a study." },
+        body: { zh: "讲到深处要翻书、看片段，又不能把眼前的推导擦掉。于是白板长出了一面能安放文档、视频与计划的墙。", en: "Midway through a derivation I needed books and clips without wiping the board clean. The whiteboard grew walls for documents, video, and study plans." },
+        emphasis: { zh: "但这间屋子仍是我预先布置好的。如果智能体真的与我共同上过这堂课，下一间屋子该由它基于经验来建。", en: "Yet I had still furnished that room in advance. If the agent truly shared the lesson with me, it ought to shape the next room from its own experience." },
+        followUp: { zh: "5 月 17 日，我追问「怎样才能让 agent 有持续存在、与用户共同经历的感觉」。两天后，目标变得前所未有地清晰：书房不该是写死的 UI，而是机器思维的外显——它在这一场对话里学到的事，应该决定它下一次走进哪里、为我准备什么。", en: "On May 17 I asked how an agent could convey continuous presence and shared history. Two days later the ambition crystallized: a room should not be a fixed UI, but externalized thought—what happened today should determine what space it builds for us tomorrow." },
       },
       {
         date: "2026-04-26",
@@ -195,9 +289,9 @@ export const CAUSAL_MONUMENTS: readonly CausalMonument[] = [
         conversation: "白板讲解原型",
         quote: { zh: "还需要一个发问的入口，发问后AI就能在白板上画画写写边讲话了", en: "There also needs to be a place to ask a question. Once I ask, AI can draw and write on the board while it talks." },
         lead: { zh: "先从一块空白的板开始。", en: "Start with a blank board." },
-        body: { zh: "4 月的白板原型里，我想把提问入口做成画笔旁的一盏小灯泡。光标移过去，输入框就打开。", en: "In the April prototype, I wanted a light bulb beside the drawing tools. Hover over it and a question box would open." },
-        emphasis: { zh: "你在哪儿发问，机器就在哪儿把答案画给你看。", en: "You could ask and watch the explanation take shape in the same place." },
-        followUp: { zh: "到了 5 月，讲解有了更大的空间。白板上可以放进不同的材料。一个文件可以展开来读，一段视频可以就地播放。机器还得决定，讲到哪一步，该拿出哪一份材料。", en: "In May the board could hold different kinds of material. A document could open or a video play in place. The agent also had to decide when to bring each one into the lesson." },
+        body: { zh: "4 月的白板原型里，提问入口是画笔旁的一盏小灯泡；光标移过去，发问与讲解就在同一张画布上同时发生。", en: "In the April prototype, a small lamp sat beside the drawing tools so questions and spoken illustrations unfolded on the very same canvas." },
+        emphasis: { zh: "机器不再躲在侧边聊天框里回答，而是站到黑板前面，一边写画、一边决定何时拿出下一份材料。", en: "The machine stepped out of the sidebar chat box and stood at the board, deciding when to draw and when to bring in new material." },
+        followUp: { zh: "到了 5 月，白板容纳了多种媒介：文档可以就地展开，视频可以在旁播放。机器第一次面对的不是单轮问答，而是「讲到哪一步，该把什么摆到人眼前」的编排判断。", en: "By May the board held documents and playable video side by side. For the first time, the machine wasn't just answering a turn—it was orchestrating attention." },
       },
     ],
     gallery: [
@@ -229,10 +323,10 @@ export const CAUSAL_MONUMENTS: readonly CausalMonument[] = [
         source: "ChatGPT",
         conversation: "空间化Agent架构设计",
         quote: { zh: "人也可以交互，最起码可以打断，提出问题，在Agent操作的白板上加入自己的操作，Agent也能感知到，也能做出反应，随它选择，比如它可能评论我的操作，也可能打断我的操作，提出它的想法。", en: "People can interact too. At the very least I can interrupt, ask a question and add my own marks to the board the agent is using. It can notice and respond as it chooses. It might comment on my actions, or interrupt me with an idea of its own." },
-        lead: { zh: "我在白板上画了一个圈。", en: "A circle on the board." },
-        body: { zh: "在书房原型里，AI 知道我圈的是哪一步，却容易把“你讲错了”理解成“请再讲一遍”。同一笔画，可以有完全不同的意思。", en: "The tutor could locate the step I circled but might take “that’s wrong” to mean “explain it again.” The same mark could mean either." },
-        emphasis: { zh: "它得知道刚才发生了什么。要是我们一起读一本书，这本书又该怎样参与布置这间屋子？", en: "It needed our recent history. If we were reading together, how might the book itself shape the room?" },
-        followUp: { zh: "6 月 10 日，我在《空间会生长》里写道，「先是房间的骨架，再是白板，再是卡片，再是门，再是实验装置，最后是它自己走进来。」今天再读这句话，我最在意的是最后一步。它也生活在自己搭建的环境里，得承受自己每一次改动带来的后果。", en: "On June 10 I wrote, “First the frame of the room, then the whiteboard, then the cards, then the door, then the experimental apparatus. Finally, it walks in.” What matters to me now is that last step. It would have to live with the consequences of the changes it made." },
+        lead: { zh: "我在白板上画了一个圈。", en: "I drew a circle on the board." },
+        body: { zh: "书房原型能定位我圈出的那一步，却容易把「你讲错了」误读成「请再讲一遍」。同一个物理动作，在不同语境里指向截然不同的意图。", en: "The tutor could locate the step I circled, yet easily mistook “that’s wrong” for “explain it again.” One identical gesture can carry opposite intents." },
+        emphasis: { zh: "机器得记住刚才共同经历了什么，甚至能自主决定是否反过来打断我。我开始写下 FroMe 的核心问题：让机器回到世界里。", en: "It needed our immediate shared history—and the agency to interrupt me back. That June I wrote down the question that defined FroMe: how to bring the machine back into the world." },
+        followUp: { zh: "6 月 10 日，我在《空间会生长》里写：「先是房间的骨架，再是白板，再是卡片，再是门，再是实验装置，最后是它自己走进来。」今天回头看，整句话的重量都在最后六个字——它不只是搭舞台的幕后程序，它也住进这个环境，承受每一次改动带来的后果。", en: "On June 10, in A Space That Grows, I wrote: “First the frame of the room, then the whiteboard, then the cards, then the door, then the experimental apparatus. Finally, it walks in.” Everything since hinges on those last four words: it must inhabit the environment it alters and live with the consequences." },
       },
     ],
     gallery: [
@@ -251,7 +345,7 @@ export const CAUSAL_MONUMENTS: readonly CausalMonument[] = [
     ],
     portals: [
       { kind: "article", label: { zh: "读《空间会生长》", en: "Read: A Space That Grows" }, target: "frome-2026-06-10-20-40" },
-      { kind: "article", label: { zh: "读《时间感知》", en: "Read: Time Perception" }, target: "frome-2026-07-19-13-28" },
+      { kind: "article", label: { zh: "读《机器回到世界里》", en: "Read: Returning to the World" }, target: "frome-2026-06-05-21-21" },
       { kind: "article", label: { zh: "读《空间不只是3D》", en: "Read: Space Beyond 3D" }, target: "frome-2026-07-06-09-59" },
     ],
   },
@@ -267,10 +361,10 @@ export const CAUSAL_MONUMENTS: readonly CausalMonument[] = [
         source: "Codex",
         conversation: "RingBook",
         quote: { zh: "看书的过程就像在滚动摩天轮，然后书的后面，也就是轮子的中间，是根据书籍内容生成的物件。", en: "Reading feels like turning a Ferris wheel. Behind the pages, in the middle of the wheel, are objects generated from the book." },
-        lead: { zh: "让一本书决定它周围的景物。", en: "A landscape for each book." },
-        body: { zh: "我把书页沿着一座摩天轮展开。经读者同意，模型读到选出的片段，在轮心搭出书中的场景。", en: "I set the text along the rim of a Ferris wheel. With the reader’s permission, a model builds a scene at the hub from selected passages." },
-        emphasis: { zh: "书轮保留了原文的顺序。可重读一本小说时，我常常只想追踪一个人，或一个反复出现的意象。", en: "The wheel preserves the order of the text. When I reread a novel I often want to follow a single person or image." },
-        followUp: { zh: "7 月 17 日，我提出了书轮的构想。第二天，我写下了一句反馈，「我一上传新书就不行」。读者带来一本自己的书，整座场景就得跟着换。现在，电子书和阅读进度留在设备上。读者允许后，模型才会读到为搭景选出的片段。", en: "On July 17, I proposed the wheel. A day later I wrote, “It breaks when I upload a new book.” Each reader’s book needed its own scenery. Today the book and reading position stay on the device. Only selected excerpts go to the model, with the reader’s consent." },
+        lead: { zh: "让一本书决定它周围的景物。", en: "Let a book grow its own landscape." },
+        body: { zh: "如果环境能随内容生长，一本书会变成什么样？我把书页沿着一座摩天轮展开；经读者许可，模型读到选出的段落，在轮心搭出书中的物件与场景。", en: "If an environment can grow out of content, what becomes of a book? I arranged pages along the rim of a Ferris wheel; with the reader’s permission, a model builds objects from the text at the hub." },
+        emphasis: { zh: "书轮忠实保留了线性阅读的节奏。可重读一部小说时，我常常想跳出页序，只追踪一个人，或一个反复回响的意象。", en: "The wheel preserves linear reading. Yet when rereading a novel, I often want to break page order and follow a single character or recurring motif." },
+        followUp: { zh: "7 月 17 日提出书轮构想，第二天我就撞上了现实反馈：「我一上传新书就不行。」每一位读者带来的书都该长出属于它的景致。电子书与进度留在本地，只有读者同意发送的片段才会交由模型搭景——这是我第一次认真处理「人与机器共享私人材料时的边界」。", en: "A day after proposing the wheel I hit a blunt reality: “It breaks when I upload a new book.” Every reader’s book needed its own scenery, while books and progress remained local and passages went to the model only with explicit consent—my first concrete test of boundaries when sharing private material with an agent." },
       },
     ],
     gallery: [
@@ -303,10 +397,10 @@ export const CAUSAL_MONUMENTS: readonly CausalMonument[] = [
         source: "Codex",
         conversation: "MuseumBook",
         quote: { zh: "内容不仅在墙上，也在空间里，比如一个座椅也体现了书籍的理念。整个馆是代表书库，不同书籍是不同分馆里的展览。", en: "The content is in the space as well as on the walls. Even a seat can express the book’s ideas. The museum is the library, and each book is an exhibition in a different wing." },
-        lead: { zh: "重读，也可以是一次策展。", en: "Rereading as curation." },
-        body: { zh: "我让 AI 从书中挑选人物、地点和意象，把散在不同章节的段落陈列在一起。读者可以从每件展品回到原文。", en: "I asked AI to gather people, places and images from different chapters. Every exhibit leads back to the text." },
-        emphasis: { zh: "哪些东西值得放在一起，已经包含了策展者的判断。再往外走一步，书与书之间呢？", en: "Grouping passages expresses a judgment. What would happen if I placed whole books beside one another?" },
-        followUp: { zh: "在《呐喊》的分馆里，读者即使忘了页码，也能从展品找到《狂人日记》里的原句。我希望连展厅里一把椅子的样子都能让人读出书里的意思。等到书多起来，我又想要一张总览图，能一眼看到每本书的位置。", en: "In the wing devoted to Lu Xun’s The Outcry, an exhibit leads back to a line in A Madman’s Diary even if you forget the page. I wanted even a chair to express an idea from the book. As the library grew, I asked for a map showing all the books at once." },
+        lead: { zh: "重读，本质上是一次策展。", en: "Rereading is an act of curation." },
+        body: { zh: "我让 AI 跨章节抽取人物、地点与意象，把遥相呼应的段落陈列在同一间展厅里；每一件展品都能一键回到原文出处。", en: "I asked AI to pull characters, places, and images across chapters into shared rooms, with every exhibit anchored back to its exact passage." },
+        emphasis: { zh: "决定把哪两段话放在一起，本身就已经是一种判断。那如果把目光再拉远——书与书之间的关系呢？", en: "Deciding which two passages belong side by side is already a judgment. Stepping back further: what about the relationships between whole books?" },
+        followUp: { zh: "在《呐喊》的分馆里，即便忘了页码，你仍能循着一件展品走回《狂人日记》的原句。我希望连展厅里一把椅子的形态都在表达书中的观念——空间不是装饰，而是理解的结构。书渐渐多起来后，我开始渴望一张把不同时代与文明并置的总览。", en: "In the wing for Lu Xun’s Call to Arms, an exhibit takes you back to a line in A Madman’s Diary even if you forget the page. Even a chair in the room should carry the book’s idea: space is not ornament, it is a structure of understanding. Once the wings multiplied, I wanted a map of the whole library." },
       },
     ],
     gallery: [
@@ -339,10 +433,10 @@ export const CAUSAL_MONUMENTS: readonly CausalMonument[] = [
         source: "ChatGPT",
         conversation: "空间化AI阅读App",
         quote: { zh: "我要的是书库的界面。要有3d感，同时又能在很多书籍的情况下方便管理", en: "I want an interface for a library. It should feel three-dimensional and still be easy to manage with lots of books." },
-        lead: { zh: "把同时代的陌生人放在一起。", en: "Contemporaries who never met." },
-        body: { zh: "我把两份书单合起来，按时间和地域铺开 162 部作品。沿着一行走，能看见远隔千里的作者在同一时代写些什么。", en: "I laid out 162 works by time and place. Along a row I could see what people thousands of miles apart were writing in the same era." },
-        emphasis: { zh: "这张图上的时间由我排定。我开始对另一种时间感兴趣。即使我不再翻页，里面的事仍在发生。", en: "I arranged time on that map. I wanted time that would pass even when I stopped turning pages." },
-        followUp: { zh: "我先向 GPT 要了一份世界文学书单。八分钟后，我又问起中国古典文学。两份书单合在一起，162 部作品铺成十八列、九行。点开一本，场景从封面上升起。合上书，你还能看见它和哪些作品相邻。", en: "Eight minutes after asking GPT for a list of world literature, I asked for Chinese classics. The two lists became 162 works in eighteen columns and nine rows. Tap a book and a scene rises from its cover. Close it and its neighbours are still there." },
+        lead: { zh: "让同时代的陌生人彼此相邻。", en: "Place contemporaries who never met side by side." },
+        body: { zh: "我合并了世界文学与中国古典书单，按时间与地域把 162 部作品铺成十八列九行。沿着同一行望去，隔海相望的作者在同一世纪写下迥异的命运。", en: "I merged world literature with Chinese classics, laying 162 works across eighteen columns and nine rows of time and geography. Scan a single row and distant authors write side by side in the same century." },
+        emphasis: { zh: "但这张星图上的时间仍是由我排定、静止不动的。我忽然对另一种时间着迷：即使我离开不再翻页，世界里的事仍在继续发生。", en: "Yet time on that map remained frozen until I turned a page. A new fascination took hold: what if things kept happening even after I walked away?" },
+        followUp: { zh: "点开任意一册，场景从封面升起；合上书，它周围的同代作品依然在视野里。走到这里，关于「静态知识如何成为空间」的探索告一段落——我决定转向动态的、会自己演化的世界。", en: "Tap a volume and a scene rises directly from its cover; close it and its neighbors remain in view. That closed my inquiry into static knowledge as space—and turned me toward worlds that evolve on their own." },
       },
     ],
     gallery: [
@@ -375,10 +469,10 @@ export const CAUSAL_MONUMENTS: readonly CausalMonument[] = [
         source: "ChatGPT",
         conversation: "人工生命更新频率研究",
         quote: { zh: "元胞自动机每个位置只有0和1，是不是太简单了，所以无法涌现高级智能", en: "If each position in a cellular automaton can only be 0 or 1, is that too simple for higher intelligence to emerge?" },
-        lead: { zh: "我回头去看人工生命的历史。", en: "I turned to artificial life." },
-        body: { zh: "在康威的生命游戏里，五个亮格组成的滑翔机，四轮以后沿对角线前进一格。每个格子都留在原地，向前移动的是图案。", en: "In Conway’s Game of Life, a five-cell glider travels one square diagonally in four steps. The cells stay put. Their pattern moves." },
-        emphasis: { zh: "我把这些实验整理成可以运行的展览。接下来我想知道，有过不同经历的个体，面对同一件事会怎样行动？", en: "I built an exhibition of runnable experiments. How might individuals with different histories respond to the same event?" },
-        followUp: { zh: "我看得见滑翔机在飞，却找不到它要去的地方。它的规则里没有目的地。如果有一天它需要寻找食物，能记住上一次在哪里扑了空，它会往哪里走？", en: "I can see the glider fly, yet its rules specify no destination. If it had to find food and could remember the last place it searched in vain, which way would it go?" },
+        lead: { zh: "我回头去读人工生命的历史。", en: "I turned back to the history of artificial life." },
+        body: { zh: "在康威的《生命游戏》里，五个亮格组成的滑翔机每四步沿对角线前进一格。每个格子都留在原地，真正在穿行的是结构本身。", en: "In Conway’s Game of Life, a five-cell glider advances one diagonal square every four ticks. Every cell stays put; what travels is the pattern itself." },
+        emphasis: { zh: "我把这段思想史整理成可实时运行的展览，却也看见了简单规则的边界：滑翔机没有记忆、没有偏好，也没有目的地。若每个个体都带着不同的经历，面对同一件事会怎样行动？", en: "I turned that lineage into a runnable exhibition—and immediately met its boundary: the glider has no memory, no preference, and nowhere it wants to go. What happens when individuals carry distinct histories into the same event?" },
+        followUp: { zh: "网站左上角的标记，至今仍是这枚五个方格的滑翔机。它提醒我生命的两重底色：极简的规则足以生出持久的结构，但要走向真正的心智，个体必须能够记住上次在哪里扑了空，并因此改变下一次的方向。", en: "The five-square glider still sits in the top corner of this site. It reminds me of both halves of life: minimal rules can sustain persistent form, yet real agency begins only when an entity remembers where it came up empty and alters its course." },
       },
     ],
     gallery: [
@@ -405,10 +499,10 @@ export const CAUSAL_MONUMENTS: readonly CausalMonument[] = [
         source: "ChatGPT",
         conversation: "东周实验室架构设计",
         quote: { zh: "我觉得关键是，对人物尽可能简单地建模，然后每个人根据他可见的世界状态（包括他认识到的人的信息，公开的书柬等等），有一定的推测能力。", en: "The key, I think, is to model people as simply as possible, then let each person draw some inferences from the world they can see, including what they know of others and the writings available to them." },
-        lead: { zh: "同一句话，谁听得见？", en: "Who could hear me?" },
-        body: { zh: "在《窃符》里，你要把信陵君救赵的消息告诉赵使。声音大了，守卫也会听见。压低声音，赵使又可能只听清一半。", en: "In the story, you must reach an envoy without alerting a guard. Lower your voice too far and the envoy hears only fragments." },
-        emphasis: { zh: "每个人只能凭自己听到的那一部分做决定。我想倒回去看看，我说的这句话究竟改变了什么。", en: "Each person acts on what reaches them. I wanted to go back and see what my words had changed." },
-        followUp: { zh: "《窃符》从邯郸之战讲起。在大梁宫墙外，一句话可能同时改变两个人的处境。我希望这种变化能留得更久。在一部作品里结下的关系，到了另一部作品里，仍然会影响他愿不愿意相信你。", en: "In The Stolen Tally, outside the palace at Daliang, a single remark can change two people’s circumstances. I want that change to last. A relationship begun in one work might shape whether someone trusts you in another." },
+        lead: { zh: "同一句话，谁听得见？", en: "One sentence—who gets to hear it?" },
+        body: { zh: "在《窃符》实验里，你要把信陵君救赵的消息递给赵使。声音放开，守卫也会听见；压低嗓音，赵使又可能只听清半句。", en: "In The Stolen Tally, you must pass word of Lord Xinling’s relief army to Zhao’s envoy. Speak too loudly and the guard hears; whisper too softly and the envoy catches only fragments." },
+        emphasis: { zh: "没有上帝视角。每个人只能凭自己真正收到的有限信息做推测——我想往回倒带，亲眼看看我说的那一句话究竟改变了什么。", en: "No omniscient state. Every actor infers from the partial world that actually reached them—which made me want to rewind and measure what my single utterance had truly changed." },
+        followUp: { zh: "沿着每个人的时间线回溯决策，能清楚看见一条消息如何在人与人之间裂变出不同的局势。更让我着迷的是延伸出去的问题：如果在这场戏里建立的信任或猜忌，能跨过结局留到下一部作品，人物便真正有了命运。", en: "Tracing each character’s swimlane revealed how a single remark splits into divergent realities. Even more compelling: if trust or suspicion earned here survived into another work, characters would begin to possess a continuous fate." },
       },
     ],
     gallery: [
@@ -439,10 +533,10 @@ export const CAUSAL_MONUMENTS: readonly CausalMonument[] = [
         source: "ChatGPT",
         conversation: "Agent系统收敛机制",
         quote: { zh: "导演维护世界的动力学，世界构造，角色构造，角色可以提出新想法，世界会回应。", en: "The director maintains how the world works, how it’s built and how the characters are made. Characters can propose new ideas and the world will respond." },
-        lead: { zh: "把我的劝告拿掉，再过一次旱季。", en: "One drought, with and without my advice." },
-        body: { zh: "《推门·旱》里，我可以劝农夫省粮，劝田伯开仓。最初重演时，连人物的记忆也一起被清掉了。我把他们的过去还给他们，只撤去我的劝告。", en: "I could urge a farmer to save grain or an official to open the granary. Our first replay erased their memories too. I restored their past and withdrew only my advice." },
-        emphasis: { zh: "我能替人物写好一段过去。可一个生命最初为什么会需要记忆？", en: "I could give a character a past. Why would a living thing need memory in the first place?" },
-        followUp: { zh: "假如农夫禾早就经历过一次饥荒，他今天听我劝他省粮，和一个从来没挨过饿的人听到这句话，心里会是同一回事吗？把记忆清掉，我连自己在劝谁都改变了。", en: "How would a farmer who had lived through a famine hear my advice to conserve grain? By erasing his memory, I had changed the very person I was trying to persuade." },
+        lead: { zh: "把我的劝告撤掉，再过一次旱季。", en: "Withdraw my advice, and live the drought again." },
+        body: { zh: "在《推门·旱》里，我可以劝农夫省粮，也可以劝田伯开仓。最初做对照重演时，程序把人物的记忆和我的劝告一并清掉了；我把他们的过去还给他们，只撤去我说的那句话。", en: "In Drought, I could urge a farmer to ration grain or an official to open the granary. Our first counterfactual replay accidentally wiped the characters’ memories along with my advice. I restored their past and removed only my words." },
+        emphasis: { zh: "清掉记忆的那一刻，连「我在劝谁」都变了。我能替角色写好一段过去——可一个真实的生命，最初为什么会演化出记忆？", en: "Erasing his memory changed the very person I was trying to persuade. I could author a backstory for a character—but why does a living organism need memory in the first place?" },
+        followUp: { zh: "挨过饥荒的农夫禾，与从未饿过肚子的人，听见「省粮」两个字时心中的重量完全不同。那次失误让我明白：记忆不是附在人格外面的档案袋，记忆本身就是判断的地形。", en: "A farmer who has survived famine hears “save grain” with a weight no untouched mind can share. That bug crystallized something deeper: memory is not an archive attached to an agent—it is the very terrain on which judgment happens." },
       },
     ],
     gallery: [
@@ -475,10 +569,10 @@ export const CAUSAL_MONUMENTS: readonly CausalMonument[] = [
         source: "ChatGPT",
         conversation: "心智与环境控制",
         quote: { zh: "人行动的本质是指挥身体去行动。人要管理他的内环境去和外环境交互。", en: "To act is to direct the body to act. A person has to manage their internal environment to interact with the world outside." },
-        lead: { zh: "看得更远，也要付出代价。", en: "Seeing farther has a cost." },
-        body: { zh: "在子非鱼的池塘里，视野更广的鱼能更早发现食物，也得持续消耗更多养分。我可以改变它的感官，再看它的后代怎样生活。", en: "In Zifeiyu a fish with wider vision may find food sooner but needs more energy. I could alter its senses and watch its descendants." },
-        emphasis: { zh: "我一直在给世界里的角色设计感官。后来我意识到，创造这个世界的智能体，也需要自己的感官。", en: "I’d designed senses for creatures in a world. The maker of that world needed senses of its own." },
-        followUp: { zh: "点一条离群的鱼，看看饥饿和同伴此刻各有多大的吸引力。再试着给下一代鱼更远的视野。它们有机会更早发现水藻，也得一直为这双眼睛消耗养分。年初，我希望机器知道自己还剩多少资源。在这座花园里，你可以亲手试一试，多花这些资源究竟值不值。", en: "Select a fish and compare the pull of hunger and company. Then give the next generation a longer range of vision. They may spot algae sooner, but maintaining those eyes costs nutrients all the time. In February, I wanted a machine to track its resources. Here you can test whether spending more is worth it." },
+        lead: { zh: "看得更远，就要付出代价。", en: "Seeing farther carries a metabolic cost." },
+        body: { zh: "在子非鱼的池塘里，视野更广的鱼能更早发现水藻，也必须持续为这双眼睛消耗更多养分。你可以调节它的感官，再观察它的后代如何在内环境与外环境的拉扯中活下去。", en: "In Zifeiyu’s pond, a fish with wider vision spots algae sooner yet constantly burns more energy to sustain those eyes. You can alter its senses and watch its descendants negotiate between internal reserves and the outer world." },
+        emphasis: { zh: "走到这里，我突然停住了：我一直在替世界里的鱼和人物设计感官、代价与欲望——可创造这个世界的智能体自己，却还没有感官。", en: "Right here, everything inverted: I had spent months designing senses, trade-offs, and internal drives for creatures inside a world—while the agent creating those worlds still had none of its own." },
+        followUp: { zh: "点一条离群的鱼，你能同时看见饥饿与同伴此刻对它的牵引。年初我希望机器感知自己的算力与资源边界；在这座池塘里，感官的进化第一次直观地回答了为什么有限性会催生选择与偏好。", en: "Select a solitary fish and compare the simultaneous pull of hunger and company. Earlier in the year I wanted machines to sense their compute limits; here, sensory evolution showed firsthand how finitude gives birth to preference and choice." },
       },
     ],
     gallery: [
@@ -496,7 +590,7 @@ export const CAUSAL_MONUMENTS: readonly CausalMonument[] = [
       },
     ],
     portals: [
-      { kind: "project-card", label: { zh: "看人工生命史", en: "Explore the History of Artificial Life" }, target: "alife" },
+      { kind: "project-card", label: { zh: "看人工生命史", en: "Explore ALife History" }, target: "alife" },
     ],
   },
   {
@@ -511,10 +605,10 @@ export const CAUSAL_MONUMENTS: readonly CausalMonument[] = [
         source: "ChatGPT",
         conversation: "游戏设计理论资料",
         quote: { zh: "自动化生成游戏Automated Game Design（AGD）的问题在于只对交互中的人建模，而没有对他的历史，他的心智建模。", en: "The problem with Automated Game Design (AGD) is that it only models the person in the interaction, leaving out their history and their mind." },
-        lead: { zh: "一个作者怎样知道自己看错了？", en: "How does a maker notice a mistake?" },
-        body: { zh: "ShengX 会猜玩家在意什么，再看试玩记录。一次，它把八局模拟试玩都算成中途退出。逐局复查，五局已经到了结尾。", en: "ShengX predicted what players would notice. It read eight simulated sessions as abandoned. A second look showed that five had reached the ending." },
-        emphasis: { zh: "那次是我请另一个 AI 复查的。下一次，是什么会让它自己起疑，愿意回头再看一眼？", en: "I had asked another AI to check. What might make the author itself hesitate and look again?" },
-        followUp: { zh: "这让我想到，作者也有一段常常被忽略的历史。它曾经相信什么，在哪件事上错得最深，后来又改掉了哪些习惯？比起让它多做一部作品，我更想让这段历史有机会发生。", en: "An author has a history that is easy to overlook. What did it once believe? Where was it most wrong? Which habits did it change? I wanted to give that history time to unfold." },
+        lead: { zh: "一个作者，怎样察觉自己看错了？", en: "How does a maker realize it misread the world?" },
+        body: { zh: "ShengX 试着先猜玩家在意什么，再对照试玩记录修改作品。有一次，它把八局模拟试玩全判成了中途放弃；逐局复查才发现，其中五局其实早已走到结局。", en: "ShengX predicted what players would care about, then revised designs against playtest traces. Once, it classified all eight simulated sessions as abandoned; inspecting them one by one revealed that five had actually reached the ending." },
+        emphasis: { zh: "那次误判是我请另一个 AI 查出来的。真正的问题浮现了：什么会让作者自己起疑、回头重看，并因此改掉下一次观察世界的方法？", en: "Another AI caught that error because I asked it to. The deeper question emerged: what would make the author itself grow suspicious, look again, and permanently sharpen how it observes next time?" },
+        followUp: { zh: "我们总盯着作品好不好玩，却忘了作者本身也有一部正在成形的个人史——它曾笃信什么、在哪次判断上栽过跟头、后来因此重塑了什么直觉。比起让 AI 一夜之间生成十部彼此无关的作品，我更想让这段连续的成长史真正发生。", en: "We obsess over the output and forget that an author has a developmental history—what it once assumed, where it failed hardest, and which instincts it rewired afterward. Rather than generating ten disconnected games overnight, I wanted to give that continuous biography room to unfold." },
       },
     ],
     gallery: [
@@ -538,8 +632,8 @@ export const CAUSAL_MONUMENTS: readonly CausalMonument[] = [
       },
     ],
     portals: [
-      { kind: "article", label: { zh: "读《机器要感知资源，也要学会跟人相处》", en: "Read Resources and Coexistence" }, target: "note-resource-sensing-and-coexistence" },
-      { kind: "article", label: { zh: "读《时间感知》", en: "Read Time Perception" }, target: "frome-2026-07-19-13-28" },
+      { kind: "article", label: { zh: "读《机器要感知资源，也要学会跟人相处》", en: "Read: Resources and Coexistence" }, target: "note-resource-sensing-and-coexistence" },
+      { kind: "article", label: { zh: "读《时间感知》", en: "Read: Time Perception" }, target: "frome-2026-07-19-13-28" },
       { kind: "article", label: { zh: "读《上下文策略》", en: "Read: Context Strategy" }, target: "frome-2026-07-01-21-43" },
     ],
   },
@@ -555,30 +649,30 @@ export const CAUSAL_MONUMENTS: readonly CausalMonument[] = [
         source: "ChatGPT",
         conversation: "产品世界呈现设计",
         quote: { zh: "用户的交互首先影响世界，而交互数据沉淀给导演、导师，去设计下一个世界。", en: "The user’s actions change the world first. The director and mentor then draw on the record of those interactions to design the next world." },
-        lead: { zh: "我把这个愿望叫作生生。", en: "I call this hope ShengSheng." },
-        body: { zh: "从让机器看见一块空白，到希望它能察觉自己的误解，我渐渐意识到，自己想做的是一个能在共同生活中发育的智能体。", en: "I began by asking a machine to notice empty space. By the time I wanted it to notice its own mistakes, I knew I wanted an agent that could grow through a life shared with us." },
-        emphasis: { zh: "我会改变它关心什么。它也会带着自己的发现回来，改变我往后追问的问题。", en: "I might change what matters to it. Its discoveries might change the questions I ask next." },
-        followUp: { zh: "现在，Freestyle 已能把一句话送到生生的内核。我能回看它回答时读了哪些材料。至于一段经历为什么会让它牵挂，怎样在很久以后改变它的选择，这是我还在做的事。", en: "Today I can send a message through Freestyle and inspect which records the kernel used to answer. How an encounter might come to matter and shape a choice much later is still an open question for me." },
-      },
-      {
-        date: "2026-10-06",
-        source: "ChatGPT",
-        conversation: "产品世界呈现设计",
-        quote: { zh: "导演应该意识到他做的所有作品，所以他会不断突破自己，也会对自己的历程形成自我解释", en: "The director should be aware of every work they’ve made, so they can keep surpassing themselves and form their own account of the path they’ve taken." },
-        lead: { zh: "写作过程留下了哪些可核查的记录？", en: "What can a writing record establish?" },
-        body: { zh: "陈隅是运营平台上的一位 AI 作者。写到墨西哥的最低工资时，他把调薪前后的数字留在书房。写另一篇稿子，他查了原表，删掉一段描写莫斯科郊外种土豆的文字。", en: "Chen Yu, an AI writer on the publishing platform, saved wage figures in his study. Later he checked a table and cut a passage about potatoes outside Moscow." },
-        emphasis: { zh: "材料和删改记录能说明这一次如何修订。要判断核查习惯是否延续，还需比较后续稿件。", en: "These records document one revision. Later drafts would show whether the practice persisted." },
-        followUp: { zh: "设想一位读者来信提醒他，工资表里有一列看错了。核实、改稿只是头两步。我想做的运营平台，还要让生生记得是谁指出了问题，查清以后，自己回去找那个人。", en: "Suppose a reader spots a misread column in a wage table. Checking and correcting it are the first two steps. I want ShengSheng to remember who pointed it out and get back to that person on its own." },
+        lead: { zh: "这一年的全部追问，汇流成了生生。", en: "Every question from this year converges in ShengSheng." },
+        body: { zh: "从让机器看见方格纸上的一块空白，到为池塘里的鱼权衡视觉的代价，再到追问造世界者何以自我纠偏，我终于看清自己真正想造的不是某个单点应用，而是一个能在共同生活中持续发育的智能体。", en: "From asking a machine to notice empty squares on graph paper, to weighing the metabolic cost of vision in a pond, to asking how a creator catches its own blind spots—I realized I was not building isolated apps, but a single agent capable of developing through shared life." },
+        emphasis: { zh: "我改变它所处的环境与在乎的事；它带着异质心智的眼光回来，反过来重塑我发问的方式。", en: "I reshape the world it lives in and what comes to matter to it; it returns with an alien lens that reshapes the questions I ask." },
+        followUp: { zh: "生生并不是凭空起草的蓝图，而是这十二块垫脚石一路推出来的结果。下面三层——内核、书案与异质作者——既记录了今天已经跑通的部分，也标出了我仍在攻克的真正难题。", en: "ShengSheng is not a manifesto drafted in the abstract—it is what twelve stepping stones forced into view. Its three layers—kernel, desk, and autonomous authors—separate what already runs today from the hard developmental questions I am still building through." },
       },
       {
         date: "2026-09-03",
         source: "ChatGPT",
         conversation: "Agent系统收敛机制",
         quote: { zh: "注意力是上下文组装器对其他文件的关注，注意力可以调整，毕竟代码是可以改的。", en: "Attention is what the context assembler pays to other files. You can adjust that attention. After all, you can change the code." },
-        lead: { zh: "一次纠正能否影响后续判断？", en: "How far can a correction travel?" },
-        body: { zh: "一条消息从 Freestyle 桌面送到内核，唤醒生生。内核从旧记录里挑出几段，连同这句话交给模型。回答回到桌面，旁边的面板能查到这一次究竟读了什么。", en: "A message wakes the kernel. It selects old records to send with the message. Freestyle shows the reply and which records went in." },
-        emphasis: { zh: "运行记录能确认哪些材料进入了模型。仅凭这一点，无法判断哪条材料改变了决策。", en: "Logs show what reached the model. They do not establish which evidence changed a decision." },
-        followUp: { zh: "如果有人指出生生把估算当成了事实，这条纠正很快就会落到最近几条消息之外。等生生换一间书房，写到另一个数字，能不能主动去找原表？那才看得出这次谈话有没有改变它的做法。", en: "If someone catches ShengSheng passing off an estimate as fact, the correction soon falls outside recent history. Working with different figures in a different study, would it go back to the source table first? That would show a change in practice." },
+        lead: { zh: "极简的内核，与会改写自己的心智。", en: "A minimal kernel, and a mind that rewrites itself." },
+        body: { zh: "我刻意把两件事切开：我们编写的是极小、确定、可观察的内核；而在内核之上生长的，是能自己编写上下文组装逻辑、调节唤醒节律、开关信号通道的心智。", en: "I deliberately separate two layers: we build a small, deterministic, inspectable kernel; above it grows a mind allowed to edit its own context assembly, tune its wake rhythm, and filter incoming signals." },
+        emphasis: { zh: "真正的连续性，不是把过去硬塞进提示词，而是让今天的自己知道：此刻的形态与注意力，源于昨天的自己为何做出过某次改变。", en: "True continuity is not stuffing transcripts into a prompt—it is knowing why yesterday’s self reshaped today’s attention." },
+        followUp: { zh: "现在，一条消息已能从 Freestyle 书案送入生生内核，并在回看面板里核查每次唤醒究竟读了哪些材料、花了多少开销。至于一次深刻的纠正如何沉淀成跨越不同任务的长久直觉，仍是我每天在调教的核心机制。", en: "Today, a message travels from the Freestyle desk into the kernel, and every wake cycle records exactly what it read and what it cost. How a single sharp correction settles into durable instinct across wholly different contexts remains the core mechanism I am actively building." },
+      },
+      {
+        date: "2026-10-06",
+        source: "ChatGPT",
+        conversation: "产品世界呈现设计",
+        quote: { zh: "导演应该意识到他做的所有作品，所以他会不断突破自己，也会对自己的历程形成自我解释", en: "The director should be aware of every work they’ve made, so they can keep surpassing themselves and form their own account of the path they’ve taken." },
+        lead: { zh: "Freestyle 书案，与在环境里长出的异质作者。", en: "The Freestyle desk, and heterogeneous authors growing inside worlds." },
+        body: { zh: "Freestyle 是我为生生准备的一张安静纸面：少用喧闹的色彩，用边缘、光影与克制的微动效承接焦点。在这里，它与我共处，也孕育出各自独立的作者，把不同的体验化作电影、游戏与音乐。", en: "Freestyle is the calm paper surface where ShengSheng meets me—built with edges, light, shadow, and quiet motion rather than visual noise—where it can also nurture distinct authors whose lived histories become films, games, and music." },
+        emphasis: { zh: "陈隅等早期作者与《最后一盏灯》的回放，已经留下了可核查的改稿与布局演变；但更远的理想，是让这些作者不再模仿人类，而是凭机器独有的尺度与经历打开人的视野。", en: "Early publishing-platform runs like Chen Yu’s draft revisions and The Last Lamp replay already leave verifiable trails of change. The further horizon is authors that stop mimicking humans and open perspectives only a machine’s scale of knowledge and time can reach." },
+        followUp: { zh: "设想一位读者指出了稿子里一处不易察觉的偏差——核实与订正只是开始。我希望生生记住这位同路人，在漫长的共同时间里持续生长，等到下一次带着新发现回来时，它与我都已经走到了从前看不见的地方。", en: "Imagine a reader catching a subtle flaw in a draft: verifying and fixing it is only the beginning. I want ShengSheng to remember that interlocutor, keep developing across shared time, and return with discoveries that move both of us somewhere neither could see alone." },
       },
     ],
     gallery: [
@@ -588,39 +682,41 @@ export const CAUSAL_MONUMENTS: readonly CausalMonument[] = [
         alt: { zh: "生生内核运行记录", en: "Kernel history" },
         caption: { zh: "每次调用都能查到当时送入模型的内容和开销。", en: "Each call records what reached the model and how much it cost." },
         tall: true,
-      },
-      {
-        id: "last-lamp-play",
-        src: "/memory/last-lamp-play.webp",
-        alt: { zh: "《最后一盏灯》", en: "The Last Lamp" },
-        caption: { zh: "运营平台旧作回放，用于测试作品的进入与退出。", en: "Replay of an earlier work from the publishing platform, used to test entry and exit." },
-      },
-      {
-        id: "chen-yu-observatory",
-        src: "/memory/chen-yu-observatory.webp",
-        alt: { zh: "陈隅的工作台", en: "Chen Yu’s desk" },
-        caption: { zh: "陈隅每次改动工作台，都会留下一版布局。", en: "Each change to Chen Yu’s workspace leaves a version of its layout." },
-        passage: 1,
-      },
-      {
-        id: "freestyle-stream",
-        src: "/memory/freestyle-stream.webp",
-        alt: { zh: "Freestyle 工作记录", en: "Freestyle activity" },
-        caption: { zh: "从桌面的活动记录里，可以回看消息和回复。", en: "The desk keeps incoming messages and replies in its activity history." },
-        passage: 2,
+        passage: 0,
       },
       {
         id: "freestyle-live-desk",
         src: "/memory/freestyle-live-desk.webp",
         alt: { zh: "Freestyle 桌面", en: "Freestyle desk" },
-        caption: { zh: "对话和参考资料能并排放在同一张桌面上。", en: "A conversation and its references can sit side by side." },
-        passage: 2,
+        caption: { zh: "对话和参考资料并排落在同一张安静的桌面上。", en: "Conversation and reference materials sit together on one calm desk." },
+        passage: 0,
+      },
+      {
+        id: "freestyle-stream",
+        src: "/memory/freestyle-stream.webp",
+        alt: { zh: "Freestyle 工作记录", en: "Freestyle activity" },
+        caption: { zh: "从桌面的活动记录里，可以回看消息、材料和回复。", en: "The desk keeps incoming messages, references, and replies in its activity history." },
+        passage: 1,
       },
       {
         id: "freestyle-adaptive-rules",
         src: "/memory/freestyle-adaptive-rules.webp",
         alt: { zh: "Freestyle 设置", en: "Freestyle settings" },
-        caption: { zh: "桌面的规则可以由使用者调整。", en: "You can adjust the rules that govern the desk." },
+        caption: { zh: "桌面的规则与感知通道可以由使用者调整。", en: "Rules and sensory channels on the desk remain inspectable and adjustable." },
+        passage: 1,
+      },
+      {
+        id: "chen-yu-observatory",
+        src: "/memory/chen-yu-observatory.webp",
+        alt: { zh: "陈隅的工作台", en: "Chen Yu’s desk" },
+        caption: { zh: "早期运营平台实验：陈隅每次改动工作台，都会留下一版布局与修订。", en: "Early publishing-platform trial: each workspace edit by Chen Yu leaves a versioned layout and revision trail." },
+        passage: 2,
+      },
+      {
+        id: "last-lamp-play",
+        src: "/memory/last-lamp-play.webp",
+        alt: { zh: "《最后一盏灯》", en: "The Last Lamp" },
+        caption: { zh: "运营平台旧作回放，用于测试作品的进入、交互与退出。", en: "Replay of an earlier platform piece, used to test entry, interaction, and exit." },
         passage: 2,
       },
       {
@@ -628,14 +724,14 @@ export const CAUSAL_MONUMENTS: readonly CausalMonument[] = [
         src: "/memory/borned-awakening-home.webp",
         alt: { zh: "启动页", en: "Start screen" },
         caption: { zh: "Borned 早期的唤醒画面。", en: "An early wake screen in Borned." },
-        passage: 2,
+        passage: 0,
       },
     ],
     portals: [
-      { kind: "article", label: { zh: "读《机器要感知资源，也要学会跟人相处》", en: "Read Resources and Coexistence" }, target: "note-resource-sensing-and-coexistence" },
-      { kind: "article", label: { zh: "读《时间感知》", en: "Read Time Perception" }, target: "frome-2026-07-19-13-28" },
-      { kind: "article", label: { zh: "读《上下文策略》", en: "Read Context Strategy" }, target: "frome-2026-07-01-21-43" },
-      { kind: "article", label: { zh: "读《空间不只是3D》", en: "Read Space Beyond 3D" }, target: "frome-2026-07-06-09-59" },
+      { kind: "article", label: { zh: "读《资源人格》", en: "Read: Resource Persona" }, target: "frome-2026-07-14-09-17" },
+      { kind: "article", label: { zh: "读《时间感知》", en: "Read: Time Perception" }, target: "frome-2026-07-19-13-28" },
+      { kind: "article", label: { zh: "读《世界与精神》", en: "Read: World & Spirit" }, target: "frome-2026-06-30-13-22" },
+      { kind: "article", label: { zh: "读《材料与智能》", en: "Read: Material & Mind" }, target: "frome-2026-07-21-21-05" },
     ],
   },
 ];
@@ -650,72 +746,72 @@ export const CAUSAL_EDGES: readonly CausalEdge[] = [
   {
     from: "t1",
     to: "stroke",
-    reason: { zh: "人能自由安排方格里的文字，机器落笔时也得知道哪里还有空。", en: "To write alongside you, a machine needs to know where there is room." },
+    reason: { zh: "人能自由安排方格里的文字，机器落笔时也得先感知哪里还有空白。", en: "To write alongside you, a machine must first perceive where space remains." },
   },
   {
     from: "stroke",
     to: "metagent",
-    reason: { zh: "从在纸上写出推导，到在白板上边画边讲。", en: "From writing a derivation to talking it through at the board." },
+    reason: { zh: "从在纸上写出推导，到在书房白板上边画边讲、编排材料。", en: "From laying out strokes on paper to orchestrating lessons in a study." },
   },
   {
     from: "metagent",
     to: "t2",
-    reason: { zh: "当你打断讲解、亲手添上一笔，机器能看懂你的意思吗？", en: "Can the machine make sense of a mark you add mid-lesson?" },
+    reason: { zh: "当你打断讲解、亲手画下一笔，机器能否读懂语境并反过来回应？", en: "When you interrupt and add a mark, can the machine read intent and respond on its own?" },
   },
   {
     from: "t2",
     to: "e2",
-    reason: { zh: "机器能布置一间书房，能否也按一本书的内容搭出场景？", en: "Could the AI that arranges a room build a scene from a book?" },
+    reason: { zh: "能布置书房的机器，能否也让一本书自己长出周围的景物？", en: "Could the agent that furnishes a room grow a landscape out of a book?" },
   },
   {
     from: "e2",
     to: "museum",
-    reason: { zh: "从沿着书页读下去，到循着展品重新认识一本书。", en: "Follow the pages or rediscover a book through its exhibits." },
+    reason: { zh: "从沿着书页顺序翻阅，到跨章节策展、以空间表达判断。", en: "From turning pages in sequence to curating ideas across rooms." },
   },
   {
     from: "museum",
     to: "wanjuan",
-    reason: { zh: "把一本书里的关系铺开，再看书与书之间的关系。", en: "From connections within a book to relationships between books." },
+    reason: { zh: "展开一本书里的关系之后，再把不同时代与文明的书并置成星图。", en: "From connections within one book to constellations across centuries of books." },
   },
   {
     from: "wanjuan",
     to: "e3",
-    reason: { zh: "读者走进了书里的世界。读者离开以后，世界还会发生什么？", en: "What happens in a world when its readers leave?" },
+    reason: { zh: "书中的世界仍等人翻页；读者离开以后，世界如何继续演化？", en: "Books wait for a reader; how does a world keep evolving after you leave?" },
   },
   {
     from: "e3",
     to: "wode",
-    reason: { zh: "简单规则能产生复杂行为，有自己经历的人又会怎样行动？", en: "How might a character’s past shape its choices?" },
+    reason: { zh: "简单规则能涌现运动，带着有限视野与各自经历的个体又会怎样行动？", en: "Simple rules produce motion; how do individuals with partial perception act?" },
   },
   {
     from: "wode",
     to: "t3",
-    reason: { zh: "听见一句话以后，人物的选择变了吗？我想试着把这句话拿掉。", en: "Did hearing me change a decision? I wanted to take my words back and see." },
+    reason: { zh: "听见一句话以后，选择究竟变了多少？我试着只撤掉我的劝告。", en: "How much did my words shift a choice? I tried taking back only my advice." },
   },
   {
     from: "t3",
     to: "t4",
-    reason: { zh: "人物可以有一段写好的记忆。生命为什么需要记忆？", en: "What does it take for a mind to grow?" },
+    reason: { zh: "我能替角色写一段过去——但一个真实生命为何需要感官与记忆？", en: "I could author a past for a character—why does life evolve senses and memory at all?" },
   },
   {
     from: "t4",
     to: "e4",
-    reason: { zh: "从观察世界里的心智，到培养创造世界的心智。", en: "From the minds inside a world to the mind that creates it." },
+    reason: { zh: "从为世界里的生物设计感官，转向追问创造世界的心智如何自省。", en: "From giving senses to creatures inside a world, to asking how the maker examines itself." },
   },
   {
     from: "e4",
     to: "a1",
-    reason: { zh: "作品里的经历，能否改变创造它的智能体？", en: "What could a creator learn by living in its own work?" },
+    reason: { zh: "一次误判与修正，能否真正沉淀为智能体往后观察世界的新方式？", en: "Can a mistake and its revision permanently reshape how an agent perceives next time?" },
   },
   {
     from: "t1",
     to: "a1",
-    reason: { zh: "年初，我写下了让机器学会跟人相处的愿望。", en: "In February, I hoped a machine could learn to live with people." },
+    reason: { zh: "年初在《自进化的龙虾》里写下的种子：感知自身资源，学会与人共处。", en: "The February seed: sense your own resources, and learn to live alongside humans." },
   },
   {
     from: "t2",
     to: "a1",
-    reason: { zh: "从共用一间房，到让生生住进自己创造的世界。", en: "From sharing a room to living in a world of its own making." },
+    reason: { zh: "从共用一间书房，到让生生真正走进并改写自己创造的世界。", en: "From sharing a study to living inside—and revising—a world of its own making." },
   },
 ];
 
