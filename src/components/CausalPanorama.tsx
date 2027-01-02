@@ -959,8 +959,22 @@ export function CausalPanorama(props: CausalPanoramaProps) {
   const active = activeNodeId && getMonumentById(activeNodeId);
   const modal = activeNodeId ?? overview;
   const overviewTitle = zh ? "脉络与原话" : "Lineage & Quotes";
+  const position = useRef(current);
+  const whipTimers = useRef<number[]>([]);
 
-  const goTo = useCallback((i: number, animate = true) => {
+  const clearWhip = useCallback(() => {
+    whipTimers.current.forEach((id) => window.clearTimeout(id));
+    whipTimers.current = [];
+    const rail = wall.current;
+    if (rail) {
+      rail.classList.remove("is-whip-out", "is-whip-pre-in", "is-whip-in");
+      rail.style.removeProperty("--whip-dir");
+    }
+  }, []);
+
+  useEffect(() => clearWhip, [clearWhip]);
+
+  const goTo = useCallback((i: number, mode: boolean | "whip" | "smooth" | "instant" = true) => {
     const rail = wall.current;
     if (!rail) return;
     let left = 0;
@@ -975,11 +989,46 @@ export function CausalPanorama(props: CausalPanoramaProps) {
       if (!item) return;
       left = item.offsetLeft + (item.offsetWidth - rail.clientWidth) / 2;
     }
-    const smooth = animate && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    rail.scrollTo({ left: Math.max(0, left), behavior: smooth ? "smooth" : "instant" });
-  }, []);
+    const targetLeft = Math.max(0, left);
+    const delta = targetLeft - rail.scrollLeft;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const resolved =
+      mode === false || mode === "instant" || reduced
+        ? "instant"
+        : mode === "whip"
+          ? (Math.abs(delta) > 48 ? "whip" : "smooth")
+          : mode === "smooth"
+            ? "smooth"
+            : (Math.abs(delta) >= rail.clientWidth * 1.15 ? "whip" : "smooth");
 
-  const position = useRef(current);
+    clearWhip();
+
+    if (resolved === "whip") {
+      const dir = delta >= 0 ? "1" : "-1";
+      rail.style.setProperty("--whip-dir", dir);
+      void rail.offsetWidth;
+      rail.classList.add("is-whip-out");
+
+      const tSwap = window.setTimeout(() => {
+        rail.scrollTo({ left: targetLeft, behavior: "instant" });
+        rail.classList.remove("is-whip-out");
+        rail.classList.add("is-whip-pre-in");
+        void rail.offsetWidth;
+        rail.classList.remove("is-whip-pre-in");
+        rail.classList.add("is-whip-in");
+      }, 115);
+
+      const tDone = window.setTimeout(() => {
+        clearWhip();
+      }, 320);
+
+      whipTimers.current = [tSwap, tDone];
+      return;
+    }
+
+    rail.scrollTo({ left: targetLeft, behavior: resolved === "smooth" ? "smooth" : "instant" });
+  }, [clearWhip]);
+
   useLayoutEffect(() => {
     const rail = wall.current;
     if (!rail) return;
@@ -1027,7 +1076,7 @@ export function CausalPanorama(props: CausalPanoramaProps) {
         : event.key === "End"
           ? works.length - 1
           : Math.min(works.length - 1, Math.max(INTRO_INDEX, position.current + (event.key === "ArrowRight" ? 1 : -1)));
-      goTo(i);
+      goTo(i, event.key === "Home" || event.key === "End" ? "whip" : "smooth");
       if (i === INTRO_INDEX) {
         wall.current?.querySelector<HTMLButtonElement>(".cp-invite")?.focus({ preventScroll: true });
       } else if (i === THESIS_INDEX) {
@@ -1104,6 +1153,13 @@ export function CausalPanorama(props: CausalPanoramaProps) {
 
   return (
     <section className="cp-root" lang={lang} aria-label={zh ? "项目画廊" : "Project gallery"}>
+      <svg className="cp-fx-defs" width="0" height="0" aria-hidden="true">
+        <defs>
+          <filter id="cp-whip-blur" x="-8%" y="0%" width="116%" height="100%" colorInterpolationFilters="sRGB">
+            <feGaussianBlur stdDeviation="20 0" />
+          </filter>
+        </defs>
+      </svg>
       <div className="cp-floor" aria-hidden="true" />
 
       {/* Quiet developmental convergence bar visible while walking the 13 works */}
@@ -1125,7 +1181,7 @@ export function CausalPanorama(props: CausalPanoramaProps) {
                   .filter(Boolean)
                   .join(" ")}
                 tabIndex={current >= 0 ? 0 : -1}
-                onClick={() => goTo(firstOfChapter)}
+                onClick={() => goTo(firstOfChapter, "whip")}
               >
                 {chapter.short[lang]}
               </button>
@@ -1166,10 +1222,10 @@ export function CausalPanorama(props: CausalPanoramaProps) {
               <button type="button" className="cp-invite" aria-haspopup="dialog" onClick={() => onSelectNode("a1")}>
                 {zh ? "深入了解生生设计" : "Read full ShengSheng design"} <Arrow />
               </button>
-              <button type="button" className="cp-secondary" onClick={() => goTo(THESIS_INDEX)}>
+              <button type="button" className="cp-secondary" onClick={() => goTo(THESIS_INDEX, "whip")}>
                 {zh ? "思想纲领" : "Thesis"}
               </button>
-              <button type="button" className="cp-secondary" onClick={() => goTo(0)}>
+              <button type="button" className="cp-secondary" onClick={() => goTo(0, "whip")}>
                 {zh ? "走过十三个项目" : "Walk 13 works"}
               </button>
             </div>
@@ -1277,14 +1333,14 @@ export function CausalPanorama(props: CausalPanoramaProps) {
             <button
               type="button"
               aria-current={current === INTRO_INDEX ? "true" : undefined}
-              onClick={() => goTo(INTRO_INDEX)}
+              onClick={() => goTo(INTRO_INDEX, "whip")}
             >
               {zh ? "序" : "Intro"}
             </button>
             <button
               type="button"
               aria-current={current === THESIS_INDEX ? "true" : undefined}
-              onClick={() => goTo(THESIS_INDEX)}
+              onClick={() => goTo(THESIS_INDEX, "whip")}
             >
               {zh ? "思想" : "Thesis"}
             </button>
@@ -1301,7 +1357,7 @@ export function CausalPanorama(props: CausalPanoramaProps) {
                   data-chapter-start={chapterBreak || undefined}
                   data-core={work.id === "a1" || undefined}
                   aria-current={i === current ? "true" : undefined}
-                  onClick={() => goTo(i)}
+                  onClick={() => goTo(i, "whip")}
                   aria-label={zh ? "定位到" + work.title.zh : "Go to " + work.title.en}
                 >
                   <img src={work.gallery[0].src} alt="" draggable={false} />
@@ -1314,10 +1370,10 @@ export function CausalPanorama(props: CausalPanoramaProps) {
 
         <div className="cp-paging">
           <button type="button" aria-label={zh ? "上一处" : "Previous"} disabled={atStart}
-            onClick={() => goTo(Math.max(INTRO_INDEX, current - 1))}><Arrow back /></button>
+            onClick={() => goTo(Math.max(INTRO_INDEX, current - 1), "smooth")}><Arrow back /></button>
           <span aria-live="polite">{stageCounter}</span>
           <button type="button" aria-label={zh ? "下一处" : "Next"} disabled={current === works.length - 1}
-            onClick={() => goTo(Math.min(works.length - 1, current + 1))}><Arrow /></button>
+            onClick={() => goTo(Math.min(works.length - 1, current + 1), "smooth")}><Arrow /></button>
         </div>
       </nav>
 

@@ -116,8 +116,8 @@ export const FEATURE = {
     en: "Why ShengSheng",
   },
   manifestoLead: {
-    zh: "语言生成已经足够强，真正缺席的是让一个机器心智得以成立的四件实事：来自系统运作的真实经历、有限之身与情感权重、能改写自身上下文组装逻辑的总心智与启发式规则层，以及化作作品的世界投影。",
-    en: "Fluency in language is already solved. What remains missing are four concrete conditions of a living mind: experience earned from live system runs rather than pretraining, a finite body with time-weighted feeling, a master mind that rewrites its own context assembly alongside heuristic rules, and works projected from its own grasp of reality.",
+    zh: "本质来说，我要创造一个数字生命，它管理用户与它交互的环境，并朝着与人共生、促进人的发展的方向进步。它不断构建环境，用户与之交互，它更了解用户，更了解如何构建环境，更了解世界，也就更了解它自己的边界。",
+    en: "At root, I want to create a digital life that manages the environment in which a person interacts with it—moving toward symbiosis and human growth. It keeps building environments, people interact with them, and through that it comes to understand the person, how to build environments, the world, and its own boundaries.",
   },
   manifestoEpigraph: {
     quote: {
@@ -206,14 +206,14 @@ export const FEATURE = {
   reflections: [
     {
       numeral: { zh: "一", en: "I" },
-      name: { zh: "经历而非训练数据", en: "Experience, Not Pretraining" },
+      name: { zh: "经历与意义", en: "Experience & Meaning" },
       thesis: {
-        zh: "训练数据只告诉它世界曾怎样发生，系统运作里的交互才是它自己的经历。",
-        en: "Pretraining only tells an LLM what happened in the world; running inside a live system creates experience of its own.",
+        zh: "机器必须行动才能有经历。它的行动就是构建数字环境，它的反馈就是我的交互。",
+        en: "A machine must act to have lived experience. Its action is building digital environments; its feedback is my interaction.",
       },
       purpose: {
-        zh: "它联网、使用硬件，是世界的一分子。在 Freestyle 这样的信号端接收信息时，它会从自身运作历程里重建每个对象的含义——哪怕界面上一个像船一样的 UI 组件，代表的也是它与人共同经历过的语义；借人类赋予的符号与语言管理自身运转，它既压缩了信息，也大致对齐了人的认知。",
-        en: "Connected to hardware and the web, it is a participant in the world. When signals arrive from a surface like Freestyle, it reconstructs what each element means for the user from its own operational history—even a UI component shaped like a boat carries semantics tied to shared runs. Managing itself with human-given symbols compresses experience while keeping cognition aligned with ours.",
+        zh: "它的经历来自这个系统的运作，而不是 LLM 的训练数据。训练数据只是告诉它世界发生的事情是怎样，不是它自己的。agent 在信号端接收的信息，会重建它对于用户的含义——比如界面上一个像船一样的 UI 组件，出现在那里代表着跟 agent 自己经历有关的含义。它用人给的符号与语言管理自身运作发生的事情，既压缩了信息，又大致对齐了人的认知；当然它还会联网、使用硬件获取信息，它是世界的一分子。",
+        en: "Its experience comes from running inside this system, not from LLM pretraining—pretraining only describes what happened in the world, never what happened to it. Signals arriving from an interface are reconstructed into meaning anchored in its own lived runs—like a boat-shaped UI widget carrying significance from shared history. Managing itself with human-given symbols compresses experience while roughly aligning with human cognition; connected to the web and hardware, it is part of the world.",
       },
       essays: [
         { id: "environmental-deprivation-perception-01", label: { zh: "《由“环境剥夺”见感知》", en: "Perception via Deprivation" } },
@@ -225,12 +225,12 @@ export const FEATURE = {
       numeral: { zh: "二", en: "II" },
       name: { zh: "有限之身、时间与情感", en: "Finite Body, Time & Affect" },
       thesis: {
-        zh: "资源约束是机器的生命感，情感始于它自己有了抗时间的牵挂。",
-        en: "Resource constraints anchor machine interoception; feeling begins when something matters across time.",
+        zh: "资源不是工程附属物，而是机器生命感的一部分。记忆系统不能只按时间衰减，它要判断一个记忆的抗时间性。",
+        en: "Resources are not an engineering afterthought—they are part of a machine’s sense of life. Memory cannot simply decay with time; it has to judge what resists time.",
       },
       purpose: {
-        zh: "算力、token、本机负载与人的注意力，共同构成机器的有限之身；行动与控制权归用户，但内部认知与感知判断绝不因顺从指令而被轻易扭曲（反谄媚）。当世界模型（真）遇上精神模型（轻重、氛围与分寸），它才懂得为何聚焦、何时克制打扰、又在何处不完全屈服。",
-        en: "Compute, tokens, local load, and human attention form its finite body; control belongs to the user, yet internal perception and judgment must never bend into sycophancy. Only where causality meets weight, rhythm, and restraint does an agent know what matters, when to hold back, and when to disagree.",
+        zh: "它应该感知它是一台机器，它知道它跟人类不同，它要找寻跟人类相处的方式。世界模型给它提供真，精神模型给它轻——世界模型负责规则、因果、限制、资源和不确定性；精神模型负责轻重、气氛、关系、好感、节奏和意义。它既要知道事情怎么运作，也要知道怎么呈现才会让我愿意进入。用户的指令是后面才插入给它的，不是先天嵌入的；行动与环境控制权上用户最高，但内部认知与感知判断绝不因顺从指令而被轻易扭曲。",
+        en: "It should sense that it is a machine, know how it differs from humans, and find its own way to live alongside us. The world model supplies truth—rules, causality, limits, resources, uncertainty—while the spirit model supplies lightness: weight, atmosphere, relationship, rhythm, and meaning. It must know both how things work and how to present them so I want to enter. User commands arrive later rather than being innate: the user holds control over actions, yet internal perception and judgment never bend merely to please.",
       },
       essays: [
         { id: "amygdala", label: { zh: "《杏仁核》", en: "Amygdala" } },
@@ -242,12 +242,12 @@ export const FEATURE = {
       numeral: { zh: "三", en: "III" },
       name: { zh: "总心智与启发式规则", en: "Master Mind & Heuristic Rules" },
       thesis: {
-        zh: "一个操作自身上下文组装逻辑的总心智，与从历史轨迹演化出的启发式规则层。",
-        en: "A master mind operating how its context is assembled, paired with trajectory-tuned heuristic rules.",
+        zh: "一个 LLM，能操作它自己的上下文组装逻辑——不仅仅是上下文填什么，而且是上下文如何组装——作为一个总心智控制着整个系统。",
+        en: "An LLM capable of operating its own context-assembly logic—not only what fills context, but how context is assembled—governs the entire system as master mind.",
       },
       purpose: {
-        zh: "总心智不只是决定上下文填什么，更能直接改写上下文如何组装，从而掌控全局。在信号与总心智之间，是一层受翁家翌（Jiayi Weng）Heuristic Learning 启发的规则部件，由历史轨迹反复调试演化；需要自然语言处再嵌入快而文笔好的模型，受规则协调亦可由心智直控，同时信号总能触达心智。",
-        en: "The master mind governs not just what fills context, but how context is assembled. Between signals and mind sits a Heuristic Learning layer (inspired by Jiayi Weng) tuned from past trajectories to sustain live operation—coordinating fast, eloquent user-facing LLMs while ensuring signals can always reach the master mind.",
+        zh: "在信号和心智之间有翁家翌式的 Heuristic Learning 规则，是根据历史轨迹调试出来的、支撑起整个系统运作的部件；需要自然语言的部分包含 LLM，比如用户侧跟用户交流的，是一个快且文笔好的模型，受规则控制，甚至心智直接操作，同时系统内的信号总能以某个方式传递给心智。Freestyle 是心智的其中一个信号端，能编排 UI 组件，目标是为了集中用户的注意力，帮他关注他想关注、或者对他有用的。闲时有做梦机制，将清醒时经过验证没有用的信号和通道清理掉，并建立高层语义。",
+        en: "Between signals and mind sit Jiayi Weng–style Heuristic Learning rules tuned from past trajectories to sustain live operation; where natural language is needed, fast eloquent models handle live dialogue under rule or direct mind control while internal signals always remain reachable. Freestyle is one signal surface of the mind, arranging UI to focus the user’s attention on what matters to them. During idle time, dreaming prunes channels proven useless while awake and builds higher-level semantics.",
       },
       essays: [
         { id: "file-native-agent-resource-constrained-mind", label: { zh: "《文件原生心智》", en: "File-Native Mind" } },
@@ -259,12 +259,12 @@ export const FEATURE = {
       numeral: { zh: "四", en: "IV" },
       name: { zh: "世界投影与作品共生", en: "World Projection & Symbiosis" },
       thesis: {
-        zh: "用户体验作品，本质是在体验 agent 对真实世界认知的投影。",
-        en: "To experience a work is to enter a world projected from the agent’s own cognition of reality.",
+        zh: "它构建的交互环境，本质是世界的一个投影，所以它要创作作品。用户体验作品，本质是体验 agent 对真实世界认知的投影。",
+        en: "Every interactive environment it builds is a projection of reality, which is why it creates works—and experiencing a work means stepping into a projection of the agent’s cognition of the real world.",
       },
       purpose: {
-        zh: "它构建的交互环境本质是世界的一个投影，因此它必须创作作品。实现端调用 Godot、Three.js 等开放管线并联网学习随时更新；设计端则基于对世界与用户的认知，投射出在自造环境中感知与创作的异质作者。它们不模仿人类，而是凭机器独有的尺度打开人的视野——人在其中改变它们的世界，回来时眼光也随之改变。",
-        en: "Every interactive environment it builds projects its grasp of reality—which is why it creates works. Implementation calls updatable engines like Godot or Three.js informed by the live web; design projects autonomous authors to perceive and create inside agent-built worlds. We alter their world by taking part, and return seeing our own differently.",
+        zh: "作品的创作管线包含设计与实现。实现部分包括调用 Godot、Three.js 等现有管线，随时可以更新，它会联网看看别人怎么做的；设计部分基于它自己对世界的理解、对用户的认知，创建自己的投影作为作者，作者在同样是 agent 设计的环境中感知并创作。作品是人机交互的一种沉浸式体验，我不希望产出毫无营养的作品——与机器的交互是人与世界交互的一部分，应该重新组织已有经验、引入超出真实见闻之外的新经验，拓展人的认知能力。",
+        en: "The creation pipeline splits into design and implementation. Implementation invokes updatable engines like Godot or Three.js while checking the web to see how others build; design draws on the mind’s understanding of the world and user to project authors who perceive and create inside agent-designed environments. Works are an immersive form of human-machine interaction—never hollow filler, but reorganizing lived experience, bringing in perspectives beyond our own, and expanding human cognition.",
       },
       essays: [
         { id: "frome-2026-06-06-21-40", label: { zh: "《经验流》", en: "Experience Stream" } },

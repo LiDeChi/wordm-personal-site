@@ -95,6 +95,37 @@
 }
 .cp-wall::-webkit-scrollbar { display: none; }
 .cp-wall:active { cursor: grabbing; }
+.cp-fx-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.cp-wall.is-whip-out,
+.cp-wall.is-whip-pre-in,
+.cp-wall.is-whip-in {
+  will-change: transform, opacity, filter;
+  pointer-events: none;
+}
+.cp-wall.is-whip-out {
+  filter: url(#cp-whip-blur);
+  transform: translate3d(calc(var(--whip-dir, 1) * -48px), 0, 0) scaleX(1.032);
+  opacity: .5;
+  transition: transform 115ms cubic-bezier(.55, 0, 1, .6), opacity 115ms ease-in;
+}
+.cp-wall.is-whip-pre-in {
+  filter: url(#cp-whip-blur);
+  transform: translate3d(calc(var(--whip-dir, 1) * 48px), 0, 0) scaleX(1.032);
+  opacity: .5;
+  transition: none;
+}
+.cp-wall.is-whip-in {
+  filter: none;
+  transform: translate3d(0, 0, 0) scaleX(1);
+  opacity: 1;
+  transition: transform 205ms cubic-bezier(.16, 1, .3, 1), opacity 180ms ease-out;
+}
 .cp-root :is(p, h1, h2, h3, figure) { margin: 0; padding: 0; border: 0; text-align: left; }
 .cp-root h2::before { content: none; counter-increment: none; }
 .cp-root :where(button:not(.mf-lightbox-backdrop *)) {
