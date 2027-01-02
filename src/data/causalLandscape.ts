@@ -251,7 +251,7 @@ export const FEATURE = {
       },
       essays: [
         { id: "file-native-agent-resource-constrained-mind", label: { zh: "《文件原生心智》", en: "File-Native Mind" } },
-        { id: "luna-tts-revisable-agent", label: { zh: "《可反悔的智能》", en: "Revisable Agents" } },
+        { id: "machine-evolution-in-environment", label: { zh: "《机器的进化在环境》", en: "Machine Evolution in Environments" } },
         { id: "rsi", label: { zh: "《RSI：强到底是什么》", en: "What Is RSI?" } },
       ],
     },
@@ -571,8 +571,8 @@ export const CAUSAL_MONUMENTS: readonly CausalMonument[] = [
     ],
     portals: [
       { kind: "article", label: { zh: "读《空间会生长》", en: "Read: A Space That Grows" }, target: "frome-2026-06-10-20-40" },
-      { kind: "article", label: { zh: "读《机器回到世界里》", en: "Read: Returning to the World" }, target: "frome-2026-06-05-21-21" },
-      { kind: "article", label: { zh: "读《空间不只是3D》", en: "Read: Space Beyond 3D" }, target: "frome-2026-07-06-09-59" },
+      { kind: "article", label: { zh: "读《别做静态图》", en: "Read: Do Not Build Static Diagrams" }, target: "frome-2026-07-26-12-13" },
+      { kind: "article", label: { zh: "读《不要低劣科幻》", en: "Read: No Cheap Sci-Fi" }, target: "frome-2026-08-02-10-07" },
     ],
   },
   {
@@ -1186,10 +1186,11 @@ export const CAUSAL_MONUMENTS: readonly CausalMonument[] = [
     ],
     portals: [
       { kind: "article", label: { zh: "读《文件原生心智》", en: "Read: File-Native Mind" }, target: "file-native-agent-resource-constrained-mind" },
+      { kind: "article", label: { zh: "读《机器的进化在环境》", en: "Read: Machine Evolution in Environments" }, target: "machine-evolution-in-environment" },
       { kind: "article", label: { zh: "读《杏仁核》", en: "Read: Amygdala" }, target: "amygdala" },
       { kind: "article", label: { zh: "读《RSI：强到底是什么》", en: "Read: What Is RSI?" }, target: "rsi" },
       { kind: "article", label: { zh: "读《可反悔的智能》", en: "Read: Revisable Agents" }, target: "luna-tts-revisable-agent" },
-      { kind: "article", label: { zh: "读《世界与精神》", en: "Read: World & Spirit" }, target: "frome-2026-06-30-13-22" },
+      { kind: "article", label: { zh: "读《不要低劣科幻》", en: "Read: No Cheap Sci-Fi" }, target: "frome-2026-08-02-10-07" },
     ],
   },
 ];

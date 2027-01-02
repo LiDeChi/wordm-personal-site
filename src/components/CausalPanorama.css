@@ -1018,7 +1018,7 @@
 }
 .cp-dialog::backdrop { background: #15161280; }
 .cp-dialog:has(.mf-lightbox-backdrop) .cp-close { visibility: hidden; }
-.cp-dialog:has(.cp-routes) { width: min(780px, 92vw); }
+.cp-dialog:has(.cp-archive) { width: min(880px, 92vw); }
 .cp-panel { display: flex; flex-direction: column; max-height: 88dvh; }
 .cp-panel > header {
   display: flex;
@@ -1160,6 +1160,321 @@
   line-height: 1.78;
   color: var(--muted);
 }
+.cp-manifesto-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+}
+
+/* ---------- 3-Tab Archive Drawer (13 Works · Full Lineage · Selected Quotes) ---------- */
+.cp-archive {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1;
+}
+.cp-archive-tabs {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  gap: 6px 20px;
+  padding: 0 32px;
+  border-bottom: 1px solid var(--rule);
+  flex: none;
+}
+.cp-archive-tabs::-webkit-scrollbar { display: none; }
+.cp-archive-tabs button {
+  position: relative;
+  flex: none;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 13px 2px 12px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.cp-archive-tabs button span {
+  font: 500 11px/1 "JetBrains Mono", ui-monospace, monospace;
+  opacity: .72;
+}
+.cp-archive-tabs button[aria-selected="true"] {
+  color: var(--ink);
+}
+.cp-archive-tabs button[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: var(--accent);
+}
+.cp-archive-intro {
+  margin: 0 0 20px;
+  font-size: 14px;
+  line-height: 1.78;
+  color: var(--muted);
+}
+.cp-lineage, .cp-quotes-pane {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 24px 32px 34px;
+}
+.cp-lineage-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+.cp-lineage-stage {
+  padding-bottom: 22px;
+  border-bottom: 1px solid var(--rule);
+}
+.cp-lineage-stage:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+.cp-lineage-head {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.cp-lineage-idx {
+  flex: none;
+  font: 500 12px/1 "JetBrains Mono", ui-monospace, monospace;
+  color: var(--accent);
+}
+.cp-lineage-head small {
+  display: block;
+  font-size: 11.5px;
+  color: var(--muted);
+  letter-spacing: .04em;
+  font-variant-numeric: tabular-nums;
+}
+.cp-lineage-head h3 {
+  margin: 2px 0 0;
+  font: 500 17.5px/1.4 var(--display);
+  color: var(--ink);
+}
+.cp-lineage-dl {
+  margin: 0 0 12px 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.cp-lineage-dl dt {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.cp-lineage-dl dd {
+  margin: 2px 0 0;
+  font-size: 14px;
+  line-height: 1.76;
+  color: var(--ink);
+}
+.cp-lineage-dl .is-turn {
+  padding-left: 11px;
+  border-left: 2px solid color-mix(in srgb, var(--accent) 68%, transparent);
+}
+.cp-lineage-dl .is-turn dt {
+  color: var(--accent);
+}
+.cp-lineage-links {
+  margin-left: 26px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+}
+.cp-chip-btn {
+  padding: 3px 9px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--ink);
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--ink) 2%, transparent);
+}
+.cp-chip-btn.is-essay {
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 36%, transparent);
+}
+.cp-chip-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.cp-chip-muted {
+  padding: 3px 8px;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--muted);
+  background: color-mix(in srgb, var(--ink) 4%, transparent);
+  border-radius: 2px;
+}
+.cp-quote-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+.cp-quote-filters button {
+  padding: 5px 11px;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--muted);
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+}
+.cp-quote-filters button span {
+  font: 500 11px/1 "JetBrains Mono", ui-monospace, monospace;
+  opacity: .72;
+  margin-left: 3px;
+}
+.cp-quote-filters button[aria-pressed="true"] {
+  color: var(--paper);
+  background: var(--ink);
+  border-color: var(--ink);
+}
+.cp-quote-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.cp-quote-card {
+  padding: 15px 18px 14px;
+  border-left: 2.5px solid color-mix(in srgb, var(--accent) 62%, transparent);
+  background: color-mix(in srgb, var(--ink) 2.6%, transparent);
+}
+.cp-quote-card blockquote {
+  margin: 0;
+  font: 500 15.5px/1.75 var(--display);
+  color: var(--ink);
+}
+.cp-quote-note {
+  margin: 8px 0 0;
+  font-size: 13.2px;
+  line-height: 1.68;
+  color: var(--muted);
+}
+.cp-quote-foot {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid color-mix(in srgb, var(--rule) 65%, transparent);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  font-size: 12px;
+}
+.cp-quote-meta {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.cp-quote-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.cp-quote-actions button {
+  font-size: 12px;
+  color: var(--accent);
+}
+
+/* ---------- ShengSheng Convergence Hops & Systemic Lessons ---------- */
+.cp-hops, .cp-lessons {
+  margin: 1.9em 0 1.4em;
+  padding: 1.35em 0 1.2em;
+  border-top: 1px solid var(--rule);
+}
+.cp-story .cp-hops h3,
+.cp-story .cp-lessons h3 {
+  margin: 0 0 1em;
+  font: 600 1.14em/1.45 var(--display);
+  color: var(--ink);
+}
+.cp-hops-list, .cp-lessons-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.05em;
+}
+.cp-hop-item + .cp-hop-item,
+.cp-lesson-item + .cp-lesson-item {
+  padding-top: 1em;
+  border-top: 1px solid color-mix(in srgb, var(--rule) 70%, transparent);
+}
+.cp-hop-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin-bottom: .35em;
+}
+.cp-hop-head strong {
+  font: 600 14.8px/1.45 var(--display);
+  color: var(--ink);
+}
+.cp-hop-head span {
+  font: 500 11.5px/1.3 "JetBrains Mono", ui-monospace, monospace;
+  color: var(--accent);
+}
+.cp-hop-item p {
+  margin: .34em 0 0;
+  font-size: 13.8px;
+  line-height: 1.76;
+  color: var(--muted);
+}
+.cp-hop-item em {
+  font-style: normal;
+  font-weight: 600;
+  color: var(--ink);
+}
+.cp-hop-lesson {
+  padding-left: .8em;
+  border-left: 2px solid color-mix(in srgb, var(--accent) 65%, transparent);
+  color: var(--ink);
+}
+.cp-lesson-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.cp-lesson-head strong {
+  font: 600 14.5px/1.45 var(--display);
+  color: var(--ink);
+}
+.cp-lesson-ev {
+  margin: .35em 0 0 24px;
+  font-size: 13.5px;
+  line-height: 1.74;
+  color: var(--muted);
+}
+.cp-lesson-rule {
+  margin: .35em 0 0 24px;
+  padding-left: .75em;
+  border-left: 2px solid color-mix(in srgb, var(--accent) 60%, transparent);
+  font-size: 13.8px;
+  line-height: 1.74;
+  color: var(--ink);
+}
+
 .cp-story .cp-related { display: block; text-align: left; width: 100%; padding: 8px 0; border-bottom: 1px solid var(--rule); }
 .cp-related strong { font-weight: 500; }
 .cp-related span { display: block; font-size: 13px; line-height: 1.65; color: var(--muted); }
@@ -1322,7 +1637,10 @@
   .cp-panel > header { padding: 16px 20px; }
   .cp-panel h2 { font-size: 22px; }
   .cp-detail { display: block; }
-  .cp-detail, .cp-routes { padding: 18px 20px; }
+  .cp-detail, .cp-routes, .cp-lineage, .cp-quotes-pane { padding: 18px 20px; }
+  .cp-archive-tabs { padding: 0 20px; gap: 4px 14px; }
+  .cp-lineage-dl, .cp-lineage-links { margin-left: 0; }
+  .cp-lesson-ev, .cp-lesson-rule { margin-left: 0; }
   .cp-story { margin-top: 24px; }
   .cp-routes button { grid-template-columns: 1fr auto; gap: 3px 10px; }
   .cp-routes small { grid-column: 2; grid-row: 1; }
