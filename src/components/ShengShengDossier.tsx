@@ -257,7 +257,7 @@ export function ShengShengDossier({
           <section id="ss-freestyle" className="cp-dossier-sec">
             <div className="cp-dossier-sechead">
               <span>04</span>
-              <h3>{zh ? "Freestyle 信号端、双模态与反谄媚边界" : "Freestyle Surface, Dual Modes & Anti-Sycophancy"}</h3>
+              <h3>{zh ? "信号端之一（Freestyle）、双模态与反谄媚边界" : "Signal Surfaces (Freestyle), Dual Modes & Anti-Sycophancy"}</h3>
             </div>
             <div className="cp-dossier-grid2">
               {FREESTYLE_BLOCKS.map((blk) => (
@@ -289,7 +289,7 @@ export function ShengShengDossier({
           <section id="ss-scenarios" className="cp-dossier-sec">
             <div className="cp-dossier-sechead">
               <span>06</span>
-              <h3>{zh ? "两大必通场景、六类状态隔离与三仓边界" : "Two Core Scenarios, State Isolation & Three Repos"}</h3>
+              <h3>{zh ? "两大必通场景、六类状态隔离与模块边界" : "Two Core Scenarios, State Isolation & Module Boundaries"}</h3>
             </div>
             <div className="cp-dossier-grid2">
               {KEY_SCENARIOS.map((sc) => (
@@ -331,7 +331,7 @@ export function ShengShengDossier({
               </table>
             </div>
 
-            <h4 className="cp-dossier-subh">{zh ? "三仓分工" : "Three-repo responsibilities"}</h4>
+            <h4 className="cp-dossier-subh">{zh ? "系统三层模块分工" : "Three architectural modules"}</h4>
             <div className="cp-dossier-repos">
               {THREE_REPO_ROLES.map((repo) => (
                 <article key={repo.name} className="cp-dossier-card">
@@ -414,7 +414,7 @@ export function ShengShengDossier({
           <section id="ss-reality" className="cp-dossier-sec">
             <div className="cp-dossier-sechead">
               <span>08</span>
-              <h3>{zh ? "实机标本、收束三连跳、诚实实账与证伪方案" : "Specimens, Convergence, Honest Ledger & Falsification"}</h3>
+              <h3>{zh ? "实机标本、原型演进、当前实账与证伪方案" : "Specimens, Prototype Evolution, Audit & Falsification"}</h3>
             </div>
 
             <div className="cp-dossier-media">
@@ -465,7 +465,7 @@ export function ShengShengDossier({
             </div>
 
             <section className="cp-hops">
-              <h4>{zh ? "收束过程：从 Enacture 到三仓合流（2026.11 — 2027.01）" : "Convergence path: Enacture to three repos (Nov 2026 – Jan 2027)"}</h4>
+              <h4>{zh ? "原型演进：生生在四轮迭代中解决的关键问题（2026.11 — 2027.01）" : "Prototype evolution: key problems resolved across four iterations (Nov 2026 – Jan 2027)"}</h4>
               <ol className="cp-hops-list">
                 {CONVERGENCE_HOPS.map((hop) => (
                   <li key={hop.id} className="cp-hop-item">
@@ -482,7 +482,7 @@ export function ShengShengDossier({
             </section>
 
             <section className="cp-lessons">
-              <h4>{zh ? "全年反复撞墙总结出的七条铁律" : "Seven systemic lessons from a year of failures"}</h4>
+              <h4>{zh ? "多轮原型实验沉淀的七条工程原则" : "Seven engineering principles from prototype trials"}</h4>
               <ol className="cp-lessons-list">
                 {SYSTEMIC_LESSONS.map((lesson) => (
                   <li key={lesson.index} className="cp-lesson-item">

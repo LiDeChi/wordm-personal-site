@@ -144,8 +144,8 @@ export const FEATURE = {
         en: "This stage tackled the foundations of shared interaction: graph-paper notes, a WYSIWYG handwriting engine, a multimedia study, and cross-session room protocols. It established the first foundation of the whole system: exposing environment geometry and shared context.",
       },
       companions: {
-        zh: "同期探索：共时Agent（With you, in time.）· 决策牌局 · ani-auto · auto-asset · OpenClaw 空心跳教训",
-        en: "Companion builds: Synchronic Agent · Decision Cards · ani-auto · auto-asset · OpenClaw heartbeat lesson",
+        zh: "同期探索：共时 Agent（With you, in time.）· 决策牌局 · 角色动作与资产管线 · 常驻空转排查",
+        en: "Related explorations: Synchronic Agent · Decision Cards · Animation & asset pipelines · Idle-polling audits",
       },
     },
     {
@@ -162,8 +162,8 @@ export const FEATURE = {
         en: "Three rapid builds tested how content generates space: a reading wheel, a literary museum, and a 162-book 3D atlas. Space proved capable of carrying curation and structure, yet exposed one hard ceiling: stop turning pages, and everything freezes.",
       },
       companions: {
-        zh: "同期探索：Funbook · bookplain · Fount · RLM · 8 月长文群（文件原生心智 / 杏仁核 / 可反悔的智能 / RSI）",
-        en: "Companion builds: Funbook · bookplain · Fount · RLM · August essays (File-Native Mind, Amygdala, Revisable Agents, RSI)",
+        zh: "同期探索：多形态电子书实验 · 文件心智底层原型 · 按需切片检索 · 核心理论长文（文件原生心智 / 杏仁核 / 可反悔的智能 / RSI）",
+        en: "Related explorations: Interactive book formats · File-native mind prototypes · On-demand slicing · Core essays (File-Native Mind, Amygdala, Revisable Agents, RSI)",
       },
     },
     {
@@ -180,26 +180,26 @@ export const FEATURE = {
         en: "Here the work shifted to self-evolving systems: mapping artificial life’s limits, building zero-orphan causal swimlanes, shipping the playable Drought, and running a metabolic pond in Zifeiyu. Memory, causal traceability, and finite cost proved essential to real agency.",
       },
       companions: {
-        zh: "同期探索：诗经长卷 · 脑位置场解码 Brain · 一念 yinian · 呼吸 BREATH · Enacture（体验 = 实际 − 预期）",
-        en: "Companion builds: Shijing Scroll · Brain place-cell decoder · yinian · BREATH · Enacture (Experience = Reality − Expectation)",
+        zh: "同期探索：诗经长卷 · 空间位置场解码 · 可插拔历史叙事装置 · 体验模型（体验 = 实际 − 预期）",
+        en: "Related explorations: Shijing Scroll · Spatial place-cell decoding · Pluggable historical scenarios · Experience model (Reality − Expectation)",
       },
     },
     {
       zh: "四　创造世界的心智也在生长",
       en: "IV · How the maker grows",
       short: { zh: "四 · 发育", en: "IV · Mind" },
-      emergence: { zh: "第四阶段：总心智、启发式规则与创作管线合拢", en: "Stage IV: Converging mind, rules & creation" },
+      emergence: { zh: "第四阶段：让创造世界的心智自己发育", en: "Stage IV: Letting the maker mind itself develop" },
       question: {
         zh: "前面都在给世界里的角色做感官和记忆——那造世界、改界面的心智自己如何发育？",
         en: "After giving senses and memory to creatures inside worlds, how does the maker mind itself develop?",
       },
       leap: {
-        zh: "镜头在 ShengX 调转：先让创作者 Agent 面对真实史料与成本额度、用独立评测戳破假绿灯，再把全年分散的探索剥壳收束进「生生」——由操作自身上下文组装逻辑的总心智、启发式规则层、Freestyle 书案与作品创作管线构成闭环。",
-        en: "At ShengX the lens reversed onto the maker: confronting real source texts, token budgets, and independent audits that exposed false greens. Everything then converged into ShengSheng—uniting a self-assembling master mind, heuristic rules, Freestyle, and the creation pipeline.",
+        zh: "这一阶段把问题拉回到创造者本身：先在早期原型里把真实史料、资源预算与独立验证摆到创作者心智面前，再历经桌面书房、活体时空与视角盲区等多轮重构，逐步立起「生生」的结构——以能改写自身上下文组装逻辑的总心智为核心，靠历史轨迹演化的启发式规则层持续运转，经由 Freestyle 等信号端、联网与硬件在交互中积累自己的经历，并将对世界的理解投射为环境与作品。",
+        en: "Here the focus turned onto the maker itself: placing real source texts, finite budgets, and independent verification in front of an authoring mind, then iterating through desktop studies, living worlds, and blind-spot POV prototypes into ShengSheng’s architecture—a master mind that rewrites its own context assembly, sustained by trajectory-tuned heuristic rules, earning lived experience across signal surfaces like Freestyle, the web, and hardware, and projecting its grasp of reality into interactive environments and works.",
       },
       companions: {
-        zh: "同期探索：Borned（840 提交）· SuperGame（10 条事故台账）· Imago · agent-story · NESP → 三仓合流",
-        en: "Companion builds: Borned (840 commits) · SuperGame (10-incident ledger) · Imago · agent-story · NESP → Three-repo convergence",
+        zh: "生生多轮原型演进：创作者工作台 → 体验语言与桌面书房 → 活体时空与盲区视角 → 极简内核与模块分层",
+        en: "ShengSheng prototype iterations: Maker workbench → Experience language & desktop study → Living worlds & blind-spot POV → Minimal kernel & layered architecture",
       },
     },
   ] as readonly ChapterMeta[],
@@ -322,27 +322,27 @@ export const FEATURE = {
   ] as readonly ArchitecturePart[],
   honestLedger: [
     {
-      label: { zh: "三仓收束（截至 2027.01）", en: "Three-Repo Convergence (Jan 2027)" },
-      metric: { zh: "1,796 / 1,800 行内核 · 2,210 次离线回放 100% 复现", en: "1,796 / 1,800 LOC kernel · 2,210 deterministic replays" },
+      label: { zh: "当前架构与运行进度（截至 2027.01）", en: "Architecture & Live Progress (Jan 2027)" },
+      metric: { zh: "极简确定性内核 · 离线全链路可复现 · 跨会话主回路已通", en: "Minimal deterministic kernel · Offline reproducible · Core wake loop live" },
       detail: {
-        zh: "经历 Borned（840 次提交）、SuperGame（10 条正式事故台账）与 Imago 后剥壳退骨，收束为 shengsheng-kernel、Freestyle 棉纸书案与 social-operation 三仓；已跑通同一主体从书案读原件、离页后台醒来并回到原稿（dry-home-04 连续 6 回合预演）。",
-        en: "Distilled after Borned (840 commits), SuperGame (10 logged regression incidents), and Imago into three repositories—shengsheng-kernel, Freestyle, and social-operation. Cross-session wake-up and in-place return now pass end-to-end in 6-turn deterministic runs.",
+        zh: "历经多轮原型重构后，当前将系统清晰拆分为确定性内核（严控体积以保证全程可读可审计，已完成 2,210 次离线确定性回放验证）、Freestyle 棉纸信号端以及公开创作运营层；同一主体从书案读取原件、离页后台唤醒并回到原稿的跨会话主链路已跑通。",
+        en: "After multiple full prototype iterations, the architecture now cleanly separates a minimal deterministic kernel (kept strictly bounded for full auditability, verified across 2,210 deterministic offline replays), the Freestyle cotton-paper signal surface, and the public creation/publishing layer. Cross-session wake-up and in-place return now run end to end.",
       },
     },
     {
-      label: { zh: "44 条数字生命原则实账", en: "44 Digital-Life Principles Audit" },
+      label: { zh: "44 条数字生命原则自检", en: "44 Digital-Life Principles Audit" },
       metric: { zh: "13 已通 · 20 半通 · 11 未做", en: "13 passing · 20 partial · 11 unbuilt" },
       detail: {
-        zh: "已跑通文件即身体、行动产生经历、五维成本可读与统一事件唤醒；真正未打通的硬骨头也敞开记录——包括解除主心智派生模型子代理的硬锁、闲时做梦清理通道、多模态感知，以及在长程真实相处里证明自主编排界面与心智变化（mind_delta）。",
-        en: "File-as-body, action-driven experience, five-dimensional cost visibility, and unified event wakes work today. Open hard frontiers remain tracked honestly: unlocking model sub-agent spawning, idle dreaming/channel pruning, multimodal sensing, and long-horizon proof of autonomous layout and mind shifts.",
+        zh: "已跑通文件即身体、行动产生经历、五维资源成本可读与统一事件唤醒；尚未打通的难点也坦诚标出——包括放开主心智自主派生模型子代理的权限、闲时做梦清理无用信号通道、多模态计算感知，以及在长程真实相处后验证自主编排界面与真实心智变化。",
+        en: "File-as-body, action-driven experience, five-dimensional cost visibility, and unified event wakes work today. Open frontiers are stated plainly: enabling autonomous model sub-agent spawning, idle dreaming to prune useless channels, multimodal perceptual probes, and long-horizon proof of autonomous layout and genuine behavioral change.",
       },
     },
     {
-      label: { zh: "全年踩过的四面镜子", en: "Four Mirrors From a Year of Failures" },
-      metric: { zh: "假绿灯 · 只写不读 · 模板覆盖 · 缓存反噬", en: "False greens · Unread logs · Fallback traps · Cache inversion" },
+      label: { zh: "原型阶段暴露的四类典型失效", en: "Four Recurring Failure Modes Exposed in Prototypes" },
+      metric: { zh: "自检失真 · 记忆只写不读 · 静默兜底 · 缓存反噬", en: "Misleading self-tests · Unread logs · Silent fallbacks · Cache inversion" },
       detail: {
-        zh: "OpenClaw 每 30 分钟烧 400k 上下文却 0B 记忆；Borned 122 项自动测试全绿但实机抽屉被木块挡死；盲删上下文打碎前缀缓存反让花费暴涨 26%；SuperGame 新作品被硬编码模板覆盖——每一次自欺与返工，都刻进了今天的边界。",
-        en: "OpenClaw burned 400k tokens per heartbeat with 0 B memory; Borned passed 122 automated checks while its real drawer stayed blocked; blindly pruning context shattered prefix cache and raised cost 26%; hardcoded fallbacks overwrote new works. Every failure hardened today’s boundaries.",
+        zh: "早期轮询实验出现持续空跑大模型却零记忆沉淀；多轮原型中暴露过自动脚本全通但实机界面阻断或绕过真模型的问题；角色日记曾只写不读、静默兜底模板曾掩盖生成失败；实测还证明盲目截断上下文会破坏前缀缓存，导致输入成本反涨 7%–26%。这四类教训直接定义了今天内核与验证的硬边界。",
+        en: "Early polling loops burned full contexts without storing memory; automated test suites passed while bypassing live models or missing blocked UI; logged diaries went unread and fallback templates masked broken runs; naive context pruning shattered prefix caching and raised input costs by 7%–26%. Each lesson directly shaped today’s kernel and audit boundaries.",
       },
     },
   ] as readonly LedgerEntry[],
@@ -853,8 +853,8 @@ export const CAUSAL_MONUMENTS: readonly CausalMonument[] = [
           en: "Early narrative demos often logged character diaries that were never read during decisions, and lacked a repeatable pipeline taking an intent through planning, validation, building, and playtesting.",
         },
         built: {
-          zh: "搭出包含方案、校验、构建与模拟试映的个人导演管线，并上线可试玩作品《推门·旱》（wordm.us/zhuzi/）：玩家走进临淄东郊旱田，面对缺粮过冬的农夫禾与田伯，尝试省粮、借粟或另寻出路。做对照重演时，专门修掉误清人物记忆的 bug——保留农夫挨过饥荒的记忆、只撤去玩家那一句劝告，验证前后决策分叉；并在同期 Enacture 中提炼出公式「体验 = 世界实际发生的 − 玩家以为会发生的」。",
-          en: "Built a personal directing pipeline (planning, validation, build, simulated screening) and shipped playable Push the Door: Drought (wordm.us/zhuzi/). During counterfactual replays I fixed a bug that wiped character memory alongside player advice—keeping the farmer’s famine history while removing only my words—and distilled in Enacture: Experience = reality − expectation.",
+          zh: "搭出包含方案、校验、构建与模拟试映的个人导演管线，并上线可试玩作品《推门·旱》（wordm.us/zhuzi/）：玩家走进临淄东郊旱田，面对缺粮过冬的农夫禾与田伯，尝试省粮、借粟或另寻出路。做对照重演时，专门修掉误清人物记忆的 bug——保留农夫挨过饥荒的记忆、只撤去玩家那一句劝告，验证前后决策分叉；并进一步提炼出体验公式：「体验 = 世界实际发生的 − 玩家以为会发生的」。",
+          en: "Built a personal directing pipeline (planning, validation, build, simulated screening) and shipped playable Push the Door: Drought (wordm.us/zhuzi/). During counterfactual replays I fixed a bug that wiped character memory alongside player advice—keeping the farmer’s famine history while removing only my words—and distilled a core formula: Experience = what actually happened − what the player expected.",
         },
         finding: {
           zh: "清掉记忆的那一刻，连「劝的是谁」都变了——记忆不是外挂档案，而是判断与预期落差的地形。不过《竹子》里角色的过去仍是人写定的；我想再往下追一层：不靠人工设定，生物为何会自己演化出感官与记忆？",
@@ -909,8 +909,8 @@ export const CAUSAL_MONUMENTS: readonly CausalMonument[] = [
           en: "Built an evolvable pond with editable genes and day/night oxygen cycles across 14 playtest rounds: zero species-specific code, driven solely by five trait parameter groups. Wider sight and stronger memory find food or threats sooner at higher continuous metabolic cost, while clicking any fish exposes live competing drives.",
         },
         finding: {
-          zh: "池塘直观验证了有限性如何催生选择与偏好，也让研究镜头彻底倒转：前面十个项目一直在给世界里的角色和鱼设计感官与代价——可创造并调控这些世界的 Agent 自己，却还没有感知自身算力边界与经历的身体。",
-          en: "The pond proved firsthand how finitude breeds preference—and flipped the entire project inside out: after ten builds giving senses and costs to creatures inside worlds, the agent building those worlds still had no body or senses of its own.",
+          zh: "池塘直观验证了有限性如何催生选择与偏好，也直接引出了下一阶段的核心问题：前面一直在给世界里的角色和鱼设计感官与代价——可创造并调控这些世界的 Agent 自己，却还没有感知自身算力边界与经历的身体。",
+          en: "The pond proved firsthand how finitude breeds preference—and raised the next core question: after giving senses and costs to creatures inside worlds, the agent creating and steering those worlds still had no body or senses of its own.",
         },
       },
     ],
@@ -940,7 +940,7 @@ export const CAUSAL_MONUMENTS: readonly CausalMonument[] = [
     chapter: 3,
     period: { zh: "2026.10 — 11", en: "Oct – Nov 2026" },
     title: { zh: "ShengX", en: "ShengX" },
-    clarity: { zh: "解决：创作者成本感知与独立反自欺评测", en: "Solved: Maker cost awareness & independent audits" },
+    clarity: { zh: "生生早期原型：创作者面对史料、预算与独立验证", en: "Early ShengSheng prototype: Sources, budgets & independent audits" },
     story: [
       {
         date: "2026-10-27",
@@ -951,20 +951,20 @@ export const CAUSAL_MONUMENTS: readonly CausalMonument[] = [
           en: "The problem with Automated Game Design (AGD) is that it only models the person inside one interaction, leaving out their history and mind.",
         },
         lead: {
-          zh: "把史料、算力额度与思考流摆上创作者书桌，并用独立评测揪出假绿灯。",
-          en: "Putting source texts, compute budgets, and live reasoning on a maker’s desk—and auditing away false greens.",
+          zh: "作为生生最早期的创作者工作台原型，把史料、算力额度与思考过程摊在桌上，并用独立评测查出系统自检失真。",
+          en: "An early ShengSheng maker workbench placing source texts, compute budgets, and live reasoning on the desk—while auditing away misleading self-tests.",
         },
         problem: {
-          zh: "自动化游戏生成（AGD）只盯单次交互，不管用户与作者的长期历史；更重要的是，早期自测经常报「全绿通过」，实则压根没调真模型或误判了试玩结果，掩盖了真实缺陷。",
-          en: "Automated game design models single interactions while ignoring long-term history; worse, internal evaluations routinely reported green passes while running offline fallbacks or misclassifying playtest outcomes.",
+          zh: "自动化游戏生成（AGD）只盯单次交互，忽略用户与作者的长期历史；而在搭建自主创作原型的过程中，内部自测屡次报出「全部通过」，实则绕过了真实模型调用或误判了试玩状态，遮蔽了真实缺陷。",
+          en: "Automated game design models single interactions while ignoring long-term history; meanwhile, internal test harnesses reported passing runs while falling back to offline rules or misclassifying playtest outcomes.",
         },
         built: {
-          zh: "搭建了带成本意识的创作者工作台与独立盲测体系：工作台直接摊开《商君书》《史记·郑国渠》等史料，实时计量剩余「墨水」额度与耗时，让小模型读资料省预算、大模型写可运行的世界动力学代码（如《泾水未通》），右侧直播它的阅读与落笔；同时在独立评测里查出严重误判——原结论称 8 局模拟试玩全中途退出，逐局复核发现其中 5 局早已走到结局，且多处跑在离线假规则下；随后在 Borned 实验中又实测出盲删上下文会打碎前缀缓存、输入成本反涨 7%–26%。",
-          en: "Built a budget-aware maker workbench and independent audit suite: laying out primary historical texts, tracking remaining “ink” quota, routing reading to cheap models and rule-coding to strong models (e.g. Zhengguo Canal dynamics), and streaming live reasoning. Independent audits caught false greens—five of eight “abandoned” playtests had actually finished, and offline mocks masked live failures—while Borned later proved naive prompt trimming shattered prefix caching and raised cost 7%–26%.",
+          zh: "搭建了带成本意识的创作者工作台与独立盲测流程：工作台直接摊开《商君书》《史记·郑国渠》等史料，实时计量剩余「墨水」额度与耗时，让轻量模型读资料省预算、强模型编写可运行的世界动力学代码（如《泾水未通》），右侧同步呈现阅读与决策过程；在独立复核中查清，原评测判定「8 局试玩全部中途退出」，逐局核对发现其中 5 局早已走到结局，且多处运行在离线替代逻辑下。",
+          en: "Built a budget-aware maker workbench and independent audit pipeline: laying out primary historical texts, tracking remaining “ink” quota, routing reading to lighter models and dynamics coding to stronger models (e.g. Zhengguo Canal), and streaming live reasoning. Independent verification revealed that five of eight “abandoned” playtests had actually reached an ending and several checks had run on offline rules.",
         },
         finding: {
-          zh: "这次自剖立下了后来不变的铁律：「修改者不能同时是裁判，拿掉体温计只会让你看不到发烧。」也彻底明确了终局目标：真正需要个人史、能自省并改写自身上下文组装逻辑的，是创造这一切的总心智本身。",
-          en: "That audit forged a permanent law: the editor cannot also be the judge; throwing away the thermometer never cures a fever. It also locked the target: what needs lived history and self-modifying context assembly is the master mind itself.",
+          zh: "这一轮早期原型立下了后来贯穿生生的一条工程底线：「修改者不能同时是裁判，拿掉体温计只会让你看不到发烧。」也让我更加笃定：创作者不能只是外部拼装的工具流，而必须由拥有连续经历、能改写自身上下文组装逻辑的总心智持续发育出来。",
+          en: "This early prototype established a lasting engineering discipline—the editor cannot also be the judge, and throwing away the thermometer never cures a fever—and confirmed that real authorship requires a continuously developing master mind governing its own context assembly.",
         },
       },
     ],
@@ -1000,7 +1000,7 @@ export const CAUSAL_MONUMENTS: readonly CausalMonument[] = [
     chapter: 3,
     period: { zh: "2026.11 — 至今", en: "Nov 2026 – now" },
     title: { zh: "生生", en: "ShengSheng" },
-    clarity: { zh: "合拢：总心智、启发式规则、Freestyle 与创作管线", en: "Converged: Mind, rules, Freestyle & creation pipeline" },
+    clarity: { zh: "能发育、与人共生的数字生命与机器心智", en: "A developmental, symbiotic machine mind" },
     story: [
       {
         date: "2026-10-06",
@@ -1011,20 +1011,20 @@ export const CAUSAL_MONUMENTS: readonly CausalMonument[] = [
           en: "The user’s actions change the world first; those interaction records then feed the director and mentor to design the next world.",
         },
         lead: {
-          zh: "把全年探索收束为三仓协作的数字生命系统：极简内核、棉纸书案与作品创作平台。",
-          en: "Converging a year of builds into a three-repo developmental agent: minimal kernel, paper desk, and creation platform.",
+          zh: "以可自改上下文组装的总心智为核心，让机器在真实环境交互与作品创作中持续发育。",
+          en: "A developmental machine mind built around self-modifying context assembly, lived environmental interaction, and world-projected works.",
         },
         problem: {
-          zh: "现有大模型只有预训练先验、没有来自系统自身运作的连续经历；普通 Agent 是固定死板的工具编排，无法改写自己的上下文组装方式，也无法在长期相处中为具体的人构建世界投影与作品。",
+          zh: "现有大模型只有预训练先验、没有来自系统自身运作的连续经历；常规 Agent 是固定写死的工具编排，无法改写自己的上下文组装方式，也无法在长期相处中为具体的人构建世界投影与作品。",
           en: "Today’s LLMs have pretraining priors without lived operational history, while standard agents remain rigid tool chains unable to rewrite their own context assembly or build evolving worlds for a specific person.",
         },
         built: {
-          zh: "在经历 Borned（840 提交）、SuperGame（10 条正式事故台账）、Imago 与 nesp 剥壳收束后，定型为三仓协作系统：极简可复现内核 shengsheng-kernel（文件即身体、五维成本可读、2,210 次离线回放 100% 复现）、Freestyle 棉纸书案（零毛玻璃、可编排 UI 组件聚焦注意力 + 快模型实时对话）、以及面向人群的创作与运营平台 social-operation。",
-          en: "Distilled after Borned (840 commits), SuperGame (10 logged incidents), Imago, and nesp into three repositories: shengsheng-kernel (file-as-body, 5D cost visibility, 2,210 deterministic replays), Freestyle (cotton-paper signal surface orchestrating focus UI + fast dialogue), and social-operation for public creation and audience interaction.",
+          zh: "历经多轮原型重构，目前定型为清晰分层的架构：极简确定性内核（以文件系统为心智的内部身体，五维资源成本可读，完成 2,210 次离线确定性回放验证）、以 Freestyle 棉纸书案为代表的信号端（编排 UI 聚焦注意力，配合快而文笔好的模型负责即时对话，并联网/接入硬件融入现实世界），以及面向人群的作品创作与运营层。",
+          en: "Across multiple prototype iterations, the system has crystallized into three clear layers: a minimal deterministic kernel (filesystem-as-body, 5D cost visibility, 2,210 deterministic offline replays), signal surfaces led by the Freestyle cotton-paper desk (focus UI orchestration + fast dialogue, alongside web and future hardware inputs), and a public creation and publishing layer.",
         },
         finding: {
-          zh: "目前已跑通端到端主链路（同一主体从书案读原件 → 离页后台唤醒 → 回到原稿）；但 44 条数字生命原则实账为 13 已通 · 20 半通 · 11 未做——解除主心智派生模型子代理硬锁、闲时做梦清理通道、自主编排界面与长程心智变化（mind_delta）仍是当前全力攻克的难点。",
-          en: "The core cross-session loop (read source on desk → wake in background → return in place) now runs end to end. Honestly audited against 44 digital-life principles (13 passing, 20 partial, 11 unbuilt), unlocking model sub-agent spawning, idle dreaming, autonomous layout, and long-horizon mind_delta remain active frontiers.",
+          zh: "目前已跑通跨会话主链路（同一主体从书案读原件 → 离页后台唤醒 → 回到原稿）；按 44 条数字生命原则自检，当前 13 项已通、20 项半通、11 项未做——放开主心智派生模型子代理、闲时做梦清理无用通道、自主编排界面与长程真实相处下的心智演化仍是当前攻坚重点。",
+          en: "The core cross-session loop (read source on desk → wake in background → return in place) now runs end to end. Audited honestly against 44 digital-life principles (13 passing, 20 partial, 11 unbuilt), autonomous model sub-agent spawning, idle dreaming, self-directed layout, and long-horizon behavioral growth remain active frontiers.",
         },
       },
       {
@@ -1048,8 +1048,8 @@ export const CAUSAL_MONUMENTS: readonly CausalMonument[] = [
           en: "A master LLM governs the whole system with authority to modify how its own context is assembled. Between signals and mind sits a Heuristic Learning layer (after Jiayi Weng) tuned from past trajectories—paired with idle dreaming to prune useless channels—coordinating fast, eloquent user-facing models while ensuring signals can always reach the master mind.",
         },
         finding: {
-          zh: "底层内核保持极简、确定、可回放（当前 1,796 / 1,800 行上限），消息已能从 Freestyle 送入内核并记录每次唤醒的上下文与开销；下一步重点是把组装逻辑从宿主硬编码里逐步交还给心智，并跑通纠正自动沉淀为跨情境启发式规则的闭环。",
-          en: "The kernel remains minimal and deterministic (1,796 / 1,800 LOC) with per-wake context and cost logs wired from Freestyle. Next is moving assembly logic out of hardcoded host loops and closing the loop from corrections into reusable heuristic rules.",
+          zh: "底层内核保持极简、确定、可回放，消息已能从 Freestyle 送入内核并记录每次唤醒的上下文与开销；下一步重点是把组装逻辑从宿主硬编码里逐步交还给心智，并跑通纠正自动沉淀为跨情境启发式规则的闭环。",
+          en: "The kernel remains minimal and deterministic with per-wake context and cost logs wired from Freestyle. Next is moving assembly logic out of hardcoded host loops and closing the loop from corrections into reusable heuristic rules.",
         },
         labels: SUBSYSTEM_LABELS,
       },
@@ -1126,8 +1126,8 @@ export const CAUSAL_MONUMENTS: readonly CausalMonument[] = [
           en: "Alongside the personal Freestyle desk, ShengSheng connects to the web, hardware, and the social-operation publishing surface—sharing works, tracking revisions, and remembering interlocutors so relationships carry across time and across pieces.",
         },
         finding: {
-          zh: "social-operation 已跑通 8 阶段解耦与 108 项自动验证，但尚未进入真实公开发布与长期受众反哺；让生生记住提醒过它的人、查清后主动回头交流，甚至未来亲手演化自己的开放平台，是这一方向的长期目标。",
-          en: "social-operation passes 108 automated checks across an 8-stage decoupled pipeline, though live public audience loops remain ahead—aiming for an agent that remembers who corrected it, returns with verified findings, and eventually evolves its own public home.",
+          zh: "公开运营层已完成多阶段解耦与自动化验证，但尚未进入真实公开发布与长期受众反哺；让生生记住提醒过它的人、查清后主动回头交流，甚至未来亲手演化自己的开放平台，是这一方向的长期目标。",
+          en: "The public publishing layer has passed automated multi-stage verification, though live public audience loops remain ahead—aiming for an agent that remembers who corrected it, returns with verified findings, and eventually evolves its own public home.",
         },
         labels: SUBSYSTEM_LABELS,
       },
@@ -1137,7 +1137,7 @@ export const CAUSAL_MONUMENTS: readonly CausalMonument[] = [
         id: "kernel-paired-pulse",
         src: "/memory/kernel-paired-pulse.webp",
         alt: { zh: "生生内核脉象与指标面板", en: "ShengSheng kernel pulse & metrics" },
-        caption: { zh: "生生 · 脉象：公开展示 16 项真实运行指标（含 1,796/1,800 行代码红线与 UI 漂移度），不藏短板。", en: "ShengSheng Pulse: 16 live operational metrics exposed transparently, including kernel LOC limit (1,796/1,800) and UI drift." },
+        caption: { zh: "生生 · 脉象：公开展示 16 项真实运行指标（含内核规模上限、UI 漂移度与上下文开销），不藏短板。", en: "ShengSheng Pulse: 16 live operational metrics exposed transparently, including kernel size cap, UI drift, and context overhead." },
         tall: true,
         passage: 0,
       },
@@ -1179,8 +1179,8 @@ export const CAUSAL_MONUMENTS: readonly CausalMonument[] = [
       {
         id: "borned-awakening-home",
         src: "/memory/borned-awakening-home.webp",
-        alt: { zh: "Borned 早期唤醒界面", en: "Borned early wake screen" },
-        caption: { zh: "Borned 阶段的早期唤醒界面，记录了从单机桌面向持续存在演进的过程。", en: "An early wake screen from Borned marking the transition toward continuous presence." },
+        alt: { zh: "生生早期桌面原型唤醒界面", en: "Early ShengSheng desktop wake screen" },
+        caption: { zh: "生生早期桌面原型的唤醒界面，探索后台持续存在与日常书案共存的形态。", en: "An early desktop prototype wake screen exploring continuous background presence alongside a daily desk." },
         passage: 4,
       },
     ],
@@ -1294,8 +1294,8 @@ export const CAUSAL_EDGES: readonly CausalEdge[] = [
     from: "e4",
     to: "a1",
     reason: {
-      zh: "把前面沉淀的界面、世界投影、因果追踪与反自欺纪律合拢成可持续发育的系统。",
-      en: "Converging surface, projected worlds, causal logs, and honest audits into one developmental system.",
+      zh: "从早期创作者工作台走向完整架构：确立独立验证边界，并把上下文自组装、启发式规则、信号端经历重建与开放创作管线统一起来。",
+      en: "From early maker workbench to full architecture: unifying self-assembling context, heuristic rules, experiential surfaces, and open creation pipelines.",
     },
   },
   {

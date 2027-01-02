@@ -66,11 +66,11 @@ export const SHENGSHENG_TOC: readonly DossierTocItem[] = [
   { id: "ss-essence", index: "01", label: { zh: "本质与三层因果", en: "Essence & Loop" } },
   { id: "ss-mind", index: "02", label: { zh: "总心智与七项能力", en: "Mind & 7 Capabilities" } },
   { id: "ss-perception", index: "03", label: { zh: "经历、感知与驱动力", en: "Experience & Sensing" } },
-  { id: "ss-freestyle", index: "04", label: { zh: "Freestyle 与双模态", en: "Freestyle & Control" } },
+  { id: "ss-freestyle", index: "04", label: { zh: "信号端与双模态", en: "Surfaces & Control" } },
   { id: "ss-authors", index: "05", label: { zh: "异质作者与创作管线", en: "Authors & Pipeline" } },
   { id: "ss-scenarios", index: "06", label: { zh: "必通场景与状态隔离", en: "Scenarios & State" } },
   { id: "ss-charter", index: "07", label: { zh: "44 条原则与四护栏", en: "44 Principles" } },
-  { id: "ss-reality", index: "08", label: { zh: "标本、实账与证伪", en: "Evidence & Audit" } },
+  { id: "ss-reality", index: "08", label: { zh: "标本、进展与证伪", en: "Evidence & Audit" } },
 ];
 
 export const SHENGSHENG_MANIFESTO = {
@@ -217,8 +217,8 @@ export const MIND_SECTION = {
         en: "Adjusts tick density dynamically like adrenaline—focusing, deferring, idling",
       },
       firstFailure: {
-        zh: "未唤醒空跑模型（如早期 400k 空心跳）或在检查间隙漏掉新信号",
-        en: "Idle model polling (e.g. 400k empty heartbeats) or gaps between check and sleep",
+        zh: "未唤醒期空跑大模型消耗上下文，或在检查间隙漏掉新信号",
+        en: "Polling the LLM while idle or dropping signals between check and sleep",
       },
     },
     {
@@ -309,10 +309,10 @@ export const FREESTYLE_BLOCKS: readonly InsightBlock[] = [
     },
   },
   {
-    title: { zh: "Freestyle 棉纸书案：对象嵌套与注意力聚焦", en: "Freestyle cotton paper: nested objects & focused attention" },
+    title: { zh: "Freestyle 信号端：棉纸书案与注意力聚焦", en: "Freestyle surface: cotton paper & focused attention" },
     body: {
-      zh: "Freestyle 是总心智的重要信号端：零顶栏、零毛玻璃、克制的光影与边缘，用 9 种无 eval 声明式原语在棉纸上编排 UI 组件，帮人把注意力集中到真正想关注或有价值的事情上。平时输入框隐藏，光标走到哪里输入就在哪里显现——软件交互的未来不是固定菜单栏，而是一个个对象嵌套在另一个对象里。",
-      en: "Freestyle is a primary signal surface on calm cotton paper: zero top chrome, zero frosted glass, nine eval-free declarative primitives arranging UI to focus human attention. The input stays hidden until you type where the cursor rests—software as composable objects nested inside objects.",
+      zh: "Freestyle 是总心智的信号端之一（与联网、硬件等外界入口并列）：零顶栏、零毛玻璃、克制的光影与边缘，用 9 种无 eval 声明式原语在棉纸上编排 UI 组件，帮人把注意力集中到真正想关注或有价值的事情上。平时输入框隐藏，光标走到哪里输入就在哪里显现——软件交互的未来不是固定菜单栏，而是一个个对象嵌套在另一个对象里。",
+      en: "Freestyle is one primary signal surface of the mind (alongside web and future hardware inputs): zero top chrome, zero frosted glass, nine eval-free declarative primitives arranging UI on cotton paper to focus human attention. The input stays hidden until you type where the cursor rests—software as composable objects nested inside objects.",
     },
   },
   {
@@ -435,18 +435,18 @@ export const STATE_BOUNDARIES: readonly StateBoundaryRow[] = [
 export const THREE_REPO_ROLES: readonly RepoRole[] = [
   {
     name: "shengsheng-kernel",
-    role: { zh: "身体与事实底座（≤1,800 行红线）", en: "Body & Fact Substrate (≤1,800 LOC)" },
+    role: { zh: "确定性内核与事实底座", en: "Deterministic Kernel & Fact Substrate" },
     detail: {
-      zh: "负责心智运行、文件即状态、权限隔离、五维成本计量、决定与操作证据链以及可编程接口；把人格、注意力权重、审美与创作方法全部留给生生自己发展。",
-      en: "Owns runtime loops, file-as-body state, permission isolation, 5D cost visibility, decision/action provenance, and programmable hooks—leaving personality, attention, and craft to evolve above it.",
+      zh: "严控体积以保持全程可读可审计，负责心智运行、文件即状态、权限隔离、五维成本计量、决定与操作证据链以及可编程接口；把人格、注意力权重、审美与创作方法全部留给生生自己发展。",
+      en: "Strictly bounded for full auditability, owning runtime loops, file-as-body state, permission isolation, 5D cost visibility, decision/action provenance, and programmable hooks—leaving personality, attention, and craft to evolve above it.",
     },
   },
   {
     name: "freestyle",
-    role: { zh: "棉纸书案与沉浸体验场", en: "Cotton-Paper Desk & Interactive Field" },
+    role: { zh: "棉纸信号端与沉浸体验场", en: "Cotton-Paper Signal Surface & Field" },
     detail: {
-      zh: "维护跨会话的共同环境、用户手工编辑、9 原语零毛玻璃纸面编排，以及游戏、影视、音乐创作与实际体验工具；确保用户能直接看见并改变当下的世界。",
-      en: "Maintains cross-session shared workspaces, user edits, nine eval-free cotton-paper primitives, and interactive creation/playback surfaces.",
+      zh: "作为总心智面向日常交互的信号端之一，维护跨会话的共同环境、用户手工编辑、9 原语零毛玻璃纸面编排，以及游戏、影视、音乐创作与实际体验工具；确保用户能直接看见并改变当下的世界。",
+      en: "One primary everyday signal surface of the mind, maintaining cross-session workspaces, user edits, nine eval-free cotton-paper primitives, and interactive creation/playback surfaces.",
     },
   },
   {
@@ -560,8 +560,8 @@ export const ENGINEERING_GUARDRAILS: readonly GuardrailItem[] = [
     index: "03",
     title: { zh: "未唤醒零模型空转", en: "Zero Idle Model Polling" },
     detail: {
-      zh: "未唤醒期仅跑零大模型开销的确定性采集、合并与脏位标记，唤醒瞬间再按地址指针拼装上下文——既保护前缀缓存，又彻底杜绝 400k 空心跳式消耗。",
-      en: "While idle, only zero-LLM deterministic collectors and dirty flags run; context assembles by pointer on wake, preserving prefix caches.",
+      zh: "未唤醒期仅跑零大模型开销的确定性采集、合并与脏位标记，唤醒瞬间再按地址指针拼装上下文——既保护前缀缓存，又彻底杜绝无事发生时空跑模型造成的消耗。",
+      en: "While idle, only zero-LLM deterministic collectors and dirty flags run; context assembles by pointer on wake, preserving prefix caches and preventing idle model polling.",
     },
   },
   {

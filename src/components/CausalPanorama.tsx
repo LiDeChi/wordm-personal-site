@@ -306,8 +306,8 @@ function ArchiveDrawer({
         <div className="cp-lineage">
           <p className="cp-archive-intro">
             {zh
-              ? "画廊只陈列了 13 件代表标本；下面补齐从 2023 年远源到 2027 年初三仓合流的完整八段演进，讲清每个阶段要解决的问题、做了什么，以及逼向下一段的转折。"
-              : "The gallery exhibits 13 representative specimens; below is the full eight-stage lineage from 2023 origins to the Jan 2027 three-repo convergence—stating each stage’s problem, builds, and turning point."}
+              ? "画廊陈列了 13 件代表作品；下面补齐从 2023 年起步到 2027 年初生生架构定型的完整八段演进，讲清每个阶段要解决的问题、做了什么，以及推向下一段的转折。"
+              : "The gallery exhibits 13 representative works; below is the full eight-stage lineage from 2023 origins to ShengSheng’s current layered architecture—stating each stage’s problem, builds, and turning point."}
           </p>
           <ol className="cp-lineage-list">
             {LINEAGE_STAGES.map((stage) => (
