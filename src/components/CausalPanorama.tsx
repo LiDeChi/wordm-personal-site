@@ -20,6 +20,7 @@ import {
   SELECTED_QUOTES,
   type QuoteThemeId,
 } from "../data/trajectoryArchive";
+import { SHENGSHENG_TOC } from "../data/shengshengDossier";
 import { PERSONAL_PROJECTS } from "../data/fountFields";
 import { MEMORY_LENS_COPY } from "../data/memoryBoxes";
 import type { Lang } from "../i18n/lang";
@@ -223,16 +224,24 @@ function CitationReader({
   );
 }
 
-type ArchiveTab = "timeline" | "lineage" | "quotes";
+type ArchiveTab = "dossier" | "timeline" | "lineage" | "quotes";
 
 function ArchiveDrawer({
   tab,
+  onTabChange,
   lang,
+  shengShengWork,
+  shengShengIndex,
+  setShengShengIndex,
   onSelectNode,
   onCiteArticle,
 }: {
   tab: ArchiveTab;
+  onTabChange: (next: ArchiveTab) => void;
   lang: Lang;
+  shengShengWork: CausalMonument;
+  shengShengIndex: number;
+  setShengShengIndex: (next: number) => void;
   onSelectNode: (id: CausalNodeId) => void;
   onCiteArticle: (articleId: string) => void;
 }) {
@@ -267,6 +276,20 @@ function ArchiveDrawer({
 
   return (
     <div className="cp-archive">
+      {tab === "dossier" && (
+        <ShengShengDossier
+          work={shengShengWork}
+          lang={lang}
+          index={shengShengIndex}
+          setIndex={setShengShengIndex}
+          onSelectNode={(id) => {
+            if (id) onSelectNode(id);
+          }}
+          onCiteArticle={onCiteArticle}
+          onOpenQuotes={() => onTabChange("quotes")}
+        />
+      )}
+
       {tab === "timeline" && (
         <div className="cp-catalogue-layout">
           <nav className="cp-catalogue-rail" aria-label={zh ? "阶段导航" : "Stage navigation"}>
@@ -340,7 +363,7 @@ function ArchiveDrawer({
                               type="button"
                               className="cp-cat-thumb"
                               aria-label={work.title[lang]}
-                              onClick={() => onSelectNode(work.id)}
+                              onClick={() => (isCore ? onTabChange("dossier") : onSelectNode(work.id))}
                             >
                               <img
                                 src={work.gallery[0].src}
@@ -370,7 +393,7 @@ function ArchiveDrawer({
                               <button
                                 type="button"
                                 className="cp-cat-title"
-                                onClick={() => onSelectNode(work.id)}
+                                onClick={() => (isCore ? onTabChange("dossier") : onSelectNode(work.id))}
                               >
                                 <strong>{work.title[lang]}</strong>
                                 <span aria-hidden="true">↗</span>
@@ -395,10 +418,10 @@ function ArchiveDrawer({
                               <button
                                 type="button"
                                 className="cp-cat-open"
-                                onClick={() => onSelectNode(work.id)}
+                                onClick={() => (isCore ? onTabChange("dossier") : onSelectNode(work.id))}
                               >
                                 {isCore
-                                  ? (zh ? "进入生生八章完整专论 ↗" : "Open 8-chapter ShengSheng monograph ↗")
+                                  ? (zh ? "切换到生生设计专论 ↗" : "Switch to ShengSheng design ↗")
                                   : (zh ? "查看实机截图与完整记录 ↗" : "Open specimens & full record ↗")}
                               </button>
                             </div>
@@ -452,7 +475,7 @@ function ArchiveDrawer({
                           type="button"
                           key={workId}
                           className="cp-chip-btn"
-                          onClick={() => onSelectNode(workId)}
+                          onClick={() => (workId === "a1" ? onTabChange("dossier") : onSelectNode(workId))}
                         >
                           {work.title[lang]} ↗
                         </button>
@@ -519,7 +542,7 @@ function ArchiveDrawer({
                     {item.workId && (
                       <button
                         type="button"
-                        onClick={() => onSelectNode(item.workId!)}
+                        onClick={() => (item.workId === "a1" ? onTabChange("dossier") : onSelectNode(item.workId!))}
                       >
                         {getMonumentById(item.workId).title[lang]} ↗
                       </button>
@@ -807,9 +830,7 @@ function PictureFrame({ work, workIndex, lang, index, setIndex, open, priority }
                 open();
               }}
             >
-              {work.id === "a1"
-                ? (zh ? "八章完整专论 ↗" : "Full 8-chapter dossier ↗")
-                : (zh ? "看大图与关联 ↗" : "Full gallery ↗")}
+              {zh ? "看大图与关联 ↗" : "Full gallery ↗"}
             </button>
             <button
               type="button"
@@ -958,7 +979,7 @@ export function CausalPanorama(props: CausalPanoramaProps) {
   const [atStart, setAtStart] = useState(current === INTRO_INDEX);
   const active = activeNodeId && getMonumentById(activeNodeId);
   const modal = activeNodeId ?? overview;
-  const overviewTitle = zh ? "脉络与原话" : "Lineage & Quotes";
+  const overviewTitle = zh ? "探索全录" : "Complete Compendium";
   const position = useRef(current);
   const whipTimers = useRef<number[]>([]);
 
@@ -1087,9 +1108,43 @@ export function CausalPanorama(props: CausalPanoramaProps) {
     }
     function scroll(event: WheelEvent) {
       const rail = wall.current;
-      if (!rail || event.ctrlKey || event.shiftKey || Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return;
+      if (!rail || event.ctrlKey || event.shiftKey) return;
+
+      const openSheet = rail.querySelector<HTMLElement>(".cp-expand-sheet.is-open");
+      if (openSheet) {
+        const r = openSheet.getBoundingClientRect();
+        const padX = 96;
+        const padY = 72;
+        const inReadingZone =
+          (event.clientX >= r.left - padX &&
+            event.clientX <= r.right + padX &&
+            event.clientY >= r.top - padY &&
+            event.clientY <= r.bottom + padY) ||
+          (event.target instanceof Element &&
+            Boolean(event.target.closest(".cp-expand-sheet, .cp-expand-trigger")));
+
+        if (inReadingZone) {
+          const body = openSheet.querySelector<HTMLElement>(".cp-expand-body");
+          const unitY =
+            event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? (body?.clientHeight ?? rail.clientHeight) : 1;
+          const inBody = event.target instanceof Element && Boolean(event.target.closest(".cp-expand-body"));
+          if (inBody && Math.abs(event.deltaX) < 1 && body && body.scrollHeight > body.clientHeight + 2) {
+            const goingDown = event.deltaY > 0;
+            const canScrollDown = body.scrollTop + body.clientHeight < body.scrollHeight - 2;
+            const canScrollUp = body.scrollTop > 2;
+            if ((goingDown && canScrollDown) || (!goingDown && canScrollUp)) return;
+          }
+          event.preventDefault();
+          if (body && event.deltaY !== 0) {
+            body.scrollTop += event.deltaY * unitY;
+          }
+          return;
+        }
+      }
+
+      if (Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return;
       if (event.target instanceof Element) {
-        const scroller = event.target.closest<HTMLElement>(".cp-manifesto-inner, .cp-expand-body");
+        const scroller = event.target.closest<HTMLElement>(".cp-manifesto-inner");
         if (scroller && scroller.scrollHeight > scroller.clientHeight + 2) {
           const goingDown = event.deltaY > 0;
           const canScrollDown = scroller.scrollTop + scroller.clientHeight < scroller.scrollHeight - 2;
@@ -1219,18 +1274,15 @@ export function CausalPanorama(props: CausalPanoramaProps) {
             <p>{FEATURE.transition[lang]}</p>
             <p>{FEATURE.aspiration[lang]}</p>
             <div className="cp-entries">
-              <button type="button" className="cp-invite" aria-haspopup="dialog" onClick={() => onSelectNode("a1")}>
-                {zh ? "深入了解生生设计" : "Read full ShengSheng design"} <Arrow />
+              <button type="button" className="cp-invite" onClick={() => goTo(THESIS_INDEX, "whip")}>
+                {zh ? "生生之道" : "The Way of ShengSheng"} <Arrow />
               </button>
-              <button type="button" className="cp-secondary" onClick={() => goTo(THESIS_INDEX, "whip")}>
-                {zh ? "思想纲领" : "Thesis"}
-              </button>
-              <button type="button" className="cp-secondary" onClick={() => goTo(0, "whip")}>
-                {zh ? "走过十三个项目" : "Walk 13 works"}
+              <button type="button" className="cp-secondary" aria-haspopup="dialog" onClick={() => setOverview("dossier")}>
+                {overviewTitle}
               </button>
             </div>
           </div>
-          <ShengShengDiagram lang={lang} onInspectShengSheng={() => onSelectNode("a1")} />
+          <ShengShengDiagram lang={lang} />
         </header>
 
         {/* Plate 1: Curatorial Thesis Wall — Four Pillars of ShengSheng */}
@@ -1277,20 +1329,9 @@ export function CausalPanorama(props: CausalPanoramaProps) {
             </blockquote>
 
             <footer className="cp-manifesto-foot">
-              <button type="button" className="cp-invite cp-manifesto-next" onClick={() => goTo(0)}>
+              <button type="button" className="cp-invite cp-manifesto-next" onClick={() => goTo(0, "whip")}>
                 {zh ? "从第一件作品开始：GridNote" : "Begin with work 01: GridNote"} <Arrow />
               </button>
-              <div className="cp-manifesto-links">
-                <button type="button" className="cp-secondary" aria-haspopup="dialog" onClick={() => setOverview("quotes")}>
-                  {zh ? "读思想原话集 ↗" : "Read selected quotes ↗"}
-                </button>
-                <button type="button" className="cp-secondary" aria-haspopup="dialog" onClick={() => setOverview("lineage")}>
-                  {zh ? "看完整脉络 ↗" : "Full lineage ↗"}
-                </button>
-                <button type="button" className="cp-secondary" onClick={() => onSelectNode("a1")}>
-                  {zh ? "读生生完整设计 ↗" : "Full ShengSheng design ↗"}
-                </button>
-              </div>
             </footer>
           </div>
         </section>
@@ -1321,13 +1362,6 @@ export function CausalPanorama(props: CausalPanoramaProps) {
       </div>
 
       <nav className="cp-controls" aria-label={zh ? "画廊导航" : "Gallery navigation"}>
-        <button type="button" className="cp-overview" aria-haspopup="dialog" onClick={() => setOverview("timeline")}>
-          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.25" aria-hidden="true">
-            <path d="M2 4h14M2 9h14M2 14h14" />
-          </svg>
-          {overviewTitle}
-        </button>
-
         <div className="cp-strip-wrap">
           <div className="cp-anchors">
             <button
@@ -1388,11 +1422,20 @@ export function CausalPanorama(props: CausalPanoramaProps) {
                 <h2 id="cp-heading">{active ? active.title[lang] : overviewTitle}</h2>
               </div>
               {!active && (
-                <div className="cp-archive-tabs" role="tablist" aria-label={zh ? "档案视图" : "Archive views"}>
+                <div className="cp-archive-tabs" role="tablist" aria-label={zh ? "全录视图" : "Compendium views"}>
                   <button
                     type="button"
                     role="tab"
-                    aria-selected={(overview ?? "timeline") === "timeline"}
+                    aria-selected={(overview ?? "dossier") === "dossier"}
+                    onClick={() => setOverview("dossier")}
+                  >
+                    {zh ? "生生设计" : "Design"}
+                    <span>{SHENGSHENG_TOC.length}</span>
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={overview === "timeline"}
                     onClick={() => setOverview("timeline")}
                   >
                     {zh ? "十三件代表作" : "13 Core Works"}
@@ -1404,7 +1447,7 @@ export function CausalPanorama(props: CausalPanoramaProps) {
                     aria-selected={overview === "lineage"}
                     onClick={() => setOverview("lineage")}
                   >
-                    {zh ? "完整脉络（2023–2027）" : "Full Lineage"}
+                    {zh ? "完整脉络" : "Lineage"}
                     <span>{LINEAGE_STAGES.length}</span>
                   </button>
                   <button
@@ -1413,7 +1456,7 @@ export function CausalPanorama(props: CausalPanoramaProps) {
                     aria-selected={overview === "quotes"}
                     onClick={() => setOverview("quotes")}
                   >
-                    {zh ? "思想原话集" : "Selected Quotes"}
+                    {zh ? "思想原话" : "Quotes"}
                     <span>{SELECTED_QUOTES.length}</span>
                   </button>
                 </div>
@@ -1423,33 +1466,22 @@ export function CausalPanorama(props: CausalPanoramaProps) {
               </button>
             </header>
             {active ? (
-              active.id === "a1" ? (
-                <ShengShengDossier
-                  work={active}
-                  lang={lang}
-                  index={pictures[active.id] ?? 0}
-                  setIndex={(next) => selectPicture(active.id, next)}
-                  onSelectNode={onSelectNode}
-                  onCiteArticle={openCitation}
-                  onOpenQuotes={() => {
-                    onSelectNode(null);
-                    setOverview("quotes");
-                  }}
-                />
-              ) : (
-                <WorkDetail
-                  work={active}
-                  lang={lang}
-                  onSelectNode={onSelectNode}
-                  onCiteArticle={openCitation}
-                  index={pictures[active.id] ?? 0}
-                  setIndex={(next) => selectPicture(active.id, next)}
-                />
-              )
+              <WorkDetail
+                work={active}
+                lang={lang}
+                onSelectNode={onSelectNode}
+                onCiteArticle={openCitation}
+                index={pictures[active.id] ?? 0}
+                setIndex={(next) => selectPicture(active.id, next)}
+              />
             ) : (
               <ArchiveDrawer
-                tab={overview ?? "timeline"}
+                tab={overview ?? "dossier"}
+                onTabChange={setOverview}
                 lang={lang}
+                shengShengWork={getMonumentById("a1")}
+                shengShengIndex={pictures.a1 ?? 0}
+                setShengShengIndex={(next) => selectPicture("a1", next)}
                 onSelectNode={(id) => {
                   setOverview(null);
                   onSelectNode(id);
