@@ -65,7 +65,7 @@ const LAYERS: readonly LayerSpec[] = [
     y: 310,
     w: 280,
     h: 102,
-    tag: { zh: "03A · 信号与对话", en: "03A · INTERFACE" },
+    tag: { zh: "03A · 信号端之一与对话", en: "03A · SIGNAL SURFACE & CHAT" },
     title: { zh: "Freestyle · 快模型", en: "Freestyle & Fast LLM" },
     sub: {
       zh: "编排 UI 聚焦注意力 · 流畅实时对话",
@@ -76,8 +76,8 @@ const LAYERS: readonly LayerSpec[] = [
       en: "Reconstructs meaning from lived runs",
     },
     note: {
-      zh: "快而文笔好的模型负责即时交流；Freestyle 编排 UI 聚焦注意力。像船一样的 UI 组件代表什么，来自系统运作的真实经历，而非训练数据。",
-      en: "A fast, eloquent model handles live chat while Freestyle arranges UI for focus. What a boat-like UI element means is rebuilt from lived system runs, not pretraining data.",
+      zh: "Freestyle 是总心智的信号端之一（与联网、硬件并列），编排 UI 聚焦注意力；快而文笔好的模型负责即时交流。像船一样的 UI 组件代表什么，来自系统运作的真实经历，而非训练数据。",
+      en: "Freestyle is one signal surface of the mind (alongside web and hardware), arranging UI for focus alongside a fast, eloquent dialogue model. What a boat-like widget means is rebuilt from lived runs, not pretraining.",
     },
   },
   {

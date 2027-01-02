@@ -14,6 +14,12 @@ import {
   type CausalVisual,
   type ProjectPassage,
 } from "../data/causalLandscape";
+import {
+  LINEAGE_STAGES,
+  QUOTE_THEMES,
+  SELECTED_QUOTES,
+  type QuoteThemeId,
+} from "../data/trajectoryArchive";
 import { PERSONAL_PROJECTS } from "../data/fountFields";
 import { MEMORY_LENS_COPY } from "../data/memoryBoxes";
 import type { Lang } from "../i18n/lang";
@@ -21,6 +27,7 @@ import { withSiteParams } from "../lib/lang-url";
 import { MathText } from "./MathText";
 import { MemoryLightbox } from "./MemoryLightbox";
 import { ShengShengDiagram } from "./ShengShengDiagram";
+import { ShengShengDossier } from "./ShengShengDossier";
 import "./MemoryField.css";
 import "./CausalPanorama.css";
 
@@ -216,25 +223,209 @@ function CitationReader({
   );
 }
 
-function RelatedWorks({ lang, onSelectNode }: Pick<CausalPanoramaProps, "lang" | "onSelectNode">) {
+type ArchiveTab = "timeline" | "lineage" | "quotes";
+
+function ArchiveDrawer({
+  tab,
+  onTabChange,
+  lang,
+  onSelectNode,
+  onCiteArticle,
+}: {
+  tab: ArchiveTab;
+  onTabChange: (next: ArchiveTab) => void;
+  lang: Lang;
+  onSelectNode: (id: CausalNodeId) => void;
+  onCiteArticle: (articleId: string) => void;
+}) {
+  const zh = lang === "zh";
+  const [quoteTheme, setQuoteTheme] = useState<QuoteThemeId>("all");
+
+  const visibleQuotes = useMemo(
+    () =>
+      quoteTheme === "all"
+        ? SELECTED_QUOTES
+        : SELECTED_QUOTES.filter((q) => q.theme === quoteTheme),
+    [quoteTheme],
+  );
+
   return (
-    <div className="cp-routes">
-      {FEATURE.chapters.map((chapter, index) => (
-        <section key={chapter.en}>
-          <h3>{chapter[lang]}</h3>
-          <p className="cp-chapter-question">{chapter.question[lang]}</p>
-          {works.filter((work) => work.chapter === index).map((work) => {
-            const num = String(works.indexOf(work) + 1).padStart(2, "0");
-            return (
-              <button type="button" key={work.id} onClick={() => onSelectNode(work.id)}>
-                <small>{num} · {work.period[lang]}</small>
-                <strong>{work.title[lang]}</strong>
-                <span>{work.story[0].lead[lang]}</span>
-              </button>
-            );
-          })}
-        </section>
-      ))}
+    <div className="cp-archive">
+      <div className="cp-archive-tabs" role="tablist" aria-label={zh ? "档案视图" : "Archive views"}>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === "timeline"}
+          onClick={() => onTabChange("timeline")}
+        >
+          {zh ? "十三件代表作" : "13 Core Works"}
+          <span>{works.length}</span>
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === "lineage"}
+          onClick={() => onTabChange("lineage")}
+        >
+          {zh ? "完整脉络（2023–2027）" : "Full Lineage (2023–2027)"}
+          <span>{LINEAGE_STAGES.length}</span>
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === "quotes"}
+          onClick={() => onTabChange("quotes")}
+        >
+          {zh ? "思想原话集" : "Selected Quotes"}
+          <span>{SELECTED_QUOTES.length}</span>
+        </button>
+      </div>
+
+      {tab === "timeline" && (
+        <div className="cp-routes">
+          {FEATURE.chapters.map((chapter, index) => (
+            <section key={chapter.en}>
+              <h3>{chapter[lang]}</h3>
+              <p className="cp-chapter-question">{chapter.question[lang]}</p>
+              {works.filter((work) => work.chapter === index).map((work) => {
+                const num = String(works.indexOf(work) + 1).padStart(2, "0");
+                return (
+                  <button type="button" key={work.id} onClick={() => onSelectNode(work.id)}>
+                    <small>{num} · {work.period[lang]}</small>
+                    <strong>{work.title[lang]}</strong>
+                    <span>{work.story[0].lead[lang]}</span>
+                  </button>
+                );
+              })}
+            </section>
+          ))}
+        </div>
+      )}
+
+      {tab === "lineage" && (
+        <div className="cp-lineage">
+          <p className="cp-archive-intro">
+            {zh
+              ? "画廊陈列了 13 件代表作品；下面补齐从 2023 年起步到 2027 年初生生架构定型的完整八段演进，讲清每个阶段要解决的问题、做了什么，以及推向下一段的转折。"
+              : "The gallery exhibits 13 representative works; below is the full eight-stage lineage from 2023 origins to ShengSheng’s current layered architecture—stating each stage’s problem, builds, and turning point."}
+          </p>
+          <ol className="cp-lineage-list">
+            {LINEAGE_STAGES.map((stage) => (
+              <li key={stage.id} className="cp-lineage-stage">
+                <div className="cp-lineage-head">
+                  <span className="cp-lineage-idx" aria-hidden="true">{stage.index}</span>
+                  <div>
+                    <small>{stage.period[lang]}</small>
+                    <h3>{stage.title[lang]}</h3>
+                  </div>
+                </div>
+                <dl className="cp-lineage-dl">
+                  <div>
+                    <dt>{zh ? "要解决的问题" : "Problem"}</dt>
+                    <dd>{stage.problem[lang]}</dd>
+                  </div>
+                  <div>
+                    <dt>{zh ? "关键产物" : "What I built"}</dt>
+                    <dd>{stage.built[lang]}</dd>
+                  </div>
+                  <div className="is-turn">
+                    <dt>{zh ? "转折与边界" : "Turning point"}</dt>
+                    <dd>{stage.turningPoint[lang]}</dd>
+                  </div>
+                </dl>
+                <div className="cp-lineage-links">
+                  {stage.works.map((workId) => {
+                    const work = getMonumentById(workId);
+                    return (
+                      <button
+                        type="button"
+                        key={workId}
+                        className="cp-chip-btn"
+                        onClick={() => onSelectNode(workId)}
+                      >
+                        {work.title[lang]} ↗
+                      </button>
+                    );
+                  })}
+                  {stage.articleId && stage.articleLabel && (
+                    <button
+                      type="button"
+                      className="cp-chip-btn is-essay"
+                      aria-haspopup="dialog"
+                      onClick={() => onCiteArticle(stage.articleId!)}
+                    >
+                      {stage.articleLabel[lang]} ↗
+                    </button>
+                  )}
+                  {stage.companions.map((item) => (
+                    <span key={item} className="cp-chip-muted">{item}</span>
+                  ))}
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+      )}
+
+      {tab === "quotes" && (
+        <div className="cp-quotes-pane">
+          <p className="cp-archive-intro">
+            {zh
+              ? "整理自 2025–2026 年开发对话、笔记手稿、语音推演与 44 条数字生命原则。按六组核心命题筛选，标出当时解决或界定了什么。"
+              : "Verbatim excerpts from 2025–2026 build logs, handwritten drafts, voice sessions, and the 44 digital-life principles—grouped by six core propositions."}
+          </p>
+          <div className="cp-quote-filters" role="group" aria-label={zh ? "按命题筛选" : "Filter by theme"}>
+            {QUOTE_THEMES.map((theme) => {
+              const count =
+                theme.id === "all"
+                  ? SELECTED_QUOTES.length
+                  : SELECTED_QUOTES.filter((q) => q.theme === theme.id).length;
+              return (
+                <button
+                  type="button"
+                  key={theme.id}
+                  aria-pressed={quoteTheme === theme.id}
+                  onClick={() => setQuoteTheme(theme.id)}
+                >
+                  {theme.label[lang]} <span>{count}</span>
+                </button>
+              );
+            })}
+          </div>
+          <ul className="cp-quote-list">
+            {visibleQuotes.map((item) => (
+              <li key={item.id} className="cp-quote-card">
+                <blockquote>{item.text[lang]}</blockquote>
+                <p className="cp-quote-note">{item.note[lang]}</p>
+                <footer className="cp-quote-foot">
+                  <span className="cp-quote-meta">
+                    {item.source[lang]} · <time>{item.date}</time>
+                  </span>
+                  <div className="cp-quote-actions">
+                    {item.workId && (
+                      <button
+                        type="button"
+                        onClick={() => onSelectNode(item.workId!)}
+                      >
+                        {getMonumentById(item.workId).title[lang]} ↗
+                      </button>
+                    )}
+                    {item.articleId && item.articleLabel && (
+                      <button
+                        type="button"
+                        aria-haspopup="dialog"
+                        onClick={() => onCiteArticle(item.articleId!)}
+                      >
+                        {item.articleLabel[lang]} ↗
+                      </button>
+                    )}
+                  </div>
+                </footer>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </div>
   );
 }
@@ -308,59 +499,14 @@ function passageFor(work: CausalMonument, picture: CausalVisual) {
   return work.story[picture.passage ?? 0] ?? work.story[0];
 }
 
-function ArchitectureBreakdown({ lang }: { lang: Lang }) {
-  const zh = lang === "zh";
-  return (
-    <section className="cp-sys" aria-label={zh ? "生生的核心架构" : "Core architecture of ShengSheng"}>
-      <h3>{zh ? "生生的核心架构" : "Core architecture of ShengSheng"}</h3>
-      <ol className="cp-sys-list">
-        {FEATURE.architecture.map((part) => (
-          <li key={part.index} className="cp-sys-item">
-            <div className="cp-sys-head">
-              <span className="cp-sys-idx" aria-hidden="true">{part.index}</span>
-              <div>
-                <strong>{part.name[lang]}</strong>
-                <small>{part.subtitle[lang]}</small>
-              </div>
-            </div>
-            <p>{part.detail[lang]}</p>
-          </li>
-        ))}
-      </ol>
-    </section>
-  );
-}
-
-function HonestLedger({ lang }: { lang: Lang }) {
-  const zh = lang === "zh";
-  return (
-    <section className="cp-ledger" aria-label={zh ? "走到今天：诚实实账" : "Where it stands: honest ledger"}>
-      <h3>{zh ? "走到今天：诚实实账（截至 2027.01）" : "Where it stands: honest ledger (Jan 2027)"}</h3>
-      <dl className="cp-ledger-list">
-        {FEATURE.honestLedger.map((entry) => (
-          <div key={entry.label.en} className="cp-ledger-item">
-            <dt>
-              <strong>{entry.label[lang]}</strong>
-              <span>{entry.metric[lang]}</span>
-            </dt>
-            <dd>{entry.detail[lang]}</dd>
-          </div>
-        ))}
-      </dl>
-    </section>
-  );
-}
-
 function Story({ work, index, lang }: Omit<PictureProps, "setIndex">) {
   const first = passageFor(work, work.gallery[index]);
   return (
     <>
       <Passage passage={first} workTitle={work.title[lang]} lang={lang} />
-      {work.id === "a1" && <ArchitectureBreakdown lang={lang} />}
       {work.story.filter((passage) => passage !== first).map((passage) => (
         <Passage key={passage.quote.zh + passage.lead.zh} passage={passage} workTitle={work.title[lang]} lang={lang} />
       ))}
-      {work.id === "a1" && <HonestLedger lang={lang} />}
     </>
   );
 }
@@ -576,7 +722,7 @@ export function CausalPanorama(props: CausalPanoramaProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   const lastWork = useRef<HTMLElement | null>(null);
   const drag = useRef<{ x: number; left: number } | null>(null);
-  const [overview, setOverview] = useState<"timeline" | null>(null);
+  const [overview, setOverview] = useState<ArchiveTab | null>(null);
   const [citationId, setCitationId] = useState<string | null>(null);
   const [pictures, setPictures] = useState<Partial<Record<CausalNodeId, number>>>({});
 
@@ -603,7 +749,14 @@ export function CausalPanorama(props: CausalPanoramaProps) {
   const [atStart, setAtStart] = useState(current === INTRO_INDEX);
   const active = activeNodeId && getMonumentById(activeNodeId);
   const modal = activeNodeId ?? overview;
-  const overviewTitle = zh ? "项目年表" : "Timeline";
+  const overviewTitle = zh ? "脉络与原话" : "Lineage & Quotes";
+  const dialogHeading = active
+    ? active.title[lang]
+    : overview === "lineage"
+      ? (zh ? "完整脉络（2023–2027）" : "Full Lineage (2023–2027)")
+      : overview === "quotes"
+        ? (zh ? "思想原话集" : "Selected Quotes")
+        : (zh ? "十三件代表作" : "13 Core Works");
 
   const goTo = useCallback((i: number, animate = true) => {
     const rail = wall.current;
@@ -808,8 +961,11 @@ export function CausalPanorama(props: CausalPanoramaProps) {
             <p>{FEATURE.transition[lang]}</p>
             <p>{FEATURE.aspiration[lang]}</p>
             <div className="cp-entries">
-              <button type="button" className="cp-invite" onClick={() => goTo(THESIS_INDEX)}>
-                {zh ? "阅读思想纲领" : "Read the thesis"} <Arrow />
+              <button type="button" className="cp-invite" aria-haspopup="dialog" onClick={() => onSelectNode("a1")}>
+                {zh ? "深入了解生生设计" : "Read full ShengSheng design"} <Arrow />
+              </button>
+              <button type="button" className="cp-secondary" onClick={() => goTo(THESIS_INDEX)}>
+                {zh ? "思想纲领" : "Thesis"}
               </button>
               <button type="button" className="cp-secondary" onClick={() => goTo(0)}>
                 {zh ? "走过十三个项目" : "Walk 13 works"}
@@ -866,9 +1022,17 @@ export function CausalPanorama(props: CausalPanoramaProps) {
               <button type="button" className="cp-invite cp-manifesto-next" onClick={() => goTo(0)}>
                 {zh ? "从第一件作品开始：GridNote" : "Begin with work 01: GridNote"} <Arrow />
               </button>
-              <button type="button" className="cp-secondary" onClick={() => onSelectNode("a1")}>
-                {zh ? "直接查看生生现状 ↗" : "Inspect ShengSheng today ↗"}
-              </button>
+              <div className="cp-manifesto-links">
+                <button type="button" className="cp-secondary" aria-haspopup="dialog" onClick={() => setOverview("quotes")}>
+                  {zh ? "读思想原话集 ↗" : "Read selected quotes ↗"}
+                </button>
+                <button type="button" className="cp-secondary" aria-haspopup="dialog" onClick={() => setOverview("lineage")}>
+                  {zh ? "看完整脉络 ↗" : "Full lineage ↗"}
+                </button>
+                <button type="button" className="cp-secondary" onClick={() => onSelectNode("a1")}>
+                  {zh ? "读生生完整设计 ↗" : "Full ShengSheng design ↗"}
+                </button>
+              </div>
             </footer>
           </div>
         </section>
@@ -959,30 +1123,51 @@ export function CausalPanorama(props: CausalPanoramaProps) {
         onCancel={(event) => { event.preventDefault(); dismiss(); }}
         onClick={(event) => { if (event.target === event.currentTarget) dismiss(); }}>
         {modal && (
-          <div key={modal} className="cp-panel">
+          <div key={activeNodeId ?? "archive"} className="cp-panel">
             <header>
               <div>
                 {active && <small>{FEATURE.chapters[active.chapter][lang]} · {active.period[lang]}</small>}
-                <h2 id="cp-heading">{active ? active.title[lang] : overviewTitle}</h2>
+                <h2 id="cp-heading">{dialogHeading}</h2>
               </div>
               <button type="button" className="cp-close" onClick={dismiss}>
                 {zh ? "收回" : "Close"} <span aria-hidden="true">×</span>
               </button>
             </header>
             {active ? (
-              <WorkDetail
-                work={active}
-                lang={lang}
-                onSelectNode={onSelectNode}
-                onCiteArticle={openCitation}
-                index={pictures[active.id] ?? 0}
-                setIndex={(next) => selectPicture(active.id, next)}
-              />
+              active.id === "a1" ? (
+                <ShengShengDossier
+                  work={active}
+                  lang={lang}
+                  index={pictures[active.id] ?? 0}
+                  setIndex={(next) => selectPicture(active.id, next)}
+                  onSelectNode={onSelectNode}
+                  onCiteArticle={openCitation}
+                  onOpenQuotes={() => {
+                    onSelectNode(null);
+                    setOverview("quotes");
+                  }}
+                />
+              ) : (
+                <WorkDetail
+                  work={active}
+                  lang={lang}
+                  onSelectNode={onSelectNode}
+                  onCiteArticle={openCitation}
+                  index={pictures[active.id] ?? 0}
+                  setIndex={(next) => selectPicture(active.id, next)}
+                />
+              )
             ) : (
-              <RelatedWorks lang={lang} onSelectNode={(id) => {
-                setOverview(null);
-                onSelectNode(id);
-              }} />
+              <ArchiveDrawer
+                tab={overview ?? "timeline"}
+                onTabChange={setOverview}
+                lang={lang}
+                onSelectNode={(id) => {
+                  setOverview(null);
+                  onSelectNode(id);
+                }}
+                onCiteArticle={openCitation}
+              />
             )}
           </div>
         )}
