@@ -49,6 +49,7 @@ export interface CausalMonument {
   chapter: 0 | 1 | 2 | 3;
   period: LocalizedText;
   title: LocalizedText;
+  clarity: LocalizedText;
   story: ProjectPassage[];
   gallery: CausalVisual[];
   portals: CausalPortal[];
@@ -58,7 +59,16 @@ export interface ChapterMeta {
   zh: string;
   en: string;
   short: LocalizedText;
+  emergence: LocalizedText;
   question: LocalizedText;
+  leap: LocalizedText;
+  companions: LocalizedText;
+}
+
+export interface LedgerEntry {
+  label: LocalizedText;
+  metric: LocalizedText;
+  detail: LocalizedText;
 }
 
 export interface ReflectionPillar {
@@ -98,41 +108,87 @@ export const FEATURE = {
     zh: "语言能力已经足够锋利，真正缺席的是生命得以成立的四件事：来自真实运作的经历、有限之身与情感权重、能改写自身组装逻辑的总心智与规则层，以及化作作品的世界投影。",
     en: "Fluency in language is already here. What remains missing are four conditions of a living mind: experience earned from running in the world rather than pretraining, a finite body with time-weighted feeling, a master mind that rewrites its own context assembly alongside heuristic rules, and works projected from its own understanding of reality.",
   },
+  manifestoEpigraph: {
+    quote: {
+      zh: "给机器加入他的经验不会削弱他的能力，只削弱他的神性。我不想让机器凌驾于人类之上，只想赋予它感受它自身的边界和力量。",
+      en: "Adding lived experience does not weaken a machine’s capability—it only strips away its false godhood. I do not want a machine towering above humanity; I want to give it a sense of its own boundaries and strength.",
+    },
+    source: {
+      zh: "简永杰 · 2026《环境感知智能》手稿",
+      en: "Jian Yongjie · 2026 manuscript, Environment-Aware Intelligence",
+    },
+  },
   chapters: [
     {
       zh: "一　从一张纸到一间书房",
       en: "I · From a sheet of paper to a shared study",
       short: { zh: "一 · 纸面", en: "I · Surface" },
+      emergence: { zh: "正在成形：感知与共享界面", en: "Emerging: Perception & shared surface" },
       question: {
         zh: "在谈「智能」之前，机器能否先看见我们共用的空间与空白？",
         en: "Before speaking of intelligence, can a machine perceive the shared surface and empty space between us?",
+      },
+      leap: {
+        zh: "起初并没有宏大蓝图，我只是想和机器共用一张方格纸、一块白板。等它真的能感知空白、走进书房，我才看清：感知与共享界面，是整个系统的第一块底座。",
+        en: "There was no grand blueprint at first—only graph paper and a whiteboard shared with AI. Watching it sense open space and step into a study revealed the first foundation: perception and a shared surface.",
+      },
+      companions: {
+        zh: "同期探索：共时Agent（With you, in time.）· 决策牌局 · ani-auto · auto-asset · OpenClaw 空心跳教训",
+        en: "Companion builds: Synchronic Agent · Decision Cards · ani-auto · auto-asset · OpenClaw heartbeat lesson",
       },
     },
     {
       zh: "二　一本书可以成为怎样的世界",
       en: "II · The worlds inside books",
       short: { zh: "二 · 成境", en: "II · Worlds" },
+      emergence: { zh: "正在成形：知识化作世界投影", en: "Emerging: Worlds as cognitive projections" },
       question: {
         zh: "当知识展开成可进入的空间，策展与判断如何发生？",
         en: "When knowledge unfolds into navigable space, how does curation become judgment?",
+      },
+      leap: {
+        zh: "既然机器能布置书房，一本书能否自己长出景物与展厅？这一段让我看清「交互环境本质是世界的投影」——也第一次撞见缺口：人停止翻页，世界就静止了。",
+        en: "If an agent can furnish a study, can a book grow landscapes and galleries? These works clarified that environments are projections of a world—and exposed the gap: stop turning pages, and everything freezes.",
+      },
+      companions: {
+        zh: "同期探索：Funbook · bookplain · Fount · RLM · 8 月长文群（文件原生心智 / 杏仁核 / 可反悔的智能 / RSI）",
+        en: "Companion builds: Funbook · bookplain · Fount · RLM · August essays (File-Native Mind, Amygdala, Revisable Agents, RSI)",
       },
     },
     {
       zh: "三　当我离开，世界还会怎样变化",
       en: "III · What happens when I leave?",
       short: { zh: "三 · 自转", en: "III · Life" },
+      emergence: { zh: "正在成形：真实经历、有限之身与演化规则", en: "Emerging: Lived history, finitude & rules" },
       question: {
         zh: "人停止翻页以后，世界如何自转，生命又为何必须付出感知的代价？",
         en: "When the reader steps away, how does a world keep turning—and why must perception carry a cost?",
+      },
+      leap: {
+        zh: "为了弄懂世界怎样在人离开后继续运转，我扎进人工生命、局部视野、反事实记忆与池塘里的代谢代价。直到给鱼权衡眼睛的能耗，我才真正看清：经历、记忆与规则，都从有限的运作中长出来。",
+        en: "To see how worlds evolve without us, I built artificial life, partial-observability dramas, counterfactual droughts, and energy-constrained fish. Weighing the metabolic cost of eyes made it clear: memory, rules, and preference grow out of finitude.",
+      },
+      companions: {
+        zh: "同期探索：诗经长卷 · 脑位置场解码 Brain · 一念 yinian · 呼吸 BREATH · Enacture（体验 = 实际 − 预期）",
+        en: "Companion builds: Shijing Scroll · Brain place-cell decoder · yinian · BREATH · Enacture (Experience = Reality − Expectation)",
       },
     },
     {
       zh: "四　创造世界的心智也在生长",
       en: "IV · How the maker grows",
       short: { zh: "四 · 发育", en: "IV · Mind" },
+      emergence: { zh: "结构合拢：总心智、启发式规则与世界投影", en: "Complete: Master mind, heuristic rules & worlds" },
       question: {
         zh: "我一直在为世界里的角色设计感官与过去——那么，造世界的心智本身呢？",
         en: "I kept designing senses and pasts for creatures inside a world. What about the mind that creates it?",
+      },
+      leap: {
+        zh: "前面十一个项目都在给世界里的角色设计感官与过去。走到 ShengX，镜头终于调转：真正需要个人史、能改写自身上下文组装逻辑、并借作品投射世界的，是创造这一切的总心智——生生由此合拢。",
+        en: "Eleven projects designed senses and histories for creatures inside a world. At ShengX, the lens turned around: what needed a lived history, self-modifying context assembly, and projected works was the maker itself. Everything converged into ShengSheng.",
+      },
+      companions: {
+        zh: "同期探索：Borned（840 提交）· SuperGame（10 条事故台账）· Imago · agent-story · NESP → 三仓合流",
+        en: "Companion builds: Borned (840 commits) · SuperGame (10-incident ledger) · Imago · agent-story · NESP → Three-repo convergence",
       },
     },
   ] as readonly ChapterMeta[],
@@ -149,8 +205,8 @@ export const FEATURE = {
         en: "Connected to hardware and the web, it is a participant in the world. When signals arrive from a surface like Freestyle, it reconstructs what each element means for the user from its own operational history—even a UI component shaped like a boat carries semantics tied to shared runs. Managing itself with human-given symbols compresses experience while keeping cognition aligned with ours.",
       },
       essays: [
+        { id: "environmental-deprivation-perception-01", label: { zh: "《由“环境剥夺”见感知》", en: "Perception via Deprivation" } },
         { id: "frome-2026-07-14-09-17", label: { zh: "《资源人格》", en: "Resource Persona" } },
-        { id: "frome-2026-07-15-22-11", label: { zh: "《身体问题》", en: "The Body Question" } },
         { id: "frome-2026-06-11-09-41", label: { zh: "《记忆要重构》", en: "Reconstructed Memory" } },
       ],
     },
@@ -162,13 +218,13 @@ export const FEATURE = {
         en: "Resource constraints anchor machine interoception; feeling begins when something matters across time.",
       },
       purpose: {
-        zh: "算力、token、本机负载与人的注意力，共同构成机器的有限之身；当我开始剪片，它觉察并放缓后台，认识自己与体谅他人就在同一处发生。记忆不是检索，匀速衰减也不是时间感——当世界模型（真）遇上精神模型（轻重、氛围与分寸），它才懂得为何聚焦、何时克制打扰、又在何处不完全屈服。",
-        en: "Compute, tokens, local load, and human attention form its finite body; yielding when I edit a film unites self-awareness with tact. Memory is not lookup, and uniform decay is not time: only where causality meets weight, rhythm, and restraint does an agent know what matters, when to hold back, and when to disagree.",
+        zh: "算力、token、本机负载与人的注意力，共同构成机器的有限之身；行动与控制权归用户，但内部认知与感知判断绝不因顺从指令而被轻易扭曲（反谄媚）。当世界模型（真）遇上精神模型（轻重、氛围与分寸），它才懂得为何聚焦、何时克制打扰、又在何处不完全屈服。",
+        en: "Compute, tokens, local load, and human attention form its finite body; control belongs to the user, yet internal perception and judgment must never bend into sycophancy. Only where causality meets weight, rhythm, and restraint does an agent know what matters, when to hold back, and when to disagree.",
       },
       essays: [
+        { id: "amygdala", label: { zh: "《杏仁核》", en: "Amygdala" } },
         { id: "frome-2026-07-19-13-28", label: { zh: "《时间感知》", en: "Time Perception" } },
         { id: "frome-2026-06-30-13-22", label: { zh: "《世界与精神》", en: "World & Spirit" } },
-        { id: "frome-2026-06-22-12-41", label: { zh: "《不完全屈服》", en: "Not Always Yielding" } },
       ],
     },
     {
@@ -183,9 +239,9 @@ export const FEATURE = {
         en: "The master mind governs not just what fills context, but how context is assembled. Between signals and mind sits a Heuristic Learning layer (inspired by Jiayi Weng) tuned from past trajectories to sustain live operation—coordinating fast, eloquent user-facing LLMs while ensuring signals can always reach the master mind.",
       },
       essays: [
-        { id: "frome-2026-06-28-22-58", label: { zh: "《尺度超越》", en: "Transcending Scale" } },
-        { id: "frome-2026-07-01-21-43", label: { zh: "《上下文策略》", en: "Context Strategy" } },
-        { id: "frome-2026-07-21-21-05", label: { zh: "《材料与智能》", en: "Material & Mind" } },
+        { id: "file-native-agent-resource-constrained-mind", label: { zh: "《文件原生心智》", en: "File-Native Mind" } },
+        { id: "luna-tts-revisable-agent", label: { zh: "《可反悔的智能》", en: "Revisable Agents" } },
+        { id: "rsi", label: { zh: "《RSI：强到底是什么》", en: "What Is RSI?" } },
       ],
     },
     {
@@ -202,7 +258,7 @@ export const FEATURE = {
       essays: [
         { id: "frome-2026-06-06-21-40", label: { zh: "《经验流》", en: "Experience Stream" } },
         { id: "frome-2026-06-22-22-31", label: { zh: "《一个主体》", en: "One Subject" } },
-        { id: "frome-2026-06-15-23-01", label: { zh: "《机器的POV》", en: "Machine POV" } },
+        { id: "llm-cognitive-capability-production-relations", label: { zh: "《当认知能力成为基础设施》", en: "Cognition as Infrastructure" } },
       ],
     },
   ] as readonly ReflectionPillar[],
@@ -212,17 +268,17 @@ export const FEATURE = {
       name: { zh: "总心智（上下文自组装）", en: "Master Mind (Self-Assembling Context)" },
       subtitle: { zh: "不仅决定填什么，更决定如何组装", en: "Governs how context is assembled, not merely what enters it" },
       detail: {
-        zh: "一个大语言模型作为总心智控制整个系统，核心权限在于能够直接操作并改写自己的上下文组装逻辑。系统内的关键信号总能以某种路径抵达它，让它审视过往决定、修正盲区，并保留前后心智之间可追因的连续性。",
-        en: "A single master LLM governs the whole system with the ability to edit its own context-assembly logic. Signals inside the system always remain reachable so it can inspect past choices, catch blind spots, and preserve causal continuity across turns.",
+        zh: "一个大语言模型作为总心智控制整个系统，核心权限在于能够直接操作并改写自己的上下文组装逻辑。系统内的关键信号总能以某种路径抵达它，让它审视过往决定、修正盲区，并保留前后心智之间可追因的连续性；行动与环境控制权上用户最高，但内部认知与感知判断绝不因顺从指令而被轻易扭曲（反谄媚）。",
+        en: "A single master LLM governs the whole system with the ability to edit its own context-assembly logic. Signals inside the system always remain reachable so it can inspect past choices, catch blind spots, and preserve causal continuity across turns. Control over actions belongs to the user, yet internal perception and judgment never bend into sycophancy.",
       },
     },
     {
       index: "02",
-      name: { zh: "启发式规则层与用户侧快模型", en: "Heuristic Learning Layer & Fast User-Facing LLM" },
-      subtitle: { zh: "由历史轨迹调试演化 · 无需每次重算", en: "Tuned from historical trajectories · sustains live responsiveness" },
+      name: { zh: "启发式规则层、做梦机制与快模型", en: "Heuristic Rules, Dreaming & Fast User LLM" },
+      subtitle: { zh: "由历史轨迹调试演化 · 闲时清理冗余通道", en: "Tuned from trajectories · prunes unused channels in idle cycles" },
       detail: {
-        zh: "在原始信号与总心智之间，运行着受翁家翌（Jiayi Weng）Heuristic Learning 启发的启发式规则层——从历史轨迹反复调试而来，支撑系统的日常调度与感知过滤。需要自然语言的节点则嵌入合适模型：例如用户侧由快而文笔好的模型负责即时交流，受规则协调，必要时也可由总心智直接接管操作。",
-        en: "Between raw signals and the master mind sits a Heuristic Learning layer (after Jiayi Weng), evolved from historical trajectories to keep daily routing and filtering fast without burning master-mind tokens on every beat. Where natural language is needed, specialized models sit inside—such as a fast, eloquent user-facing model steered by rules or directly by the master mind.",
+        zh: "在原始信号与总心智之间，运行着受翁家翌（Jiayi Weng）Heuristic Learning 启发的启发式规则层——从历史轨迹反复调试而来，支撑系统的日常调度与感知过滤；闲时的「做梦机制」则清理清醒时经验证无用的信号通道并沉淀高层语义。需要自然语言的节点嵌入合适模型：例如用户侧由快而文笔好的模型负责即时交流，受规则协调，必要时也可由总心智直接接管操作。",
+        en: "Between raw signals and the master mind sits a Heuristic Learning layer (after Jiayi Weng), evolved from historical trajectories to keep routing fast without burning master-mind tokens on every beat; an idle dreaming mechanism prunes proven-useless channels and consolidates higher-level semantics. Where language is needed, specialized models sit inside—such as a fast, eloquent user-facing model steered by rules or directly by the master mind.",
       },
     },
     {
@@ -230,17 +286,17 @@ export const FEATURE = {
       name: { zh: "Freestyle 信号端与经历意义重建", en: "Freestyle Signal Surface & Experiential Meaning" },
       subtitle: { zh: "界面上的「一艘船」，来自系统自己的经历", en: "A boat-like UI element carries meaning from lived runs, not pretraining" },
       detail: {
-        zh: "Freestyle 是总心智的一个重要信号端：在安静的纸面上编排 UI 组件，帮人聚焦真正重要或有价值的对象。当信号从界面传回，agent 会基于系统自身运作累积的经历——而不是 LLM 预训练数据——重建每个组件对用户与对自己的含义；再用人类赋予的符号与语言描述自身，既压缩信息，又与人的认知大致对齐。",
-        en: "Freestyle is one primary signal surface of the mind, orchestrating quiet UI components to focus human attention. When signals return, the agent reconstructs what an element—like a boat-shaped widget—means for the user out of its own operational history rather than pretraining weights, then uses human-given symbols to compress that state and align with human cognition.",
+        zh: "Freestyle 是总心智的一个重要信号端：在安静的棉纸书面上编排 UI 组件，帮人聚焦真正重要或有价值的对象。当信号从界面传回，agent 会基于系统自身运作累积的经历——而不是 LLM 预训练数据——重建每个组件对用户与对自己的含义；再用人类赋予的符号与语言描述自身，既压缩信息，又与人的认知大致对齐。",
+        en: "Freestyle is one primary signal surface of the mind, orchestrating quiet UI components on cotton paper to focus human attention. When signals return, the agent reconstructs what an element—like a boat-shaped widget—means for the user out of its own operational history rather than pretraining weights, then uses human-given symbols to compress that state and align with human cognition.",
       },
     },
     {
       index: "04",
       name: { zh: "作品创作管线：设计投影 × 开放实现", en: "Creation Pipeline: Projected Authors × Open Engines" },
-      subtitle: { zh: "在自造环境中孕育作者 · 随时接入 Godot 与 Three.js", en: "Projected authors in crafted worlds · Godot, Three.js & live web" },
+      subtitle: { zh: "先写计算感知程序看见环境 · 随时接入 Godot 与 Three.js", en: "Executable perceptual programs · Godot, Three.js & live web" },
       detail: {
-        zh: "交互环境本质是真实世界的一个投影，因此生生必然走向作品创作。实现端不封闭造轮子，而是调用 Godot、Three.js 等成熟管线，并随时联网学习外界新做法、更新工具链；设计端则基于它对世界与用户的理解，投射出独立作者，让作者在同样由 agent 设计的环境中亲身感知并创作。",
-        en: "Because every interactive environment projects a grasp of reality, ShengSheng builds works along two decoupled tracks. Implementation invokes external engines like Godot or Three.js and checks the web to update its toolchain; design projects autonomous authors inside agent-crafted worlds so those authors perceive, live, and create from distinct viewpoints.",
+        zh: "交互环境本质是真实世界的一个投影，因此生生必然走向作品创作。实现端不封闭造轮子，而是调用 Godot、Three.js 等成熟管线，并随时联网学习外界新做法、更新工具链；设计端则基于它对世界与用户的理解，投射出独立作者，让创作者先编写可执行的计算感知程序去「感知」自己造出的环境，再在其中创作。",
+        en: "Because every interactive environment projects a grasp of reality, ShengSheng builds works along two decoupled tracks. Implementation invokes external engines like Godot or Three.js and checks the web to update its toolchain; design projects autonomous authors inside agent-crafted worlds—writing executable perceptual programs to sense the environment they build before creating within it.",
       },
     },
     {
@@ -253,6 +309,32 @@ export const FEATURE = {
       },
     },
   ] as readonly ArchitecturePart[],
+  honestLedger: [
+    {
+      label: { zh: "三仓收束（截至 2027.01）", en: "Three-Repo Convergence (Jan 2027)" },
+      metric: { zh: "1,796 / 1,800 行内核 · 2,210 次离线回放 100% 复现", en: "1,796 / 1,800 LOC kernel · 2,210 deterministic replays" },
+      detail: {
+        zh: "经历 Borned（840 次提交）、SuperGame（10 条正式事故台账）与 Imago 后剥壳退骨，收束为 shengsheng-kernel、Freestyle 棉纸书案与 social-operation 三仓；已跑通同一主体从书案读原件、离页后台醒来并回到原稿（dry-home-04 连续 6 回合预演）。",
+        en: "Distilled after Borned (840 commits), SuperGame (10 logged regression incidents), and Imago into three repositories—shengsheng-kernel, Freestyle, and social-operation. Cross-session wake-up and in-place return now pass end-to-end in 6-turn deterministic runs.",
+      },
+    },
+    {
+      label: { zh: "44 条数字生命原则实账", en: "44 Digital-Life Principles Audit" },
+      metric: { zh: "13 已通 · 20 半通 · 11 未做", en: "13 passing · 20 partial · 11 unbuilt" },
+      detail: {
+        zh: "已跑通文件即身体、行动产生经历、五维成本可读与统一事件唤醒；真正未打通的硬骨头也敞开记录——包括解除主心智派生模型子代理的硬锁、闲时做梦清理通道、多模态感知，以及在长程真实相处里证明自主编排界面与心智变化（mind_delta）。",
+        en: "File-as-body, action-driven experience, five-dimensional cost visibility, and unified event wakes work today. Open hard frontiers remain tracked honestly: unlocking model sub-agent spawning, idle dreaming/channel pruning, multimodal sensing, and long-horizon proof of autonomous layout and mind shifts.",
+      },
+    },
+    {
+      label: { zh: "全年踩过的四面镜子", en: "Four Mirrors From a Year of Failures" },
+      metric: { zh: "假绿灯 · 只写不读 · 模板覆盖 · 缓存反噬", en: "False greens · Unread logs · Fallback traps · Cache inversion" },
+      detail: {
+        zh: "OpenClaw 每 30 分钟烧 400k 上下文却 0B 记忆；Borned 122 项自动测试全绿但实机抽屉被木块挡死；盲删上下文打碎前缀缓存反让花费暴涨 26%；SuperGame 新作品被硬编码模板覆盖——每一次自欺与返工，都刻进了今天的边界。",
+        en: "OpenClaw burned 400k tokens per heartbeat with 0 B memory; Borned passed 122 automated checks while its real drawer stayed blocked; blindly pruning context shattered prefix cache and raised cost 26%; hardcoded fallbacks overwrote new works. Every failure hardened today’s boundaries.",
+      },
+    },
+  ] as readonly LedgerEntry[],
 };
 
 export const CAUSAL_MONUMENTS: readonly CausalMonument[] = [
@@ -262,6 +344,7 @@ export const CAUSAL_MONUMENTS: readonly CausalMonument[] = [
     chapter: 0,
     period: { zh: "2026.01", en: "Jan 2026" },
     title: { zh: "GridNote", en: "GridNote" },
+    clarity: { zh: "看清：共享空间与空白", en: "Clarity: Shared space & margins" },
     story: [
       {
         date: "2026-01-13",
@@ -299,6 +382,7 @@ export const CAUSAL_MONUMENTS: readonly CausalMonument[] = [
     chapter: 0,
     period: { zh: "2026.02 — 03", en: "Feb – Mar 2026" },
     title: { zh: "AI Stroke Writer", en: "AI Stroke Writer" },
+    clarity: { zh: "看清：把环境几何交给感知", en: "Clarity: Geometry as sensory input" },
     story: [
       {
         date: "2026-03-02",
@@ -327,6 +411,7 @@ export const CAUSAL_MONUMENTS: readonly CausalMonument[] = [
     chapter: 0,
     period: { zh: "2026.04 — 05", en: "Apr – May 2026" },
     title: { zh: "Metagent", en: "Metagent" },
+    clarity: { zh: "看清：空间是思维的外显", en: "Clarity: Space as externalized thought" },
     story: [
       {
         date: "2026-05-19",
@@ -372,6 +457,7 @@ export const CAUSAL_MONUMENTS: readonly CausalMonument[] = [
     chapter: 0,
     period: { zh: "2026.06", en: "Jun 2026" },
     title: { zh: "FroMe", en: "FroMe" },
+    clarity: { zh: "看清：机器必须走进环境", en: "Clarity: Stepping inside the room" },
     story: [
       {
         date: "2026-06-02",
@@ -410,6 +496,7 @@ export const CAUSAL_MONUMENTS: readonly CausalMonument[] = [
     chapter: 1,
     period: { zh: "2026.07", en: "Jul 2026" },
     title: { zh: "RingBook", en: "RingBook" },
+    clarity: { zh: "看清：内容可生长出景物", en: "Clarity: Content grows scenery" },
     story: [
       {
         date: "2026-07-17",
@@ -446,6 +533,7 @@ export const CAUSAL_MONUMENTS: readonly CausalMonument[] = [
     chapter: 1,
     period: { zh: "2026.07", en: "Jul 2026" },
     title: { zh: "MuseumBook", en: "MuseumBook" },
+    clarity: { zh: "看清：策展本身就是判断", en: "Clarity: Curation is judgment" },
     story: [
       {
         date: "2026-07-17",
@@ -482,6 +570,7 @@ export const CAUSAL_MONUMENTS: readonly CausalMonument[] = [
     chapter: 1,
     period: { zh: "2026.07", en: "Jul 2026" },
     title: { zh: "万卷", en: "WanJuan" },
+    clarity: { zh: "看清：静态星图缺少自转时间", en: "Clarity: Maps lack living time" },
     story: [
       {
         date: "2026-06-21",
@@ -518,6 +607,7 @@ export const CAUSAL_MONUMENTS: readonly CausalMonument[] = [
     chapter: 2,
     period: { zh: "2026.09", en: "Sep 2026" },
     title: { zh: "人工生命史", en: "ALife History" },
+    clarity: { zh: "看清：极简规则可涌现结构", en: "Clarity: Emergence from minimal rules" },
     story: [
       {
         date: "2026-09-22",
@@ -527,7 +617,7 @@ export const CAUSAL_MONUMENTS: readonly CausalMonument[] = [
         lead: { zh: "我回头去读人工生命的历史。", en: "I turned back to the history of artificial life." },
         body: { zh: "在康威的《生命游戏》里，五个亮格组成的滑翔机每四步沿对角线前进一格。每个格子都留在原地，真正在穿行的是结构本身。", en: "In Conway’s Game of Life, a five-cell glider advances one diagonal square every four ticks. Every cell stays put; what travels is the pattern itself." },
         emphasis: { zh: "我把这段思想史整理成可实时运行的展览，却也看见了简单规则的边界：滑翔机没有记忆、没有偏好，也没有目的地。若每个个体都带着不同的经历，面对同一件事会怎样行动？", en: "I turned that lineage into a runnable exhibition—and immediately met its boundary: the glider has no memory, no preference, and nowhere it wants to go. What happens when individuals carry distinct histories into the same event?" },
-        followUp: { zh: "网站左上角的标记，至今仍是这枚五个方格的滑翔机。它提醒我生命的两重底色：极简的规则足以生出持久的结构，但要走向真正的心智，个体必须能够记住上次在哪里扑了空，并因此改变下一次的方向。", en: "The five-square glider still sits in the top corner of this site. It reminds me of both halves of life: minimal rules can sustain persistent form, yet real agency begins only when an entity remembers where it came up empty and alters its course." },
+        followUp: { zh: "网站左上角的标记，至今仍是这枚五个方格的滑翔机。9 月的一次语音推演里，我推翻了自己原本说的「自底向上」，改成「从中间往上，中间不够再往深处挖」。极简规则能生出结构，但真正的心智必须在运行中记住扑空的经验、调整下一步。", en: "The five-square glider still sits in the corner of this site. In a September voice session I corrected my own “bottom-up” instinct to “from the middle upward, digging deeper only when the middle falls short.” Minimal rules sustain form; real agency begins when an entity remembers where it came up empty and changes course." },
       },
     ],
     gallery: [
@@ -540,6 +630,7 @@ export const CAUSAL_MONUMENTS: readonly CausalMonument[] = [
     ],
     portals: [
       { kind: "project-card", label: { zh: "进入人工生命史", en: "Enter ALife History" }, target: "alife" },
+      { kind: "article", label: { zh: "读《从一帧变化到一段可靠行动（ARC-3）》", en: "Read: ARC-3 & Hierarchical Agents" }, target: "arc3-executable-operators-hierarchical-agents" },
     ],
   },
   {
@@ -548,6 +639,7 @@ export const CAUSAL_MONUMENTS: readonly CausalMonument[] = [
     chapter: 2,
     period: { zh: "2026.10", en: "Oct 2026" },
     title: { zh: "wode", en: "wode" },
+    clarity: { zh: "看清：局部视野催生独立推测", en: "Clarity: Partial sight breeds inference" },
     story: [
       {
         date: "2026-09-08",
@@ -582,6 +674,7 @@ export const CAUSAL_MONUMENTS: readonly CausalMonument[] = [
     chapter: 2,
     period: { zh: "2026.10", en: "Oct 2026" },
     title: { zh: "竹子", en: "Zhuzi" },
+    clarity: { zh: "看清：记忆就是判断的地形", en: "Clarity: Memory is judgment’s terrain" },
     story: [
       {
         date: "2026-09-03",
@@ -591,7 +684,7 @@ export const CAUSAL_MONUMENTS: readonly CausalMonument[] = [
         lead: { zh: "把我的劝告撤掉，再过一次旱季。", en: "Withdraw my advice, and live the drought again." },
         body: { zh: "在《推门·旱》里，我可以劝农夫省粮，也可以劝田伯开仓。最初做对照重演时，程序把人物的记忆和我的劝告一并清掉了；我把他们的过去还给他们，只撤去我说的那句话。", en: "In Drought, I could urge a farmer to ration grain or an official to open the granary. Our first counterfactual replay accidentally wiped the characters’ memories along with my advice. I restored their past and removed only my words." },
         emphasis: { zh: "清掉记忆的那一刻，连「我在劝谁」都变了。我能替角色写好一段过去——可一个真实的生命，最初为什么会演化出记忆？", en: "Erasing his memory changed the very person I was trying to persuade. I could author a backstory for a character—but why does a living organism need memory in the first place?" },
-        followUp: { zh: "挨过饥荒的农夫禾，与从未饿过肚子的人，听见「省粮」两个字时心中的重量完全不同。那次失误让我明白：记忆不是附在人格外面的档案袋，记忆本身就是判断的地形。", en: "A farmer who has survived famine hears “save grain” with a weight no untouched mind can share. That bug crystallized something deeper: memory is not an archive attached to an agent—it is the very terrain on which judgment happens." },
+        followUp: { zh: "挨过饥荒的农夫禾，与从未饿过肚子的人，听见「省粮」两个字时心中的重量完全不同。紧接着在 Enacture 里我写下一条公式：「体验 = 世界实际发生的 − 玩家以为会发生的。」记忆不是附在人格外面的档案袋，记忆本身就是判断与预期落差的地形。", en: "A farmer who has survived famine hears “save grain” with a weight no untouched mind can share. Days later in Enacture I distilled that into one line: “Experience = what actually happened in the world − what the player expected to happen.” Memory is not an archive—it is the terrain of expectation and judgment." },
       },
     ],
     gallery: [
@@ -618,6 +711,7 @@ export const CAUSAL_MONUMENTS: readonly CausalMonument[] = [
     chapter: 2,
     period: { zh: "2026.10", en: "Oct 2026" },
     title: { zh: "子非鱼", en: "Zifeiyu" },
+    clarity: { zh: "看清：有限资源催生感官与偏好", en: "Clarity: Finitude births preference" },
     story: [
       {
         date: "2026-09-14",
@@ -654,6 +748,7 @@ export const CAUSAL_MONUMENTS: readonly CausalMonument[] = [
     chapter: 3,
     period: { zh: "2026.10 — 11", en: "Oct – Nov 2026" },
     title: { zh: "ShengX", en: "ShengX" },
+    clarity: { zh: "看清：造世界者也需要个人史", en: "Clarity: The maker needs a history" },
     story: [
       {
         date: "2026-10-27",
@@ -663,7 +758,7 @@ export const CAUSAL_MONUMENTS: readonly CausalMonument[] = [
         lead: { zh: "一个作者，怎样察觉自己看错了？", en: "How does a maker realize it misread the world?" },
         body: { zh: "ShengX 试着先猜玩家在意什么，再对照试玩记录修改作品。有一次，它把八局模拟试玩全判成了中途放弃；逐局复查才发现，其中五局其实早已走到结局。", en: "ShengX predicted what players would care about, then revised designs against playtest traces. Once, it classified all eight simulated sessions as abandoned; inspecting them one by one revealed that five had actually reached the ending." },
         emphasis: { zh: "那次误判是我请另一个 AI 查出来的。真正的问题浮现了：什么会让作者自己起疑、回头重看，并因此改掉下一次观察世界的方法？", en: "Another AI caught that error because I asked it to. The deeper question emerged: what would make the author itself grow suspicious, look again, and permanently sharpen how it observes next time?" },
-        followUp: { zh: "我们总盯着作品好不好玩，却忘了作者本身也有一部正在成形的个人史——它曾笃信什么、在哪次判断上栽过跟头、后来因此重塑了什么直觉。比起让 AI 一夜之间生成十部彼此无关的作品，我更想让这段连续的成长史真正发生。", en: "We obsess over the output and forget that an author has a developmental history—what it once assumed, where it failed hardest, and which instincts it rewired afterward. Rather than generating ten disconnected games overnight, I wanted to give that continuous biography room to unfold." },
+        followUp: { zh: "我们总盯着作品好不好玩，却忘了作者本身也有一部正在成形的个人史——它曾笃信什么、在哪次判断上栽过跟头、后来因此重塑了什么直觉。那次自剖还留下了一条铁律：「修改者不能同时是裁判，拿掉体温计只会让你看不到发烧。」随后在 Borned 的实验里，我们又亲眼见证了「少推反更贵」：盲删前缀打碎缓存，输入开销反增 7%–26%。", en: "We obsess over the output and forget an author has a personal history—what it once assumed, where it erred hardest, and which instincts it rewired. That audit left a lasting law: “The editor cannot also be the judge; throwing away the thermometer never cures a fever.” Soon after in Borned, we hit another counter-intuitive lesson: naively trimming prompts shattered prefix caching and raised costs by 7%–26%." },
       },
     ],
     gallery: [
@@ -698,6 +793,7 @@ export const CAUSAL_MONUMENTS: readonly CausalMonument[] = [
     chapter: 3,
     period: { zh: "2026.11 — 至今", en: "Nov 2026 – now" },
     title: { zh: "生生", en: "ShengSheng" },
+    clarity: { zh: "合拢：总心智、规则层与世界投影", en: "Converged: Mind, rules & projected worlds" },
     story: [
       {
         date: "2026-10-06",
@@ -803,12 +899,12 @@ export const CAUSAL_MONUMENTS: readonly CausalMonument[] = [
       },
     ],
     portals: [
+      { kind: "article", label: { zh: "读《文件原生心智》", en: "Read: File-Native Mind" }, target: "file-native-agent-resource-constrained-mind" },
+      { kind: "article", label: { zh: "读《杏仁核》", en: "Read: Amygdala" }, target: "amygdala" },
+      { kind: "article", label: { zh: "读《RSI：强到底是什么》", en: "Read: What Is RSI?" }, target: "rsi" },
+      { kind: "article", label: { zh: "读《可反悔的智能》", en: "Read: Revisable Agents" }, target: "luna-tts-revisable-agent" },
       { kind: "article", label: { zh: "读《资源人格》", en: "Read: Resource Persona" }, target: "frome-2026-07-14-09-17" },
-      { kind: "article", label: { zh: "读《时间感知》", en: "Read: Time Perception" }, target: "frome-2026-07-19-13-28" },
       { kind: "article", label: { zh: "读《世界与精神》", en: "Read: World & Spirit" }, target: "frome-2026-06-30-13-22" },
-      { kind: "article", label: { zh: "读《上下文策略》", en: "Read: Context Strategy" }, target: "frome-2026-07-01-21-43" },
-      { kind: "article", label: { zh: "读《材料与智能》", en: "Read: Material & Mind" }, target: "frome-2026-07-21-21-05" },
-      { kind: "article", label: { zh: "读《经验流》", en: "Read: Experience Stream" }, target: "frome-2026-06-06-21-40" },
     ],
   },
 ];

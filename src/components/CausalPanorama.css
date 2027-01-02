@@ -373,30 +373,30 @@
   grid-template-columns: auto minmax(0, 1fr);
   align-items: baseline;
   gap: 8px 28px;
-  padding-bottom: clamp(12px, 1.8dvh, 20px);
+  padding-bottom: clamp(8px, 1.3dvh, 14px);
   border-bottom: 1px solid var(--rule);
 }
 .cp-manifesto-head h2 {
-  font: 500 clamp(24px, 2.3vw, 34px)/1.25 var(--display);
+  font: 500 clamp(22px, 2.15vw, 31px)/1.25 var(--display);
   letter-spacing: .04em;
   white-space: nowrap;
 }
 .cp-manifesto-head p {
-  font-size: clamp(13.5px, 1vw, 15.5px);
-  line-height: 1.72;
+  font-size: clamp(13px, .96vw, 14.8px);
+  line-height: 1.66;
   color: var(--muted);
   text-wrap: pretty;
 }
 .cp-pillars {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(14px, 2.2dvh, 26px) clamp(24px, 3.2vw, 48px);
-  padding: clamp(14px, 2.2dvh, 26px) 0;
+  gap: clamp(10px, 1.6dvh, 18px) clamp(24px, 3.2vw, 46px);
+  padding: clamp(10px, 1.6dvh, 18px) 0;
 }
 .cp-pillar {
   display: flex;
   flex-direction: column;
-  padding-top: 10px;
+  padding-top: 8px;
   border-top: 1px solid var(--rule);
 }
 .cp-pillar:nth-child(-n+2) {
@@ -414,27 +414,27 @@
   letter-spacing: .08em;
 }
 .cp-pillar h3 {
-  font: 600 clamp(16px, 1.25vw, 19px)/1.4 var(--display);
+  font: 600 clamp(15.5px, 1.2vw, 18px)/1.35 var(--display);
   color: var(--ink);
 }
 .cp-pillar-thesis {
-  margin-top: .45em;
-  font: 500 clamp(14px, 1.04vw, 16px)/1.6 var(--display);
+  margin-top: .32em;
+  font: 500 clamp(13.5px, .98vw, 15px)/1.54 var(--display);
   color: var(--ink);
   text-wrap: pretty;
 }
 .cp-pillar-body {
-  margin-top: .48em;
-  font-size: clamp(13px, .94vw, 14.5px);
-  line-height: 1.74;
+  margin-top: .36em;
+  font-size: clamp(12.5px, .89vw, 13.8px);
+  line-height: 1.66;
   color: var(--muted);
   text-wrap: pretty;
 }
 .cp-pillar-essays {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 14px;
-  margin-top: .65em;
+  gap: 2px 14px;
+  margin-top: .45em;
 }
 .cp-pillar-essays button {
   font-size: 12.5px;
@@ -452,30 +452,259 @@
   font-size: 11px;
   opacity: .75;
 }
+.cp-epigraph {
+  margin: 0;
+  padding: 8px 0 8px 14px;
+  border-top: 1px solid var(--rule);
+  border-left: 2.5px solid var(--accent);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 18px;
+}
+.cp-epigraph p {
+  font: 500 clamp(13px, .96vw, 14.8px)/1.58 var(--display);
+  color: var(--ink);
+  text-wrap: pretty;
+}
+.cp-epigraph cite {
+  font: 400 11.5px/1.4 "Helvetica Neue", "PingFang SC", sans-serif;
+  font-style: normal;
+  color: var(--muted);
+  white-space: nowrap;
+}
 .cp-manifesto-foot {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 8px 24px;
-  padding-top: clamp(10px, 1.5dvh, 18px);
+  padding-top: clamp(6px, 1dvh, 12px);
   border-top: 1px solid var(--rule);
 }
 
-/* ---------- Plates 2..14: Museum-Framed Works ---------- */
+/* ---------- Quiet Top Developmental Convergence Strip ---------- */
+.cp-emergence {
+  position: absolute;
+  top: 15px;
+  right: calc(var(--side) + 22px);
+  z-index: 6150;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-4px);
+  transition: opacity .35s ease, transform .35s ease;
+}
+.cp-emergence.is-visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: none;
+}
+.cp-emergence-steps {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.cp-emergence-step {
+  font: 500 11.5px/1.2 var(--display);
+  letter-spacing: .04em;
+  color: var(--muted);
+  opacity: .5;
+  padding: 2px 0;
+  transition: color .22s ease, opacity .22s ease;
+}
+.cp-emergence-step.is-reached {
+  color: var(--ink);
+  opacity: .78;
+}
+.cp-emergence-step.is-current {
+  color: var(--accent);
+  opacity: 1;
+}
+.cp-emergence-step:hover {
+  color: var(--accent);
+  opacity: 1;
+}
+.cp-emergence-track {
+  width: 100%;
+  height: 1.5px;
+  background: var(--rule);
+  overflow: hidden;
+}
+.cp-emergence-track span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transition: width .42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ---------- Four Sculptural Chapter Thresholds on the Wall ---------- */
+.cp-threshold {
+  flex: 0 0 clamp(216px, 20vw, 286px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 8px 0 8px clamp(16px, 1.8vw, 26px);
+  border-left: 1px solid var(--rule);
+  margin-left: clamp(8px, 1.6vw, 24px);
+  user-select: text;
+}
+.cp-threshold[data-stage="3"] {
+  border-left-color: color-mix(in srgb, var(--accent) 48%, var(--rule));
+}
+.cp-blueprint {
+  width: clamp(144px, 13.5vw, 178px);
+  height: auto;
+  display: block;
+  margin-bottom: 14px;
+}
+.cp-bp-lines line {
+  stroke: var(--ink);
+  stroke-width: 1;
+  opacity: .22;
+}
+.cp-bp-lines line.is-future {
+  stroke-dasharray: 2 3;
+  opacity: .12;
+}
+.cp-bp-lines line.is-new {
+  stroke: var(--accent);
+  stroke-width: 1.3;
+  opacity: .85;
+}
+.cp-bp-lines line.is-built {
+  opacity: .42;
+}
+.cp-bp-box rect {
+  fill: color-mix(in srgb, var(--paper) 64%, transparent);
+  stroke: var(--ink);
+  stroke-width: .9;
+}
+.cp-bp-box text {
+  fill: var(--ink);
+  font: 500 8.5px/1 "Helvetica Neue", "PingFang SC", sans-serif;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+.cp-bp-box.is-future rect {
+  fill: transparent;
+  stroke: var(--rule);
+  stroke-dasharray: 2.5 3;
+  opacity: .65;
+}
+.cp-bp-box.is-future text {
+  fill: var(--muted);
+  opacity: .42;
+}
+.cp-bp-box.is-built rect {
+  stroke: color-mix(in srgb, var(--ink) 40%, transparent);
+}
+.cp-bp-box.is-built text {
+  opacity: .76;
+}
+.cp-bp-box.is-new rect {
+  fill: color-mix(in srgb, var(--paper) 95%, transparent);
+  stroke: var(--accent);
+  stroke-width: 1.35;
+}
+.cp-bp-box.is-new text {
+  fill: var(--accent);
+  font-weight: 600;
+}
+.cp-threshold-tag {
+  display: block;
+  font: 500 11.5px/1.4 var(--display);
+  letter-spacing: .04em;
+  color: var(--accent);
+  margin-bottom: 6px;
+}
+.cp-threshold h3 {
+  font: 500 clamp(16px, 1.3vw, 20px)/1.4 var(--display);
+  color: var(--ink);
+  margin: 0 0 10px;
+}
+.cp-threshold p {
+  font-size: clamp(12.5px, .92vw, 13.8px);
+  line-height: 1.76;
+  color: var(--muted);
+  text-wrap: pretty;
+}
+.cp-threshold .cp-threshold-companions {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--rule);
+  font-size: 11.5px;
+  line-height: 1.62;
+  color: var(--muted);
+  opacity: .84;
+}
+
+/* ---------- Plates 2..14: Organic Growth & Approaching the Core ---------- */
 .cp-work {
   --size: var(--landscape);
   --ratio: 1.4;
+  --scale: 1;
+  --lift: 0px;
   max-height: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
   position: relative;
   padding: 0;
-  flex: 0 0 var(--size);
+  flex: 0 0 calc(var(--size) * var(--scale));
   min-width: 0;
   text-align: left;
   scroll-margin-inline: 5vw;
+  transform: translateY(var(--lift));
+  opacity: .74;
+  transition: opacity .35s ease, transform .35s ease;
+}
+.cp-work[data-current] { opacity: 1; }
+/* Progressive growth in stature from early paper sketches to the ShengSheng core */
+.cp-work[data-chapter="0"] { --scale: .90; }
+.cp-work[data-chapter="1"] { --scale: .95; }
+.cp-work[data-chapter="2"] { --scale: 1.00; }
+.cp-work[data-chapter="3"] { --scale: 1.04; }
+.cp-work[data-work="a1"] { --scale: 1.08; }
+/* Subtle studio-wall elevation rhythm instead of a mechanical ruler */
+.cp-work[data-order="0"] { --lift: 10px; }
+.cp-work[data-order="1"] { --lift: -7px; }
+.cp-work[data-order="2"] { --lift: 7px; }
+.cp-work[data-order="3"] { --lift: -5px; }
+.cp-work[data-order="4"] { --lift: 6px; }
+.cp-work[data-order="5"] { --lift: -8px; }
+.cp-work[data-order="6"] { --lift: 4px; }
+.cp-work[data-order="7"] { --lift: -6px; }
+.cp-work[data-order="8"] { --lift: 8px; }
+.cp-work[data-order="9"] { --lift: -5px; }
+.cp-work[data-order="10"] { --lift: 5px; }
+.cp-work[data-order="11"] { --lift: -4px; }
+.cp-work[data-order="12"] { --lift: 0px; }
+
+/* Culminating radiance behind ShengSheng (work 13) */
+.cp-work[data-work="a1"]::before {
+  content: "";
+  position: absolute;
+  inset: -12% -10% 18%;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 45%, color-mix(in srgb, var(--accent) 13%, transparent), transparent 68%);
+  z-index: -1;
+}
+.cp-work[data-work="a1"] .cp-frame {
+  border-color: #2f241f;
+  box-shadow:
+    1px 1px 0 0 #171711, 3px 3px 0 #3a2d27,
+    6px 8px 10px -2px #281f1755, 14px 18px 26px -8px #271b1152,
+    24px 36px 48px -14px color-mix(in srgb, var(--accent) 24%, #2e241b28),
+    inset 2px 3px 4px #2e261732;
+}
+.cp-clarity {
+  color: var(--accent);
+  font-weight: 500;
+  opacity: .92;
 }
 .cp-work[data-work="t1"] { --size: var(--lead); --ratio: 1.2; }
 .cp-work[data-work="metagent"] { --ratio: 1.6; }
@@ -707,11 +936,19 @@
   display: block;
   max-width: 100%;
   width: clamp(28px, 2.85vw, 52px);
-  height: clamp(24px, 2.2vw, 40px);
+  height: clamp(22px, 2vw, 36px);
   object-fit: cover;
   opacity: .74;
-  transition: opacity .16s ease;
+  transition: opacity .16s ease, height .16s ease;
   box-shadow: 0 2px 3px #16140d33;
+}
+.cp-filmstrip button[data-chapter="1"] img { height: clamp(24px, 2.15vw, 39px); }
+.cp-filmstrip button[data-chapter="2"] img { height: clamp(26px, 2.3vw, 42px); }
+.cp-filmstrip button[data-chapter="3"] img { height: clamp(28px, 2.45vw, 44px); }
+.cp-filmstrip button[data-core] img {
+  height: clamp(30px, 2.65vw, 47px);
+  outline: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  outline-offset: 2px;
 }
 .cp-filmstrip button[aria-current] img { outline: 1.5px solid var(--accent); outline-offset: 2px; opacity: 1; }
 .cp-filmstrip button span {
@@ -843,11 +1080,132 @@
   line-height: 1.78;
   color: var(--muted);
 }
+.cp-ledger {
+  margin: 2em 0 1.4em;
+  padding: 1.35em 0 1.2em;
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+}
+.cp-story .cp-ledger h3 {
+  margin: 0 0 1em;
+  font: 600 1.14em/1.45 var(--display);
+  color: var(--ink);
+}
+.cp-ledger-list {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1em;
+}
+.cp-ledger-item + .cp-ledger-item {
+  padding-top: .95em;
+  border-top: 1px solid color-mix(in srgb, var(--rule) 70%, transparent);
+}
+.cp-ledger-item dt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+.cp-ledger-item dt strong {
+  font: 600 14.5px/1.45 var(--display);
+  color: var(--ink);
+}
+.cp-ledger-item dt span {
+  font: 500 12px/1.3 "JetBrains Mono", ui-monospace, monospace;
+  color: var(--accent);
+}
+.cp-ledger-item dd {
+  margin: .42em 0 0;
+  font-size: 13.8px;
+  line-height: 1.78;
+  color: var(--muted);
+}
 .cp-story .cp-related { display: block; text-align: left; width: 100%; padding: 8px 0; border-bottom: 1px solid var(--rule); }
 .cp-related strong { font-weight: 500; }
 .cp-related span { display: block; font-size: 13px; line-height: 1.65; color: var(--muted); }
 .cp-portals { margin-top: 20px; }
 .cp-portals button { font-size: 14px; padding-block: 6px; color: var(--accent); }
+
+/* ---------- Compact Citation Reader Window (小窗) ---------- */
+.cp-cite-dialog {
+  position: fixed;
+  margin: auto;
+  width: min(580px, 90vw);
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 24px 64px #10100a40, 0 2px 8px #10100a1c;
+}
+.cp-cite-dialog::backdrop {
+  background: rgb(20 22 18 / 38%);
+  backdrop-filter: blur(3px);
+}
+.cp-cite-panel {
+  display: flex;
+  flex-direction: column;
+  max-height: min(74dvh, 640px);
+}
+.cp-cite-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 24px 14px;
+  border-bottom: 1px solid var(--rule);
+}
+.cp-cite-head small {
+  display: block;
+  font-size: 11.5px;
+  color: var(--muted);
+  margin-bottom: 4px;
+  letter-spacing: .03em;
+}
+.cp-cite-head h2 {
+  font: 500 clamp(19px, 1.5vw, 24px)/1.35 var(--display);
+  color: var(--ink);
+}
+.cp-cite-close {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.cp-cite-close span { font-size: 22px; line-height: 1; }
+.cp-cite-close:hover { color: var(--accent); }
+.cp-cite-body {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 18px 24px 26px;
+  font-size: 14.5px;
+  line-height: 1.85;
+  color: var(--ink);
+  user-select: text;
+}
+.cp-cite-body p + p { margin-top: 1em; }
+.cp-cite-body h3 {
+  font: 600 16px/1.5 var(--display);
+  color: var(--ink);
+  margin: 1.4em 0 .5em;
+}
+.cp-cite-body ul { margin: .9em 0; padding-left: 1.3em; }
+.cp-cite-body li + li { margin-top: .35em; }
+.cp-cite-body figure { margin: 1.1em 0; }
+.cp-cite-body img { display: block; width: 100%; height: auto; border-radius: 3px; }
+.cp-cite-body figcaption { margin-top: .5em; font-size: 12.5px; color: var(--muted); }
+.cp-cite-callout {
+  padding-left: 12px;
+  border-left: 2px solid var(--accent);
+  color: var(--muted);
+}
 
 /* ---------- Responsive Rules ---------- */
 @media (max-width: 1180px), (max-height: 680px) {
@@ -864,6 +1222,9 @@
 @media (min-width: 761px) and (max-width: 1100px) {
   .cp-controls { padding-inline: 3vw; }
 }
+@media (max-width: 960px) {
+  .cp-emergence { display: none; }
+}
 @media (max-width: 860px) {
   .father-spread.is-home .father-mast, .father-spread.is-home .father-side { background: transparent; border: none; }
   .cp-root {
@@ -876,6 +1237,12 @@
     inset: 0 0 var(--base);
     padding: 58px 0 18px;
     mask-image: none;
+  }
+  .cp-threshold {
+    flex: 0 0 76vw;
+    scroll-snap-align: center;
+    margin-left: 0;
+    padding: 8px 0 8px 18px;
   }
   .cp-manifesto {
     flex: 0 0 100vw;
@@ -899,6 +1266,9 @@
   }
   .cp-work[data-work] {
     --size: 80vw;
+    --scale: 1;
+    --lift: 0px;
+    opacity: 1;
     scroll-snap-align: center;
     scroll-margin: 0;
   }
@@ -970,7 +1340,8 @@
   .cp-filmstrip, .cp-strip-sep, .cp-preface p:nth-of-type(n+2), .cp-arch-readout { display: none; }
   .cp-preface h1 { font-size: 40px; }
   .cp-preface .cp-lead { font-size: 15.5px; }
-  .cp-work[data-work] { --size: var(--lead); display: grid; grid-template-columns: 42% 1fr; gap: 3vw; }
+  .cp-threshold { display: none; }
+  .cp-work[data-work] { --size: var(--lead); --scale: 1; --lift: 0px; opacity: 1; display: grid; grid-template-columns: 42% 1fr; gap: 3vw; }
   .cp-label { min-width: 0; margin: 0; }
   .cp-name .cp-title { font-size: 16px; }
   .cp-art { max-height: 100%; }

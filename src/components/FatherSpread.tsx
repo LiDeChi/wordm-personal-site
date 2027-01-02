@@ -14,6 +14,7 @@ import "./FatherSpread.css";
 
 export type FatherSpreadProps = {
   article: BlogArticle | null;
+  articles?: BlogArticle[];
   onReturn: () => void;
   onArticleOpen: (articleId: string) => void;
   lang: Lang;
@@ -112,6 +113,7 @@ function ArticleBody({ article, lang }: { article: BlogArticle; lang: Lang }) {
 
 export function FatherSpread({
   article,
+  articles,
   onReturn,
   onArticleOpen,
   lang,
@@ -230,6 +232,7 @@ export function FatherSpread({
         ) : (
           <CausalPanorama
             lang={lang}
+            articles={articles}
             activeNodeId={activeNodeId}
             initialFocalEra={initialFocalEra}
             onSelectNode={selectNode}

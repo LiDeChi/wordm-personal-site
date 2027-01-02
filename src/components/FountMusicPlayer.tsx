@@ -227,6 +227,7 @@ type MusicEngine = {
   volume: number;
   rampTimer: number | null;
   hasCompletedRamp: boolean;
+  consecutiveErrors: number;
   listeners: Set<EngineListener>;
 };
 
@@ -384,20 +385,29 @@ function playCurrent(source: MusicEngine) {
   patch(source, { playing: true });
 }
 
-function playAt(source: MusicEngine, nextIndex: number) {
+function playAt(source: MusicEngine, nextIndex: number, resetErrors = true) {
   const { queue } = source.snapshot;
   const wrapped = wrapIndex(nextIndex, queue.length);
   const nextTrack = queue[wrapped];
-  const player = source.player;
-  if (!nextTrack || !playerApiReady(player)) {
+  if (!nextTrack) {
     return;
   }
 
-  source.snapshot = { ...source.snapshot, index: wrapped, playing: true };
+  if (resetErrors) {
+    source.consecutiveErrors = 0;
+  }
+  source.userPaused = false;
+  source.snapshot = { ...source.snapshot, index: wrapped, playing: true, failed: false };
+  emit(source);
+
+  const player = source.player;
+  if (!playerApiReady(player)) {
+    return;
+  }
+
   callPlayer(player, "loadVideoById", nextTrack.id);
   applyMutePolicy(source, player);
   callPlayer(player, "playVideo");
-  emit(source);
 }
 
 function tryUnmute(source: MusicEngine) {
@@ -512,6 +522,10 @@ async function bootEngine(source: MusicEngine) {
           const initialPlayer = playerApiReady(event.target)
             ? event.target
             : created;
+          const wanted = source.snapshot.queue[source.snapshot.index];
+          if (wanted && wanted.id !== firstTrack.id) {
+            callPlayer(initialPlayer, "loadVideoById", wanted.id);
+          }
           beginUnmutedPlayback(source, initialPlayer);
 
           if (playerApiReady(initialPlayer)) {
@@ -546,9 +560,10 @@ async function bootEngine(source: MusicEngine) {
           }
 
           if (event.data === PLAYER_PLAYING) {
+            source.consecutiveErrors = 0;
             source.hasStartedPlayback = true;
             cancelMutedFallback(source);
-            patch(source, { playing: true, ready: true });
+            patch(source, { playing: true, ready: true, failed: false });
             if (source.userWantsSound && !source.policyMuted) {
               tryUnmute(source);
             }
@@ -563,7 +578,12 @@ async function bootEngine(source: MusicEngine) {
           }
         },
         onError: () => {
-          playAt(source, source.snapshot.index + 1);
+          source.consecutiveErrors += 1;
+          if (source.consecutiveErrors >= source.snapshot.queue.length) {
+            patch(source, { failed: true, playing: false });
+            return;
+          }
+          playAt(source, source.snapshot.index + 1, false);
         },
       },
     });
@@ -609,6 +629,7 @@ function retainEngine(): MusicEngine {
       volume: 0,
       rampTimer: null,
       hasCompletedRamp: false,
+      consecutiveErrors: 0,
       listeners: new Set(),
     };
   }

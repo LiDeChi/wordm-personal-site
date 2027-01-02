@@ -3708,6 +3708,7 @@ function App() {
         >
           <PersonalProjectsPage
             article={deskSurface === "article" ? activeBlogArticle : null}
+            articles={blogArticles}
             onArticleOpen={(id) => {
               setActiveBlogArticleId(id);
               switchRootView("blog");
