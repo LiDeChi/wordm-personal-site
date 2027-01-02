@@ -15,6 +15,7 @@ type FountMusicPlayerProps = {
 type YouTubePlayer = {
   destroy: () => void;
   getCurrentTime: () => number;
+  getPlayerState: () => number;
   isMuted: () => boolean;
   loadVideoById: (videoId: string) => void;
   mute: () => void;
@@ -65,6 +66,7 @@ const YOUTUBE_API_SRC = "https://www.youtube.com/iframe_api";
 const PLAYER_ENDED = 0;
 const PLAYER_PLAYING = 1;
 const PLAYER_PAUSED = 2;
+const PLAYER_BUFFERING = 3;
 const RESTART_THRESHOLD_SECONDS = 3;
 const DEFAULT_VOLUME = 72;
 const VOLUME_RAMP_DURATION_MS = 6000;
@@ -127,6 +129,7 @@ function callPlayer(
   method:
     | "destroy"
     | "getCurrentTime"
+    | "getPlayerState"
     | "isMuted"
     | "loadVideoById"
     | "mute"
@@ -214,9 +217,11 @@ type MusicEngine = {
   snapshot: MusicSnapshot;
   player: YouTubePlayer | null;
   host: HTMLDivElement;
+  mount: HTMLDivElement | null;
   retain: number;
   teardownTimer: number | null;
   kickTimer: number | null;
+  pauseGuardTimer: number | null;
   muteFallbackTimer: number | null;
   bootPromise: Promise<void> | null;
   userWantsSound: boolean;
@@ -227,10 +232,49 @@ type MusicEngine = {
   volume: number;
   rampTimer: number | null;
   hasCompletedRamp: boolean;
+  consecutiveErrors: number;
+  destroyed: boolean;
   listeners: Set<EngineListener>;
 };
 
 let engine: MusicEngine | null = null;
+
+function clearKickTimer(source: MusicEngine) {
+  if (source.kickTimer !== null) {
+    window.clearTimeout(source.kickTimer);
+    source.kickTimer = null;
+  }
+}
+
+function clearPauseGuardTimer(source: MusicEngine) {
+  if (source.pauseGuardTimer !== null) {
+    window.clearTimeout(source.pauseGuardTimer);
+    source.pauseGuardTimer = null;
+  }
+}
+
+function pauseEngine(source: MusicEngine) {
+  source.userPaused = true;
+  clearKickTimer(source);
+  clearPauseGuardTimer(source);
+  cancelMutedFallback(source);
+  stopVolumeRamp(source);
+  callPlayer(source.player, "pauseVideo");
+  patch(source, { playing: false });
+
+  // YouTube IFrame can ignore pauseVideo() when invoked mid-buffering; re-assert once.
+  source.pauseGuardTimer = window.setTimeout(() => {
+    source.pauseGuardTimer = null;
+    if (!source.userPaused || source.destroyed) {
+      return;
+    }
+    const state = Number(callPlayer(source.player, "getPlayerState") ?? -1);
+    if (state === PLAYER_PLAYING || state === PLAYER_BUFFERING) {
+      callPlayer(source.player, "pauseVideo");
+      patch(source, { playing: false });
+    }
+  }, 220);
+}
 
 function getSnapshot(source: MusicEngine): MusicSnapshot {
   return source.snapshot;
@@ -373,36 +417,48 @@ function applyMutePolicy(source: MusicEngine, player: YouTubePlayer) {
 }
 
 function playCurrent(source: MusicEngine) {
+  source.userPaused = false;
+  clearPauseGuardTimer(source);
+  patch(source, { playing: true });
+
   const player = source.player;
   if (!playerApiReady(player)) {
     return;
   }
 
-  source.userPaused = false;
   applyMutePolicy(source, player);
   callPlayer(player, "playVideo");
-  patch(source, { playing: true });
 }
 
-function playAt(source: MusicEngine, nextIndex: number) {
+function playAt(source: MusicEngine, nextIndex: number, resetErrors = true) {
   const { queue } = source.snapshot;
   const wrapped = wrapIndex(nextIndex, queue.length);
   const nextTrack = queue[wrapped];
-  const player = source.player;
-  if (!nextTrack || !playerApiReady(player)) {
+  if (!nextTrack) {
     return;
   }
 
-  source.snapshot = { ...source.snapshot, index: wrapped, playing: true };
+  if (resetErrors) {
+    source.consecutiveErrors = 0;
+  }
+  source.userPaused = false;
+  clearPauseGuardTimer(source);
+  source.snapshot = { ...source.snapshot, index: wrapped, playing: true, failed: false };
+  emit(source);
+
+  const player = source.player;
+  if (!playerApiReady(player)) {
+    return;
+  }
+
   callPlayer(player, "loadVideoById", nextTrack.id);
   applyMutePolicy(source, player);
   callPlayer(player, "playVideo");
-  emit(source);
 }
 
 function tryUnmute(source: MusicEngine) {
   const player = source.player;
-  if (!playerApiReady(player) || !source.userWantsSound) {
+  if (!playerApiReady(player) || !source.userWantsSound || source.userPaused) {
     return;
   }
 
@@ -424,6 +480,11 @@ function tryUnmute(source: MusicEngine) {
 
 function attachPlayer(source: MusicEngine, player: YouTubePlayer) {
   source.player = player;
+  if (source.userPaused) {
+    callPlayer(player, "pauseVideo");
+    patch(source, { ready: true, playing: false });
+    return;
+  }
   callPlayer(player, "setVolume", source.volume);
   if (source.userWantsSound && !source.policyMuted) {
     callPlayer(player, "unMute");
@@ -433,6 +494,15 @@ function attachPlayer(source: MusicEngine, player: YouTubePlayer) {
 
 function beginUnmutedPlayback(source: MusicEngine, player: YouTubePlayer) {
   source.player = player;
+  if (source.userPaused) {
+    stopVolumeRamp(source);
+    cancelMutedFallback(source);
+    clearKickTimer(source);
+    callPlayer(player, "pauseVideo");
+    patch(source, { ready: true, playing: false });
+    return;
+  }
+
   applyVolume(source, 0);
   callPlayer(player, "unMute");
   source.policyMuted = false;
@@ -444,12 +514,10 @@ function beginUnmutedPlayback(source: MusicEngine, player: YouTubePlayer) {
   callPlayer(player, "playVideo");
   startVolumeRamp(source);
 
-  if (source.kickTimer !== null) {
-    window.clearTimeout(source.kickTimer);
-  }
+  clearKickTimer(source);
   source.kickTimer = window.setTimeout(() => {
     source.kickTimer = null;
-    if (!source.userPaused) {
+    if (!source.userPaused && !source.destroyed) {
       callPlayer(source.player, "playVideo");
     }
   }, 350);
@@ -487,8 +555,12 @@ async function bootEngine(source: MusicEngine) {
   try {
     source.policyMuted = false;
     const api = await loadYouTubeApi();
+    if (source.destroyed) {
+      return;
+    }
     source.host.replaceChildren();
     const mount = document.createElement("div");
+    source.mount = mount;
     source.host.appendChild(mount);
 
     const created = new api.Player(mount, {
@@ -509,9 +581,17 @@ async function bootEngine(source: MusicEngine) {
       },
       events: {
         onReady: (event) => {
+          if (source.destroyed) {
+            callPlayer(event.target, "destroy");
+            return;
+          }
           const initialPlayer = playerApiReady(event.target)
             ? event.target
             : created;
+          const wanted = source.snapshot.queue[source.snapshot.index];
+          if (wanted && wanted.id !== firstTrack.id && !source.userPaused) {
+            callPlayer(initialPlayer, "loadVideoById", wanted.id);
+          }
           beginUnmutedPlayback(source, initialPlayer);
 
           if (playerApiReady(initialPlayer)) {
@@ -520,6 +600,10 @@ async function bootEngine(source: MusicEngine) {
 
           let tries = 0;
           const retryId = window.setInterval(() => {
+            if (source.destroyed) {
+              window.clearInterval(retryId);
+              return;
+            }
             tries += 1;
             const nextPlayer = playerApiReady(event.target)
               ? event.target
@@ -529,7 +613,7 @@ async function bootEngine(source: MusicEngine) {
             if (nextPlayer) {
               window.clearInterval(retryId);
               attachPlayer(source, nextPlayer);
-              if (!source.snapshot.muted && source.userWantsSound) {
+              if (!source.userPaused && !source.snapshot.muted && source.userWantsSound) {
                 startVolumeRamp(source);
               }
               return;
@@ -540,15 +624,28 @@ async function bootEngine(source: MusicEngine) {
           }, 50);
         },
         onStateChange: (event) => {
+          if (source.destroyed) {
+            return;
+          }
           if (event.data === PLAYER_ENDED) {
-            playAt(source, source.snapshot.index + 1);
+            if (!source.userPaused) {
+              playAt(source, source.snapshot.index + 1);
+            }
             return;
           }
 
           if (event.data === PLAYER_PLAYING) {
+            source.consecutiveErrors = 0;
+            if (source.userPaused) {
+              stopVolumeRamp(source);
+              cancelMutedFallback(source);
+              callPlayer(event.target, "pauseVideo");
+              patch(source, { playing: false, ready: true });
+              return;
+            }
             source.hasStartedPlayback = true;
             cancelMutedFallback(source);
-            patch(source, { playing: true, ready: true });
+            patch(source, { playing: true, ready: true, failed: false });
             if (source.userWantsSound && !source.policyMuted) {
               tryUnmute(source);
             }
@@ -563,12 +660,22 @@ async function bootEngine(source: MusicEngine) {
           }
         },
         onError: () => {
-          playAt(source, source.snapshot.index + 1);
+          if (source.destroyed) {
+            return;
+          }
+          source.consecutiveErrors += 1;
+          if (source.consecutiveErrors >= source.snapshot.queue.length) {
+            patch(source, { failed: true, playing: false });
+            return;
+          }
+          if (!source.userPaused) {
+            playAt(source, source.snapshot.index + 1, false);
+          }
         },
       },
     });
   } catch {
-    if (source.retain > 0) {
+    if (source.retain > 0 && !source.destroyed) {
       patch(source, { failed: true, playing: false });
     }
   }
@@ -580,6 +687,31 @@ async function bootEngine(source: MusicEngine) {
     }
   });
   await source.bootPromise;
+}
+
+function destroyEngineNow(current: MusicEngine) {
+  current.destroyed = true;
+  if (current.teardownTimer !== null) {
+    window.clearTimeout(current.teardownTimer);
+    current.teardownTimer = null;
+  }
+  clearKickTimer(current);
+  clearPauseGuardTimer(current);
+  cancelMutedFallback(current);
+  stopVolumeRamp(current);
+
+  callPlayer(current.player, "pauseVideo");
+  callPlayer(current.player, "destroy");
+
+  current.player = null;
+  current.mount?.remove();
+  current.mount = null;
+  if (current.host.childElementCount === 0) {
+    current.host.remove();
+  }
+  if (engine === current) {
+    engine = null;
+  }
 }
 
 function retainEngine(): MusicEngine {
@@ -596,9 +728,11 @@ function retainEngine(): MusicEngine {
       },
       player: null,
       host: ensureMusicHost(),
+      mount: null,
       retain: 0,
       teardownTimer: null,
       kickTimer: null,
+      pauseGuardTimer: null,
       muteFallbackTimer: null,
       bootPromise: null,
       userWantsSound: true,
@@ -609,6 +743,8 @@ function retainEngine(): MusicEngine {
       volume: 0,
       rampTimer: null,
       hasCompletedRamp: false,
+      consecutiveErrors: 0,
+      destroyed: false,
       listeners: new Set(),
     };
   }
@@ -640,23 +776,16 @@ function releaseEngine() {
       return;
     }
 
-    if (current.kickTimer !== null) {
-      window.clearTimeout(current.kickTimer);
-      current.kickTimer = null;
-    }
-
-    cancelMutedFallback(current);
-    stopVolumeRamp(current);
-
-    callPlayer(current.player, "destroy");
-
-    current.player = null;
-    current.host.replaceChildren();
-    current.host.remove();
-    if (engine === current) {
-      engine = null;
-    }
+    destroyEngineNow(current);
   }, 400);
+}
+
+if (import.meta.hot) {
+  import.meta.hot.dispose(() => {
+    if (engine) {
+      destroyEngineNow(engine);
+    }
+  });
 }
 
 function subscribeEngine(listener: EngineListener) {
@@ -679,15 +808,18 @@ function markUserGesture() {
 }
 
 function toggleEnginePlay() {
-  if (!playerApiReady(engine?.player)) {
+  if (!engine) {
     return;
   }
 
-  if (engine.snapshot.playing) {
-    engine.userPaused = true;
-    stopVolumeRamp(engine);
-    callPlayer(engine.player, "pauseVideo");
-    patch(engine, { playing: false });
+  const playerState = Number(callPlayer(engine.player, "getPlayerState") ?? -1);
+  const shouldPause =
+    engine.snapshot.playing ||
+    playerState === PLAYER_PLAYING ||
+    playerState === PLAYER_BUFFERING;
+
+  if (shouldPause) {
+    pauseEngine(engine);
     return;
   }
 
@@ -760,7 +892,7 @@ function toggleEngineMute() {
 }
 
 function unlockEngineSound() {
-  if (!engine || !engine.userWantsSound) {
+  if (!engine || !engine.userWantsSound || engine.userPaused) {
     return;
   }
 

@@ -469,7 +469,7 @@ const APP_COPY = {
     blogLoadMore: "继续加载博客",
     systemHeroTitle: "wordm.us 的公开入口",
     systemHeroIntro:
-      "这里集中呈现 Jian Yongjie 正在构建的产品、写作和 Agent 系统。愿景是让工具拥有可沉淀的经验；定位是公开的项目地图与进展记录；近况会通过产品入口、博客和 System 说明持续更新。",
+      "这里集中呈现我正在构建的产品、写作和 Agent 系统。愿景是让工具拥有可沉淀的经验；定位是公开的项目地图与进展记录；近况会通过产品入口、博客和 System 说明持续更新。",
     systemHeroCta: "阅读 System 说明",
     systemHeroRead: "查看产品近况",
     systemHeroNodeHuman: "愿景",
@@ -496,7 +496,7 @@ const APP_COPY = {
     coreReleaseSigned: "Developer ID signed",
     coreReleaseMissing: "Manifest 暂时不可用",
     contactTitle: "联系",
-    copyright: "© 2026 Jian Yongjie. All rights reserved.",
+    copyright: "© 2026 wordm.us. All rights reserved.",
     portfolioMode: "wordm.us 生态入口",
     cornerSubstack: "Substack",
     cornerX: "X",
@@ -651,7 +651,7 @@ const APP_COPY = {
     blogLoadMore: "Load more posts",
     systemHeroTitle: "The public entrance to wordm.us",
     systemHeroIntro:
-      "This site presents the products, writing, and agent system Jian Yongjie is building. The vision is to let tools retain useful experience; the positioning is a public project map and progress record; current updates arrive through product entries, the blog, and System notes.",
+      "This site gathers the products, writing, and agent system I am building. The vision is to let tools retain useful experience; the positioning is a public project map and progress record; current updates arrive through product entries, the blog, and System notes.",
     systemHeroCta: "Read System notes",
     systemHeroRead: "View current products",
     systemHeroNodeHuman: "Vision",
@@ -678,7 +678,7 @@ const APP_COPY = {
     coreReleaseSigned: "Developer ID signed",
     coreReleaseMissing: "Manifest is temporarily unavailable",
     contactTitle: "Contact",
-    copyright: "© 2026 Jian Yongjie. All rights reserved.",
+    copyright: "© 2026 wordm.us. All rights reserved.",
     portfolioMode: "Ecology entry on wordm.us",
     cornerSubstack: "Substack",
     cornerX: "X",
@@ -1267,8 +1267,8 @@ function App() {
 
     document.title =
       lang === "zh"
-        ? "最后，是它自己走进来 · 生生的来路 | wordm.us"
-        : "Then the machine steps inside · The making of ShengSheng | wordm.us";
+        ? "生生不息 | wordm.us"
+        : "Ever Becoming | wordm.us";
   }, [lang, rootView]);
 
   useEffect(() => {
@@ -3708,6 +3708,7 @@ function App() {
         >
           <PersonalProjectsPage
             article={deskSurface === "article" ? activeBlogArticle : null}
+            articles={blogArticles}
             onArticleOpen={(id) => {
               setActiveBlogArticleId(id);
               switchRootView("blog");

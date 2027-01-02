@@ -16,12 +16,12 @@ export const HOME_MUSIC_TRACKS: HomeMusicTrack[] = [
     artist: "Pietro Mascagni",
   },
   {
-    id: "R7HkD8K6zWA",
+    id: "j1tTAC84XYA",
     title: "Fistful of Dynamite",
     artist: "Ennio Morricone",
   },
   {
-    id: "LNBjMRvOB5M",
+    id: "bVM-l8BxJnM",
     title: "Go West",
     artist: "Pet Shop Boys",
   },

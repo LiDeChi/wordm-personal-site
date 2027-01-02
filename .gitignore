@@ -35,3 +35,6 @@ supabase/.temp/
 
 # Pi agent task artifacts (bg_run logs, subagent reports)
 .pi/
+
+# Local 2026 trajectory archive (repo is public; never commit raw archives)
+/docs/trajectory-2026/

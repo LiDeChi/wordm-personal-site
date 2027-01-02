@@ -14,6 +14,7 @@ import "./FatherSpread.css";
 
 export type FatherSpreadProps = {
   article: BlogArticle | null;
+  articles?: BlogArticle[];
   onReturn: () => void;
   onArticleOpen: (articleId: string) => void;
   lang: Lang;
@@ -112,6 +113,7 @@ function ArticleBody({ article, lang }: { article: BlogArticle; lang: Lang }) {
 
 export function FatherSpread({
   article,
+  articles,
   onReturn,
   onArticleOpen,
   lang,
@@ -203,12 +205,14 @@ export function FatherSpread({
               <SiteLifeMark />
             </span>
             <span className="father-brand-text">
-              <strong className="father-brand-name">{lang === "zh" ? "简永杰" : "Jian Yongjie"}</strong>
-              <span className="father-brand-sub">
-                {!article
-                  ? (lang === "zh" ? "生生的来路" : "The making of ShengSheng")
-                  : (lang === "zh" ? "思想与工程探索" : "Thought & Engineering")}
-              </span>
+              <strong className="father-brand-name">
+                {lang === "zh" ? "生生不息" : "Ever Becoming"}
+              </strong>
+              {article ? (
+                <span className="father-brand-sub">
+                  {lang === "zh" ? "思想与工程探索" : "Thought & Engineering"}
+                </span>
+              ) : null}
             </span>
           </a>
         </header>
@@ -230,6 +234,7 @@ export function FatherSpread({
         ) : (
           <CausalPanorama
             lang={lang}
+            articles={articles}
             activeNodeId={activeNodeId}
             initialFocalEra={initialFocalEra}
             onSelectNode={selectNode}

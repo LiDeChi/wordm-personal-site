@@ -6,16 +6,13 @@ const snapshotPath = fileURLToPath(
   new URL("../src/data/articles.snapshot.json", import.meta.url),
 );
 const articles = JSON.parse(readFileSync(snapshotPath, "utf8"));
-const secondArticle = articles[1];
 const nextArticle = getNextArticleInSource(
   articles,
   "large-world-agent-system",
 );
 
-if (secondArticle?.id !== "large-world-agent-system") {
-  throw new Error(
-    `第二篇文章应为 large-world-agent-system，实际为 ${secondArticle?.id ?? "null"}`,
-  );
+if (!articles.some((item) => item?.id === "large-world-agent-system")) {
+  throw new Error("文章快照缺少 large-world-agent-system");
 }
 
 if (nextArticle?.id !== "reward-functions-01") {
@@ -25,5 +22,5 @@ if (nextArticle?.id !== "reward-functions-01") {
 }
 
 console.log(
-  "文章导航检查通过：第二篇为大世界中的 Agent System，下一篇长文为奖励函数",
+  `文章导航检查通过：共 ${articles.length} 篇，大世界中的 Agent System 下一篇长文为奖励函数`,
 );
