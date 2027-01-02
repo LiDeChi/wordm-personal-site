@@ -831,6 +831,113 @@
   color: var(--muted);
 }
 .cp-summary strong { color: var(--ink); font-weight: 620; }
+
+/* ---------- Hover-or-Click Vertical Reading Sheet on Gallery Cards ---------- */
+.cp-expand-trigger {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 9px;
+  font-size: 12px;
+  line-height: 1.2;
+  color: var(--muted);
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--paper) 82%, transparent);
+  transition: color .16s ease, border-color .16s ease, background-color .16s ease;
+}
+.cp-expand-trigger:hover,
+.cp-expand-trigger:focus-visible,
+.cp-expand-trigger.is-open {
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+  background: color-mix(in srgb, var(--accent) 6%, var(--paper));
+}
+.cp-expand-sheet {
+  position: absolute;
+  inset: -12px -14px -14px;
+  z-index: 9;
+  display: flex;
+  flex-direction: column;
+  background: var(--paper);
+  border: 1px solid color-mix(in srgb, var(--ink) 18%, var(--rule));
+  box-shadow: 0 22px 54px rgb(18 16 11 / 20%), 0 2px 6px rgb(18 16 11 / 8%);
+  opacity: 0;
+  pointer-events: none;
+  transform: scaleY(.88);
+  transform-origin: center 62%;
+  transition: opacity .22s ease, transform .26s cubic-bezier(.22, 1, .36, 1);
+}
+.cp-expand-sheet.is-open {
+  opacity: 1;
+  pointer-events: auto;
+  transform: scaleY(1);
+}
+.cp-expand-head {
+  flex: none;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px 12px;
+  border-bottom: 1px solid var(--rule);
+  background: color-mix(in srgb, var(--ink) 2.2%, var(--paper));
+}
+.cp-expand-head small {
+  display: block;
+  font-size: 11.5px;
+  color: var(--muted);
+  line-height: 1.4;
+}
+.cp-expand-head h3 {
+  margin: 2px 0 0;
+  font: 500 20px/1.3 var(--display);
+  color: var(--ink);
+}
+.cp-expand-actions {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.cp-expand-full {
+  padding: 4px 10px;
+  font-size: 12px;
+  color: var(--accent);
+  border: 1px solid color-mix(in srgb, var(--accent) 42%, transparent);
+  border-radius: 2px;
+}
+.cp-expand-full:hover {
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+}
+.cp-expand-close {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  font-size: 20px;
+  line-height: 1;
+  color: var(--muted);
+}
+.cp-expand-close:hover { color: var(--accent); }
+.cp-expand-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 16px 20px 22px;
+  font-size: 14px;
+  line-height: 1.78;
+  user-select: text;
+}
+.cp-expand-body .cp-brief-row dd {
+  font-size: 14px;
+  line-height: 1.76;
+}
+.cp-expand-body .cp-passage figure {
+  margin-top: 1.15em;
+}
 .cp-passage + .cp-passage { margin-top: 2.2em; padding-top: 1.8em; border-top: 1px solid var(--rule); }
 .cp-passage > strong { display: block; margin-bottom: .85em; font: 600 1.15em/1.5 var(--display); color: var(--ink); }
 .cp-brief {
@@ -1014,35 +1121,32 @@
 }
 .cp-dialog::backdrop { background: #15161280; }
 .cp-dialog:has(.mf-lightbox-backdrop) .cp-close { visibility: hidden; }
-.cp-dialog:has(.cp-archive) { width: min(880px, 92vw); }
+.cp-dialog:has(.cp-archive) { width: min(1160px, 94vw); }
 .cp-dialog:has(.cp-dossier) { width: min(1240px, 94vw); }
 .cp-panel { display: flex; flex-direction: column; max-height: 88dvh; }
 .cp-panel > header {
+  flex: none;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 22px 32px;
+  gap: 20px;
+  padding: 20px 32px;
   border-bottom: 1px solid var(--rule);
 }
+.cp-panel > header.is-archive-head {
+  padding: 0 28px;
+  min-height: 60px;
+}
+.cp-panel > header.is-archive-head h2 {
+  font: 500 18px/1.2 var(--display);
+  letter-spacing: .02em;
+  white-space: nowrap;
+}
 .cp-panel h2 { font: 500 clamp(24px, 2vw, 36px)/1.3 var(--display); }
-.cp-panel .cp-close { display: flex; flex: none; align-items: center; gap: 12px; font-size: 14px; min-height: 42px; }
+.cp-panel .cp-close { display: flex; flex: none; align-items: center; gap: 10px; font-size: 14px; min-height: 42px; }
 .cp-close span { font-size: 25px; line-height: 1; }
 .cp-panel button:hover { color: var(--accent); }
-.cp-routes, .cp-detail { overflow-y: auto; overscroll-behavior: contain; padding: 26px 32px 32px; }
-.cp-routes button {
-  display: grid;
-  grid-template-columns: 11.5em 8.5em 1fr;
-  width: 100%;
-  gap: .45em;
-  align-items: baseline;
-  padding-block: .85em;
-  font-size: 14px;
-  text-align: left;
-}
-.cp-routes button + button { border-top: 1px solid var(--rule); }
-.cp-routes strong { font-weight: 600; }
-.cp-routes span { font: 500 15.5px/1.6 var(--display); }
-.cp-routes button:hover strong { text-decoration: underline; text-underline-offset: 4px; }
+.cp-detail { overflow-y: auto; overscroll-behavior: contain; padding: 26px 32px 32px; }
 .cp-detail {
   display: grid;
   grid-template-columns: minmax(0, 1.05fr) minmax(310px, 1fr);
@@ -1164,7 +1268,7 @@
   gap: 8px 18px;
 }
 
-/* ---------- 3-Tab Archive Drawer (13 Works · Full Lineage · Selected Quotes) ---------- */
+/* ---------- 3-Tab Archive Drawer (Specimen Catalogue · Full Lineage · Selected Quotes) ---------- */
 .cp-archive {
   display: flex;
   flex-direction: column;
@@ -1174,12 +1278,12 @@
 .cp-archive-tabs {
   display: flex;
   flex-wrap: nowrap;
+  align-items: stretch;
   overflow-x: auto;
   scrollbar-width: none;
-  gap: 6px 20px;
-  padding: 0 32px;
-  border-bottom: 1px solid var(--rule);
-  flex: none;
+  gap: 24px;
+  margin-inline: auto;
+  flex: 0 1 auto;
 }
 .cp-archive-tabs::-webkit-scrollbar { display: none; }
 .cp-archive-tabs button {
@@ -1187,12 +1291,13 @@
   flex: none;
   white-space: nowrap;
   display: inline-flex;
-  align-items: baseline;
+  align-items: center;
   gap: 6px;
-  padding: 13px 2px 12px;
-  font-size: 13.5px;
+  padding: 19px 2px 18px;
+  font-size: 14px;
   font-weight: 500;
   color: var(--muted);
+  transition: color .15s ease;
 }
 .cp-archive-tabs button span {
   font: 500 11px/1 "JetBrains Mono", ui-monospace, monospace;
@@ -1206,12 +1311,256 @@
   position: absolute;
   left: 0;
   right: 0;
-  bottom: -1px;
+  bottom: 0;
   height: 2px;
   background: var(--accent);
 }
+
+/* Tab 1: Specimen Exhibition Catalogue */
+.cp-catalogue-layout {
+  display: grid;
+  grid-template-columns: 196px minmax(0, 1fr);
+  min-height: 0;
+  flex: 1;
+}
+.cp-catalogue-rail {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 20px 14px 24px 22px;
+  border-right: 1px solid var(--rule);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.cp-catalogue-rail button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  padding: 10px 11px;
+  border-radius: 3px;
+  text-align: left;
+  color: var(--muted);
+  transition: background-color .15s ease, color .15s ease;
+}
+.cp-catalogue-rail button:hover {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--ink) 4%, transparent);
+}
+.cp-catalogue-rail button[aria-current="true"] {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--accent) 9%, transparent);
+}
+.cp-cat-rail-num {
+  font: 500 10.5px/1 "JetBrains Mono", ui-monospace, monospace;
+  color: var(--accent);
+  letter-spacing: .04em;
+}
+.cp-catalogue-rail strong {
+  font: 600 13.5px/1.35 var(--display);
+}
+.cp-catalogue-rail small {
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+.cp-routes {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 24px 32px 36px;
+}
+.cp-cat-section + .cp-cat-section {
+  margin-top: 30px;
+  padding-top: 26px;
+  border-top: 1px solid var(--rule);
+}
+.cp-cat-chhead {
+  margin-bottom: 16px;
+}
+.cp-cat-chstage {
+  display: block;
+  font: 500 11.5px/1.3 var(--display);
+  color: var(--accent);
+  letter-spacing: .03em;
+  margin-bottom: 4px;
+}
+.cp-cat-chhead h3 {
+  margin: 0;
+  font: 500 19px/1.35 var(--display);
+  color: var(--ink);
+}
+.cp-cat-chhead .cp-chapter-question {
+  margin: 5px 0 0;
+  font-size: 13.5px;
+  line-height: 1.62;
+  color: var(--muted);
+}
+.cp-cat-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 14px;
+}
+.cp-cat-section:last-child .cp-cat-grid {
+  grid-template-columns: 1fr;
+}
+.cp-cat-card {
+  display: flex;
+  flex-direction: column;
+  padding: 13px 14px;
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--ink) 1.6%, var(--paper));
+  transition: border-color .18s ease, background-color .18s ease;
+}
+.cp-cat-card:hover,
+.cp-cat-card.is-expanded {
+  border-color: color-mix(in srgb, var(--accent) 46%, var(--rule));
+  background: color-mix(in srgb, var(--accent) 2.5%, var(--paper));
+}
+.cp-cat-card.is-core {
+  grid-column: 1 / -1;
+  border-color: color-mix(in srgb, var(--accent) 42%, var(--rule));
+  background: color-mix(in srgb, var(--accent) 3.5%, var(--paper));
+}
+.cp-cat-main {
+  display: grid;
+  grid-template-columns: 118px minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+.cp-cat-card.is-core .cp-cat-main {
+  grid-template-columns: 184px minmax(0, 1fr);
+  gap: 18px;
+}
+.cp-cat-thumb {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  padding: 3px;
+  border: 1px solid var(--rule);
+  background: #f8f6ee;
+  overflow: hidden;
+}
+.cp-cat-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform .25s ease;
+}
+.cp-cat-thumb img.is-tall { object-position: top; }
+.cp-cat-card:hover .cp-cat-thumb img { transform: scale(1.03); }
+.cp-cat-meta { min-width: 0; }
+.cp-cat-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 3px;
+}
+.cp-cat-num {
+  font: 600 11px/1 "JetBrains Mono", ui-monospace, monospace;
+  color: var(--accent);
+}
+.cp-cat-eyebrow small {
+  font-size: 11.5px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.cp-cat-peek {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 7px;
+  font-size: 11px;
+  color: var(--muted);
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  background: var(--paper);
+}
+.cp-cat-peek:hover,
+.cp-cat-card.is-expanded .cp-cat-peek {
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 48%, transparent);
+}
+.cp-cat-title {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  text-align: left;
+  padding: 0;
+  color: var(--ink);
+}
+.cp-cat-title strong {
+  font: 600 16px/1.35 var(--display);
+}
+.cp-cat-title span {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.cp-cat-title:hover strong,
+.cp-cat-title:hover span {
+  color: var(--accent);
+}
+.cp-cat-clarity {
+  margin: 2px 0 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--accent);
+  opacity: .92;
+}
+.cp-cat-lead {
+  margin: 5px 0 0;
+  font-size: 13px;
+  line-height: 1.62;
+  color: var(--muted);
+}
+.cp-cat-fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows .24s cubic-bezier(.22, 1, .36, 1);
+}
+.cp-cat-card.is-expanded .cp-cat-fold {
+  grid-template-rows: 1fr;
+}
+.cp-cat-fold-inner {
+  overflow: hidden;
+}
+.cp-cat-details {
+  margin: 12px 0 0;
+  padding-top: 11px;
+  border-top: 1px dashed var(--rule);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.cp-cat-details dt {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--accent);
+  letter-spacing: .04em;
+}
+.cp-cat-details dd {
+  margin: 2px 0 0;
+  font-size: 12.8px;
+  line-height: 1.66;
+  color: var(--ink);
+}
+.cp-cat-open {
+  margin-top: 10px;
+  padding: 4px 0;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--accent);
+}
+.cp-cat-open:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+/* Tab 2: Full Chronological Lineage with Left Spine */
 .cp-archive-intro {
-  margin: 0 0 20px;
+  margin: 0 0 22px;
+  max-width: 780px;
   font-size: 14px;
   line-height: 1.78;
   color: var(--muted);
@@ -1219,7 +1568,7 @@
 .cp-lineage, .cp-quotes-pane {
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 24px 32px 34px;
+  padding: 24px 36px 36px;
 }
 .cp-lineage-list {
   list-style: none;
@@ -1227,50 +1576,49 @@
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 22px;
+  gap: 0;
 }
 .cp-lineage-stage {
-  padding-bottom: 22px;
-  border-bottom: 1px solid var(--rule);
+  display: grid;
+  grid-template-columns: 168px minmax(0, 1fr);
+  gap: 24px;
+  padding: 20px 0 24px;
+  border-top: 1px solid var(--rule);
 }
-.cp-lineage-stage:last-child {
-  border-bottom: 0;
-  padding-bottom: 0;
-}
-.cp-lineage-head {
-  display: flex;
-  align-items: baseline;
-  gap: 12px;
-  margin-bottom: 10px;
+.cp-lineage-stage:first-child { padding-top: 6px; border-top: 0; }
+.cp-lineage-spine {
+  position: relative;
+  padding-right: 16px;
+  border-right: 1px solid color-mix(in srgb, var(--rule) 85%, transparent);
 }
 .cp-lineage-idx {
-  flex: none;
-  font: 500 12px/1 "JetBrains Mono", ui-monospace, monospace;
+  display: inline-block;
+  font: 600 12px/1 "JetBrains Mono", ui-monospace, monospace;
   color: var(--accent);
+  margin-bottom: 5px;
 }
-.cp-lineage-head small {
+.cp-lineage-spine small {
   display: block;
-  font-size: 11.5px;
+  font-size: 12.5px;
+  line-height: 1.45;
   color: var(--muted);
-  letter-spacing: .04em;
   font-variant-numeric: tabular-nums;
 }
-.cp-lineage-head h3 {
-  margin: 2px 0 0;
-  font: 500 17.5px/1.4 var(--display);
+.cp-lineage-content h3 {
+  margin: 0 0 11px;
+  font: 500 18.5px/1.38 var(--display);
   color: var(--ink);
 }
 .cp-lineage-dl {
-  margin: 0 0 12px 26px;
+  margin: 0 0 13px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 9px;
 }
 .cp-lineage-dl dt {
   font-size: 11px;
   font-weight: 600;
-  letter-spacing: .08em;
-  text-transform: uppercase;
+  letter-spacing: .06em;
   color: var(--muted);
 }
 .cp-lineage-dl dd {
@@ -1280,14 +1628,11 @@
   color: var(--ink);
 }
 .cp-lineage-dl .is-turn {
-  padding-left: 11px;
+  padding-left: 12px;
   border-left: 2px solid color-mix(in srgb, var(--accent) 68%, transparent);
 }
-.cp-lineage-dl .is-turn dt {
-  color: var(--accent);
-}
+.cp-lineage-dl .is-turn dt { color: var(--accent); }
 .cp-lineage-links {
-  margin-left: 26px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -1318,11 +1663,15 @@
   background: color-mix(in srgb, var(--ink) 4%, transparent);
   border-radius: 2px;
 }
+
+/* Tab 3: Selected Quotes 2-Column Aphorism Plates */
+.cp-quotes-top {
+  margin-bottom: 18px;
+}
 .cp-quote-filters {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-bottom: 20px;
 }
 .cp-quote-filters button {
   padding: 5px 11px;
@@ -1331,6 +1680,7 @@
   color: var(--muted);
   border: 1px solid var(--rule);
   border-radius: 2px;
+  transition: background-color .15s ease, color .15s ease, border-color .15s ease;
 }
 .cp-quote-filters button span {
   font: 500 11px/1 "JetBrains Mono", ui-monospace, monospace;
@@ -1346,29 +1696,32 @@
   list-style: none;
   margin: 0;
   padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
 }
 .cp-quote-card {
-  padding: 15px 18px 14px;
+  display: flex;
+  flex-direction: column;
+  padding: 16px 18px 14px;
+  border: 1px solid var(--rule);
   border-left: 2.5px solid color-mix(in srgb, var(--accent) 62%, transparent);
-  background: color-mix(in srgb, var(--ink) 2.6%, transparent);
+  background: color-mix(in srgb, var(--ink) 2.2%, var(--paper));
 }
 .cp-quote-card blockquote {
   margin: 0;
-  font: 500 15.5px/1.75 var(--display);
+  font: 500 15.2px/1.76 var(--display);
   color: var(--ink);
 }
 .cp-quote-note {
-  margin: 8px 0 0;
-  font-size: 13.2px;
-  line-height: 1.68;
+  margin: 9px 0 12px;
+  font-size: 13px;
+  line-height: 1.66;
   color: var(--muted);
 }
 .cp-quote-foot {
-  margin-top: 10px;
-  padding-top: 8px;
+  margin-top: auto;
+  padding-top: 10px;
   border-top: 1px solid color-mix(in srgb, var(--rule) 65%, transparent);
   display: flex;
   flex-wrap: wrap;
@@ -2020,13 +2373,47 @@
   .cp-filmstrip { gap: 0; }
   .cp-paging { gap: 2px; }
   .cp-paging button { width: 38px; }
-  .cp-panel > header { padding: 16px 20px; }
+  .cp-panel > header { padding: 14px 18px; }
+  .cp-panel > header.is-archive-head {
+    flex-wrap: wrap;
+    padding: 12px 18px 0;
+    row-gap: 4px;
+    min-height: auto;
+  }
+  .cp-panel > header.is-archive-head .cp-archive-tabs {
+    order: 3;
+    flex: 0 0 calc(100% + 36px);
+    width: calc(100% + 36px);
+    margin: 6px -18px 0;
+    padding: 0 18px;
+    border-top: 1px solid var(--rule);
+    gap: 16px;
+  }
+  .cp-archive-tabs button { padding: 11px 2px 10px; font-size: 13px; }
   .cp-panel h2 { font-size: 22px; }
   .cp-detail { display: block; }
-  .cp-detail, .cp-routes, .cp-lineage, .cp-quotes-pane { padding: 18px 20px; }
-  .cp-archive-tabs { padding: 0 20px; gap: 4px 14px; }
-  .cp-lineage-dl, .cp-lineage-links { margin-left: 0; }
+  .cp-detail, .cp-routes, .cp-lineage, .cp-quotes-pane { padding: 18px 18px 26px; }
+  .cp-catalogue-layout { display: flex; flex-direction: column; }
+  .cp-catalogue-rail {
+    flex-direction: row;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: 8px 16px;
+    border-right: 0;
+    border-bottom: 1px solid var(--rule);
+    flex: none;
+    gap: 6px;
+  }
+  .cp-catalogue-rail::-webkit-scrollbar { display: none; }
+  .cp-catalogue-rail button { width: auto; flex: none; padding: 6px 10px; }
+  .cp-catalogue-rail small { display: none; }
+  .cp-cat-grid, .cp-quote-list { grid-template-columns: 1fr; }
+  .cp-cat-main, .cp-cat-card.is-core .cp-cat-main { grid-template-columns: 92px minmax(0, 1fr); gap: 11px; }
+  .cp-lineage-stage { grid-template-columns: 1fr; gap: 8px; padding: 16px 0 18px; }
+  .cp-lineage-spine { border-right: 0; padding-right: 0; display: flex; align-items: baseline; gap: 10px; }
   .cp-lesson-ev, .cp-lesson-rule { margin-left: 0; }
+  .cp-expand-sheet { inset: -6px -4px -8px; }
   .cp-dossier { display: flex; flex-direction: column; }
   .cp-dossier-toc {
     flex-direction: row;
@@ -2045,9 +2432,6 @@
   .cp-dossier-layers, .cp-dossier-grid2, .cp-dossier-repos { grid-template-columns: 1fr; }
   .cp-dossier-table td.is-strong { white-space: normal; }
   .cp-story { margin-top: 24px; }
-  .cp-routes button { grid-template-columns: 1fr auto; gap: 3px 10px; }
-  .cp-routes small { grid-column: 2; grid-row: 1; }
-  .cp-routes span { grid-column: 1 / -1; }
 }
 @media (max-width: 860px) and (pointer: coarse) {
   .cp-wall { scroll-snap-type: x mandatory; }
