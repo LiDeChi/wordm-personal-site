@@ -15,11 +15,9 @@ import {
   type ProjectPassage,
 } from "../data/causalLandscape";
 import {
-  CONVERGENCE_HOPS,
   LINEAGE_STAGES,
   QUOTE_THEMES,
   SELECTED_QUOTES,
-  SYSTEMIC_LESSONS,
   type QuoteThemeId,
 } from "../data/trajectoryArchive";
 import { PERSONAL_PROJECTS } from "../data/fountFields";
@@ -29,6 +27,7 @@ import { withSiteParams } from "../lib/lang-url";
 import { MathText } from "./MathText";
 import { MemoryLightbox } from "./MemoryLightbox";
 import { ShengShengDiagram } from "./ShengShengDiagram";
+import { ShengShengDossier } from "./ShengShengDossier";
 import "./MemoryField.css";
 import "./CausalPanorama.css";
 
@@ -500,104 +499,14 @@ function passageFor(work: CausalMonument, picture: CausalVisual) {
   return work.story[picture.passage ?? 0] ?? work.story[0];
 }
 
-function ArchitectureBreakdown({ lang }: { lang: Lang }) {
-  const zh = lang === "zh";
-  return (
-    <section className="cp-sys" aria-label={zh ? "生生的核心架构" : "Core architecture of ShengSheng"}>
-      <h3>{zh ? "生生的核心架构" : "Core architecture of ShengSheng"}</h3>
-      <ol className="cp-sys-list">
-        {FEATURE.architecture.map((part) => (
-          <li key={part.index} className="cp-sys-item">
-            <div className="cp-sys-head">
-              <span className="cp-sys-idx" aria-hidden="true">{part.index}</span>
-              <div>
-                <strong>{part.name[lang]}</strong>
-                <small>{part.subtitle[lang]}</small>
-              </div>
-            </div>
-            <p>{part.detail[lang]}</p>
-          </li>
-        ))}
-      </ol>
-    </section>
-  );
-}
-
-function HonestLedger({ lang }: { lang: Lang }) {
-  const zh = lang === "zh";
-  return (
-    <section className="cp-ledger" aria-label={zh ? "走到今天：诚实实账" : "Where it stands: honest ledger"}>
-      <h3>{zh ? "走到今天：诚实实账（截至 2027.01）" : "Where it stands: honest ledger (Jan 2027)"}</h3>
-      <dl className="cp-ledger-list">
-        {FEATURE.honestLedger.map((entry) => (
-          <div key={entry.label.en} className="cp-ledger-item">
-            <dt>
-              <strong>{entry.label[lang]}</strong>
-              <span>{entry.metric[lang]}</span>
-            </dt>
-            <dd>{entry.detail[lang]}</dd>
-          </div>
-        ))}
-      </dl>
-    </section>
-  );
-}
-
-function ConvergenceHops({ lang }: { lang: Lang }) {
-  const zh = lang === "zh";
-  return (
-    <section className="cp-hops" aria-label={zh ? "11–12 月收束过程" : "Nov–Dec convergence path"}>
-      <h3>{zh ? "收束过程：从 Enacture 到三仓合流（2026.11 — 2027.01）" : "Convergence path: Enacture to three repos (Nov 2026 – Jan 2027)"}</h3>
-      <ol className="cp-hops-list">
-        {CONVERGENCE_HOPS.map((hop) => (
-          <li key={hop.id} className="cp-hop-item">
-            <div className="cp-hop-head">
-              <strong>{hop.name[lang]}</strong>
-              <span>{hop.period[lang]} · {hop.scale[lang]}</span>
-            </div>
-            <p><em>{zh ? "问题：" : "Problem: "}</em>{hop.problem[lang]}</p>
-            <p><em>{zh ? "做了什么：" : "Built: "}</em>{hop.built[lang]}</p>
-            <p className="cp-hop-lesson"><em>{zh ? "教训与推进：" : "Lesson: "}</em>{hop.lesson[lang]}</p>
-          </li>
-        ))}
-      </ol>
-    </section>
-  );
-}
-
-function SystemicLessons({ lang }: { lang: Lang }) {
-  const zh = lang === "zh";
-  return (
-    <section className="cp-lessons" aria-label={zh ? "全年七大系统性教训" : "Seven systemic lessons"}>
-      <h3>{zh ? "全年反复撞墙总结出的七条铁律" : "Seven systemic lessons from a year of failures"}</h3>
-      <ol className="cp-lessons-list">
-        {SYSTEMIC_LESSONS.map((lesson) => (
-          <li key={lesson.index} className="cp-lesson-item">
-            <div className="cp-lesson-head">
-              <span className="cp-sys-idx" aria-hidden="true">{lesson.index}</span>
-              <strong>{lesson.title[lang]}</strong>
-            </div>
-            <p className="cp-lesson-ev">{lesson.evidence[lang]}</p>
-            <p className="cp-lesson-rule">{lesson.rule[lang]}</p>
-          </li>
-        ))}
-      </ol>
-    </section>
-  );
-}
-
 function Story({ work, index, lang }: Omit<PictureProps, "setIndex">) {
   const first = passageFor(work, work.gallery[index]);
   return (
     <>
       <Passage passage={first} workTitle={work.title[lang]} lang={lang} />
-      {work.id === "a1" && <ArchitectureBreakdown lang={lang} />}
       {work.story.filter((passage) => passage !== first).map((passage) => (
         <Passage key={passage.quote.zh + passage.lead.zh} passage={passage} workTitle={work.title[lang]} lang={lang} />
       ))}
-      {work.id === "a1" && <ConvergenceHops lang={lang} />}
-      {work.id === "a1" && <HonestLedger lang={lang} />}
-      {work.id === "a1" && <SystemicLessons lang={lang} />}
     </>
   );
 }
@@ -1052,8 +961,11 @@ export function CausalPanorama(props: CausalPanoramaProps) {
             <p>{FEATURE.transition[lang]}</p>
             <p>{FEATURE.aspiration[lang]}</p>
             <div className="cp-entries">
-              <button type="button" className="cp-invite" onClick={() => goTo(THESIS_INDEX)}>
-                {zh ? "阅读思想纲领" : "Read the thesis"} <Arrow />
+              <button type="button" className="cp-invite" aria-haspopup="dialog" onClick={() => onSelectNode("a1")}>
+                {zh ? "深入了解生生设计" : "Read full ShengSheng design"} <Arrow />
+              </button>
+              <button type="button" className="cp-secondary" onClick={() => goTo(THESIS_INDEX)}>
+                {zh ? "思想纲领" : "Thesis"}
               </button>
               <button type="button" className="cp-secondary" onClick={() => goTo(0)}>
                 {zh ? "走过十三个项目" : "Walk 13 works"}
@@ -1118,7 +1030,7 @@ export function CausalPanorama(props: CausalPanoramaProps) {
                   {zh ? "看完整脉络 ↗" : "Full lineage ↗"}
                 </button>
                 <button type="button" className="cp-secondary" onClick={() => onSelectNode("a1")}>
-                  {zh ? "查看生生现状 ↗" : "Inspect ShengSheng ↗"}
+                  {zh ? "读生生完整设计 ↗" : "Full ShengSheng design ↗"}
                 </button>
               </div>
             </footer>
@@ -1222,14 +1134,29 @@ export function CausalPanorama(props: CausalPanoramaProps) {
               </button>
             </header>
             {active ? (
-              <WorkDetail
-                work={active}
-                lang={lang}
-                onSelectNode={onSelectNode}
-                onCiteArticle={openCitation}
-                index={pictures[active.id] ?? 0}
-                setIndex={(next) => selectPicture(active.id, next)}
-              />
+              active.id === "a1" ? (
+                <ShengShengDossier
+                  work={active}
+                  lang={lang}
+                  index={pictures[active.id] ?? 0}
+                  setIndex={(next) => selectPicture(active.id, next)}
+                  onSelectNode={onSelectNode}
+                  onCiteArticle={openCitation}
+                  onOpenQuotes={() => {
+                    onSelectNode(null);
+                    setOverview("quotes");
+                  }}
+                />
+              ) : (
+                <WorkDetail
+                  work={active}
+                  lang={lang}
+                  onSelectNode={onSelectNode}
+                  onCiteArticle={openCitation}
+                  index={pictures[active.id] ?? 0}
+                  setIndex={(next) => selectPicture(active.id, next)}
+                />
+              )
             ) : (
               <ArchiveDrawer
                 tab={overview ?? "timeline"}
