@@ -249,15 +249,31 @@ function Passage({
   lang: Lang;
 }) {
   const zh = lang === "zh";
-  const { date, source, conversation, quote, lead, body, emphasis, followUp } = passage;
+  const { date, source, conversation, quote, lead, problem, built, finding, labels } = passage;
   const topic = conversation[lang];
   const showTopic = topic.toLowerCase() !== workTitle.toLowerCase();
+
+  const problemLabel = labels?.problem?.[lang] ?? (zh ? "要解决的问题" : "Problem");
+  const builtLabel = labels?.built?.[lang] ?? (zh ? "做了什么" : "What I built");
+  const findingLabel = labels?.finding?.[lang] ?? (zh ? "发现与边界" : "What it revealed");
 
   return (
     <div className="cp-passage">
       <strong>{lead[lang]}</strong>
-      <p>{body[lang]}</p>
-      <p><em>{emphasis[lang]}</em></p>
+      <dl className="cp-brief">
+        <div className="cp-brief-row">
+          <dt>{problemLabel}</dt>
+          <dd>{problem[lang]}</dd>
+        </div>
+        <div className="cp-brief-row">
+          <dt>{builtLabel}</dt>
+          <dd>{built[lang]}</dd>
+        </div>
+        <div className="cp-brief-row is-finding">
+          <dt>{findingLabel}</dt>
+          <dd>{finding[lang]}</dd>
+        </div>
+      </dl>
       <figure>
         <blockquote>{quote[lang]}</blockquote>
         <figcaption>
@@ -277,7 +293,6 @@ function Passage({
           )}
         </figcaption>
       </figure>
-      <p>{followUp[lang]}</p>
     </div>
   );
 }
@@ -454,8 +469,8 @@ function PictureFrame({ work, workIndex, lang, index, setIndex, open, priority }
           </div>}
         </div>
         <div className="cp-summary">
-          <p><strong>{passage.lead[lang]}</strong>{!zh && " "}{passage.body[lang]}</p>
-          <p>{passage.emphasis[lang]}</p>
+          <p><strong>{passage.lead[lang]}</strong></p>
+          <p>{passage.built[lang]}</p>
         </div>
       </div>
     </>

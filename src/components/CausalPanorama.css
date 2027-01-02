@@ -821,31 +821,69 @@
 .cp-photos > span { text-align: center; min-width: 34px; }
 .cp-summary {
   margin-top: .55em;
-  font-size: clamp(14.5px, 1.08vw, 17px);
-  line-height: 1.78;
+  font-size: clamp(14px, 1.04vw, 16px);
+  line-height: 1.72;
   text-wrap: pretty;
   user-select: text;
 }
-.cp-summary p + p { margin-top: .52em; text-wrap: balance; }
-.cp-summary strong { color: var(--accent); font-weight: 650; }
-.cp-passage + .cp-passage { margin-top: 2em; padding-top: 1.6em; border-top: 1px solid var(--rule); }
-.cp-passage > strong { display: block; margin-bottom: .5em; font: 600 1.1em/1.55 var(--display); color: var(--ink); }
-.cp-passage figure { margin: 1.25em 0; padding-left: 1em; border-left: 3px solid var(--accent); }
+.cp-summary p + p {
+  margin-top: .36em;
+  color: var(--muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.cp-summary strong { color: var(--ink); font-weight: 620; }
+.cp-passage + .cp-passage { margin-top: 2.2em; padding-top: 1.8em; border-top: 1px solid var(--rule); }
+.cp-passage > strong { display: block; margin-bottom: .85em; font: 600 1.15em/1.5 var(--display); color: var(--ink); }
+.cp-brief {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.05em;
+}
+.cp-brief-row {
+  display: flex;
+  flex-direction: column;
+  gap: .28em;
+}
+.cp-brief-row dt {
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.cp-brief-row dd {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.82;
+  color: var(--ink);
+}
+.cp-brief-row.is-finding {
+  padding-left: .95em;
+  border-left: 2px solid color-mix(in srgb, var(--accent) 72%, transparent);
+}
+.cp-brief-row.is-finding dt {
+  color: var(--accent);
+}
+.cp-passage figure {
+  margin: 1.35em 0 0;
+  padding: .85em 1em;
+  background: color-mix(in srgb, var(--ink) 3%, transparent);
+  border-left: 2px solid var(--rule);
+}
 .cp-passage blockquote {
   margin: 0;
   padding: 0;
-  font: 500 1.08em/1.68 var(--display);
-  color: var(--ink);
+  font: 400 .97em/1.72 var(--display);
+  color: var(--muted);
 }
-.cp-passage figcaption { margin-top: .4em; color: var(--muted); font-size: 12px; line-height: 1.6; }
+.cp-passage figcaption { margin-top: .45em; color: var(--muted); opacity: .82; font-size: 12px; line-height: 1.5; }
 .cp-passage time { white-space: nowrap; }
 .cp-passage p { margin-top: .8em; }
-.cp-passage strong { font-weight: 700; color: var(--ink); }
-.cp-passage em {
-  font-style: normal;
-  text-decoration: underline .12em color-mix(in srgb, var(--accent) 65%, transparent);
-  text-underline-offset: .22em;
-}
+.cp-passage strong { font-weight: 650; color: var(--ink); }
 .cp-label button:hover { color: var(--accent); }
 @media (hover: hover) {
   .cp-frame:hover, .cp-frame:focus-within { transform: translateY(-4px); }
